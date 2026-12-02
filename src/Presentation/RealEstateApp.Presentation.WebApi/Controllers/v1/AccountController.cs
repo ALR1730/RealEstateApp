@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -5,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Configuration;
 using RealEstateApp.Core.Application.DTOs.Account;
 using RealEstateApp.Core.Application.Interfaces.Services;
 using RealEstateApp.Core.Application.ViewModels.Account;
@@ -17,11 +19,16 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
     {
         private readonly IAccountService _accountService;
         private readonly IUserActivityService _userActivityService;
+        private readonly IConfiguration? _configuration;
 
-        public AccountController(IAccountService accountService, IUserActivityService userActivityService)
+        public AccountController(
+            IAccountService accountService,
+            IUserActivityService userActivityService,
+            IConfiguration? configuration = null)
         {
             _accountService = accountService;
             _userActivityService = userActivityService;
+            _configuration = configuration;
         }
 
         /// <summary>
@@ -52,7 +59,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> RegisterClientAsync([FromBody] RegisterRequest request)
         {
-            var origin = $"{Request.Scheme}://{Request.Host}";
+            var origin = ResolveFrontendOrigin();
             var response = await _accountService.RegisterUserAsync(request, Roles.Client.ToString(), origin);
 
             if (response.HasError)
@@ -72,7 +79,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> RegisterAgentAsync([FromBody] RegisterRequest request)
         {
-            var origin = $"{Request.Scheme}://{Request.Host}";
+            var origin = ResolveFrontendOrigin();
             var response = await _accountService.RegisterUserAsync(request, Roles.Agent.ToString(), origin);
 
             if (response.HasError)
@@ -94,7 +101,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         public async Task<IActionResult> RegisterAdminAsync([FromBody] RegisterRequest request)
         {
-            var origin = $"{Request.Scheme}://{Request.Host}";
+            var origin = ResolveFrontendOrigin();
             var response = await _accountService.RegisterUserAsync(request, Roles.Admin.ToString(), origin);
 
             if (response.HasError)
@@ -116,7 +123,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         public async Task<IActionResult> RegisterDeveloperAsync([FromBody] RegisterRequest request)
         {
-            var origin = $"{Request.Scheme}://{Request.Host}";
+            var origin = ResolveFrontendOrigin();
             var response = await _accountService.RegisterUserAsync(request, Roles.Developer.ToString(), origin);
 
             if (response.HasError)
@@ -199,7 +206,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         [ProducesResponseType(StatusCodes.Status200OK)]
         public async Task<IActionResult> ForgotPasswordAsync([FromBody] ForgotPasswordRequest request)
         {
-            var origin = $"{Request.Scheme}://{Request.Host}";
+            var origin = ResolveFrontendOrigin();
             var result = await _accountService.ForgotPasswordAsync(request, origin);
             return Ok(new { message = result });
         }
@@ -255,6 +262,19 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
 
             var activities = await _userActivityService.GetRecentActivitiesAsync(userId, 50);
             return Ok(activities.Select(a => new { id = a.Id, description = a.Description, timestamp = a.CreatedAt.ToString("o"), type = a.Action }));
+        }
+
+        private string ResolveFrontendOrigin()
+        {
+            var configured = _configuration?["FRONTEND_URL"] ?? Environment.GetEnvironmentVariable("FRONTEND_URL");
+            if (!string.IsNullOrWhiteSpace(configured) &&
+                Uri.TryCreate(configured.Trim(), UriKind.Absolute, out var uri) &&
+                (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+            {
+                return configured.Trim().TrimEnd('/');
+            }
+
+            return $"{Request.Scheme}://{Request.Host}";
         }
     }
 }

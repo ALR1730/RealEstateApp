@@ -129,5 +129,107 @@ namespace RealEstateApp.UnitTests.Services
             // Assert
             await act.Should().ThrowAsync<NotFoundException>();
         }
+
+        [Fact]
+        public async Task CalculateValuationAsync_DebeClasificarComoSubvalorada_CuandoEstimadoSuperaPrecioActualEnMasDe10Porciento()
+        {
+            // Arrange
+            var targetProperty = new Property
+            {
+                Id = 20,
+                Name = "Apartamento Oportunidad",
+                Code = "APT020",
+                Price = 3_000_000m,
+                Currency = CurrencyConstants.DOP,
+                SizeInMeters = 100,
+                MunicipalityId = 10,
+                ProvinceId = 1,
+                Sector = "Bella Vista",
+                Latitude = 18.4500,
+                Longitude = -69.9500
+            };
+
+            var comparables = new List<Property>
+            {
+                new Property
+                {
+                    Id = 21,
+                    Name = "Comparable Mercado",
+                    Code = "APT021",
+                    Price = 5_000_000m,
+                    PriceInDOP = 5_000_000m,
+                    Currency = CurrencyConstants.DOP,
+                    SizeInMeters = 100,
+                    MunicipalityId = 10,
+                    ProvinceId = 1,
+                    Sector = "Bella Vista",
+                    Latitude = 18.4510,
+                    Longitude = -69.9510
+                }
+            };
+
+            _propertyRepoMock.Setup(r => r.GetByIdAsync(20)).ReturnsAsync(targetProperty);
+            _propertyRepoMock.Setup(r => r.GetCandidateComparablesAsync(20, 10, 1)).ReturnsAsync(comparables);
+            _valuationRepoMock.Setup(r => r.AddAsync(It.IsAny<PropertyValuation>()))
+                .ReturnsAsync((PropertyValuation v) => { v.Id = 20; return v; });
+
+            // Act
+            var result = await _sut.CalculateValuationAsync(20);
+
+            // Assert
+            result.EstimatedTotalPrice.Should().Be(5_000_000m);
+            result.ValuationRating.Should().Be("Subvalorada");
+        }
+
+        [Fact]
+        public async Task CalculateValuationAsync_DebeClasificarComoSobrevalorada_CuandoEstimadoEsInferiorAlPrecioActualEnMasDe10Porciento()
+        {
+            // Arrange
+            var targetProperty = new Property
+            {
+                Id = 30,
+                Name = "Apartamento Sobreprecio",
+                Code = "APT030",
+                Price = 8_000_000m,
+                Currency = CurrencyConstants.DOP,
+                SizeInMeters = 100,
+                MunicipalityId = 10,
+                ProvinceId = 1,
+                Sector = "Bella Vista",
+                Latitude = 18.4500,
+                Longitude = -69.9500
+            };
+
+            var comparables = new List<Property>
+            {
+                new Property
+                {
+                    Id = 31,
+                    Name = "Comparable Mercado",
+                    Code = "APT031",
+                    Price = 5_000_000m,
+                    PriceInDOP = 5_000_000m,
+                    Currency = CurrencyConstants.DOP,
+                    SizeInMeters = 100,
+                    MunicipalityId = 10,
+                    ProvinceId = 1,
+                    Sector = "Bella Vista",
+                    Latitude = 18.4510,
+                    Longitude = -69.9510
+                }
+            };
+
+            _propertyRepoMock.Setup(r => r.GetByIdAsync(30)).ReturnsAsync(targetProperty);
+            _propertyRepoMock.Setup(r => r.GetCandidateComparablesAsync(30, 10, 1)).ReturnsAsync(comparables);
+            _valuationRepoMock.Setup(r => r.AddAsync(It.IsAny<PropertyValuation>()))
+                .ReturnsAsync((PropertyValuation v) => { v.Id = 30; return v; });
+
+            // Act
+            var result = await _sut.CalculateValuationAsync(30);
+
+            // Assert
+            result.EstimatedTotalPrice.Should().Be(5_000_000m);
+            result.ValuationRating.Should().Be("Sobrevalorada");
+        }
     }
 }

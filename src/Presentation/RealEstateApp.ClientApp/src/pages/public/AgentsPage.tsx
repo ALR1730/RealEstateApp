@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { agentsService } from '../../api/services';
 import { Loader } from '../../components/common/Loader';
 import { User as UserType } from '../../types';
@@ -106,11 +107,19 @@ export const AgentsPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="pt-2">
+              <div className="pt-2 space-y-3">
                 <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">
                   <ShieldCheck className="w-3 h-3" />
                   Corredor Autorizado
                 </span>
+                <div>
+                  <Link
+                    to={`/agent-details/${agent.id}`}
+                    className="inline-flex items-center justify-center w-full px-4 py-2 text-xs font-bold rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-brand-600 hover:text-white dark:hover:bg-brand-600 transition-colors"
+                  >
+                    Ver perfil y propiedades
+                  </Link>
+                </div>
               </div>
             </div>
           ))}

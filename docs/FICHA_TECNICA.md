@@ -42,8 +42,8 @@
 - **Mapas, Gráficos y Calendario:** Leaflet `1.9.4` + React-Leaflet `4.2.1` (OpenStreetMap), Recharts `3.10.1`, FullCalendar `6.1.21` (`@fullcalendar/react`, `daygrid`, `timegrid`, `interaction`).
 
 ### 2.3 Aseguramiento de Calidad (QA)
-- **Backend:** xUnit `2.9.2` + Moq `4.20.72` + FluentAssertions `6.12.2` + Coverlet `6.0.2` — **53 archivos de test** (`496` ejecuciones en CI verde).
-- **Frontend:** Vitest `4.1.11` + React Testing Library `16.1.0` + `@testing-library/jest-dom 6.6.3` — **13 suites** (`126` tests en CI verde).
+- **Backend:** xUnit `2.9.2` + Moq `4.20.72` + FluentAssertions `6.12.2` + Coverlet `6.0.2` — **54 archivos de test** (`507` ejecuciones en CI verde).
+- **Frontend:** Vitest `4.1.11` + React Testing Library `16.1.0` + `@testing-library/jest-dom 6.6.3` — **13 suites** (`127` tests en CI verde).
 
 ---
 
@@ -99,4 +99,4 @@ Para evitar ambigüedades entre lo planificado en fases futuras y lo que ya corr
 | **`NotificationHub`** | **Registrado sin emisores push** | La mensajería instantánea productiva opera en `ChatHub`; los eventos push globales quedan pendientes de emisión desde backend. |
 | **WhatsApp** | **Enlace externo `wa.me`** | Sin integración activa a Meta Cloud API (`WhatsAppService` sin inyección en flujos activos). |
 | **Almacenamiento de Archivos** | **Disco local (`wwwroot/uploads`)** | En contenedores efímeros (Render Free) los archivos subidos no persisten entre reinicios. Migración a S3/R2 con URLs firmadas → **Fase 2**. |
-| **Brechas funcionales puntuales auditadas** | **Pendientes de PR #6** | Desajuste de propiedad en reset-password y tasa de cambio `exchangeRate`/`rate`, IDOR en `LeadsController`, oferta `Owner` bloqueada por rol, `Forbid(ex.Message)` en `DocumentsController`, signo de AVM y proxy `/uploads` en Vite. |
+| **Correcciones de cumplimiento funcional (PR #6)** | **Resuelto en código + TDD** | Corregidos IDOR en `LeadsController`, HTTP `403` JSON en `DocumentsController`, ofertas recibidas para `Owner`, `ResetPassword` (`newPassword` + error 400 + origen `FRONTEND_URL`), HTML async SMTP, tasa en vivo `CurrencyContext`, clasificación AVM + `PriceInDOP` semilla, validación de cuota en `Update`, acciones de edición/destacado en agente y proxy `/uploads`. |

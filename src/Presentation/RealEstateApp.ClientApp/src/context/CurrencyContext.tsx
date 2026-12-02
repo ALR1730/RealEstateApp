@@ -28,8 +28,9 @@ export const CurrencyProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const fetchRate = async () => {
       try {
         const data = await currencyService.getRates();
-        if (data && data.rate) {
-          setExchangeRate(data.rate);
+        const liveRate = data?.exchangeRate ?? data?.rate;
+        if (typeof liveRate === 'number' && liveRate > 0) {
+          setExchangeRate(liveRate);
         }
       } catch {
         // keep default rate

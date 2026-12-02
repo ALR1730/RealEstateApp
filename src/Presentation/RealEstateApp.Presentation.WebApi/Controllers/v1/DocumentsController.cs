@@ -71,7 +71,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
             }
             catch (ValidationException ex)
             {
-                return Forbid(ex.Message);
+                return StatusCode(StatusCodes.Status403Forbidden, new { hasError = true, error = ex.Message });
             }
             catch (NotFoundException ex)
             {
@@ -112,7 +112,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
             }
             catch (ValidationException ex)
             {
-                return Forbid(ex.Message);
+                return StatusCode(StatusCodes.Status403Forbidden, new { hasError = true, error = ex.Message });
             }
             catch (NotFoundException ex)
             {

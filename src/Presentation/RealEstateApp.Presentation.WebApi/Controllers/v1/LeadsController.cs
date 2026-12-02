@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -66,14 +67,13 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// </summary>
         [HttpGet("{id:int}")]
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(LeadPipelineDto))]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetById(int id)
         {
-            var lead = await _leadService.GetByIdAsync(id);
-            if (lead == null)
-            {
-                return NotFound(new { hasError = true, error = "Lead no encontrado." });
-            }
+            var (errorResult, lead) = await AuthorizeLeadAccessAsync(id);
+            if (errorResult != null) return errorResult;
+
             return Ok(lead);
         }
 
@@ -103,9 +103,13 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         [HttpPut("{id:int}")]
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(LeadPipelineDto))]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> Update(int id, [FromBody] UpdateLeadRequest request)
         {
+            var (errorResult, _) = await AuthorizeLeadAccessAsync(id);
+            if (errorResult != null) return errorResult;
+
             try
             {
                 var lead = await _leadService.UpdateAsync(id, request);
@@ -123,9 +127,13 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         [HttpPatch("{id:int}/stage")]
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(LeadPipelineDto))]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> MoveToStage(int id, [FromBody] MoveStageRequest request)
         {
+            var (errorResult, _) = await AuthorizeLeadAccessAsync(id);
+            if (errorResult != null) return errorResult;
+
             try
             {
                 var lead = await _leadService.MoveToStageAsync(id, request.Stage);
@@ -146,9 +154,13 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// </summary>
         [HttpPatch("{id:int}/sort-order")]
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(LeadPipelineDto))]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> UpdateSortOrder(int id, [FromBody] SortOrderRequest request)
         {
+            var (errorResult, _) = await AuthorizeLeadAccessAsync(id);
+            if (errorResult != null) return errorResult;
+
             try
             {
                 var lead = await _leadService.UpdateSortOrderAsync(id, request.SortOrder);
@@ -165,9 +177,13 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// </summary>
         [HttpDelete("{id:int}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> Delete(int id)
         {
+            var (errorResult, _) = await AuthorizeLeadAccessAsync(id);
+            if (errorResult != null) return errorResult;
+
             try
             {
                 await _leadService.DeleteAsync(id);
@@ -177,6 +193,28 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
             {
                 return NotFound(new { hasError = true, error = ex.Message });
             }
+        }
+
+        private async Task<(IActionResult? ErrorResult, LeadPipelineDto? Lead)> AuthorizeLeadAccessAsync(int id)
+        {
+            var agentId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(agentId))
+            {
+                return (Unauthorized(), null);
+            }
+
+            var lead = await _leadService.GetByIdAsync(id);
+            if (lead == null)
+            {
+                return (NotFound(new { hasError = true, error = "Lead no encontrado." }), null);
+            }
+
+            if (!string.Equals(lead.AgentId, agentId, StringComparison.Ordinal))
+            {
+                return (Forbid(), null);
+            }
+
+            return (null, lead);
         }
 
         public class MoveStageRequest

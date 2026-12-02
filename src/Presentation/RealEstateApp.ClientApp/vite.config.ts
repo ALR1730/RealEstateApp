@@ -21,6 +21,10 @@ export default defineConfig({
       '/images': {
         target: 'http://localhost:5196',
         changeOrigin: true,
+      },
+      '/uploads': {
+        target: 'http://localhost:5196',
+        changeOrigin: true,
       }
     }
   },

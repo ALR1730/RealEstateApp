@@ -18,7 +18,7 @@ namespace RealEstateApp.Infrastructure.Shared.Services
             _configuration = configuration;
         }
 
-        public Task SendAsync(string to, string subject, string body)
+        public async Task SendAsync(string to, string subject, string body)
         {
             var host = _configuration?["Smtp:Host"];
             var portStr = _configuration?["Smtp:Port"];
@@ -35,13 +35,13 @@ namespace RealEstateApp.Infrastructure.Shared.Services
             if (!smtpConfigured)
             {
                 Console.WriteLine($"[EmailService] SMTP no configurado; envío omitido (Asunto: {subject}).");
-                return Task.CompletedTask;
+                return;
             }
 
             if (!int.TryParse(portStr, out var port))
             {
                 Console.WriteLine($"[EmailService] Puerto SMTP inválido; envío omitido (Asunto: {subject}).");
-                return Task.CompletedTask;
+                return;
             }
 
             using var client = new SmtpClient(host, port)
@@ -50,9 +50,11 @@ namespace RealEstateApp.Infrastructure.Shared.Services
                 EnableSsl = true,
             };
 
-            var message = new MailMessage(from!, to, subject, body);
-            client.Send(message);
-            return Task.CompletedTask;
+            using var message = new MailMessage(from!, to, subject, body)
+            {
+                IsBodyHtml = true
+            };
+            await client.SendMailAsync(message);
         }
     }
 }

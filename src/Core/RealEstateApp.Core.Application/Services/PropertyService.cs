@@ -290,6 +290,16 @@ namespace RealEstateApp.Core.Application.Services
             property.MunicipalityId = vm.MunicipalityId;
             property.Sector = vm.Sector;
             property.FullAddress = vm.FullAddress;
+
+            if (vm.IsFeatured && !property.IsFeatured && !string.IsNullOrEmpty(property.AgentId))
+            {
+                var (allowed, message) = await _subscriptionService.CanAgentFeaturePropertyAsync(property.AgentId, property.Id);
+                if (!allowed)
+                {
+                    throw new ValidationException(message);
+                }
+            }
+
             property.IsFeatured = vm.IsFeatured;
             property.FeaturedUntil = vm.FeaturedUntil;
 
