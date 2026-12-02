@@ -25,6 +25,7 @@ npm run dev          # Vite dev server on port 5173
 npm run build        # tsc + vite build
 npm run test         # vitest run (single pass)
 npm run test:watch   # vitest (watch mode)
+npm run test:e2e     # playwright test (Chromium E2E in e2e/)
 npm run lint         # eslint src/
 npm run lint:fix     # eslint --fix
 npm run format       # prettier --write
