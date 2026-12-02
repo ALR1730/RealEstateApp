@@ -1,114 +1,90 @@
-# 🏢 RealEstateApp — Plataforma Integral de Gestión e Intermediación Inmobiliaria 🏠💼
+# RealEstateApp — Plataforma de Gestión e Intermediación Inmobiliaria
 
+[![Backend](https://img.shields.io/badge/Backend-.NET%2010%20Web%20API-purple.svg)](https://dotnet.microsoft.com/)
 [![Frontend](https://img.shields.io/badge/Frontend-React%2018%20%2F%20Vite%20%2F%20Tailwind-cyan.svg)](https://react.dev/)
-[![Backend](https://img.shields.io/badge/Backend-.NET%2010%20%2F%20ASP.NET%20Core%20Web%20API-purple.svg)](https://dotnet.microsoft.com/)
-[![Moneda](https://img.shields.io/badge/Moneda-RD%24%20Pesos%20Dominicanos-blue.svg)]()
-[![Arquitectura](https://img.shields.io/badge/Arquitectura-Onion%20%2B%20SPA%20Desacoplada-orange.svg)]()
-[![Pruebas](https://img.shields.io/badge/Pruebas-xUnit%20%2B%20Vitest%20%28100%25%20Verdes%29-brightgreen.svg)]()
-[![Ficha Técnica](https://img.shields.io/badge/Especificación-Ficha%20Técnica%20Oficial-teal.svg)](FICHA_TECNICA.md)
+[![Database](https://img.shields.io/badge/DB-Neon%20PostgreSQL%20%7C%20SQL%20Server-blue.svg)](docs/INSTALACION_Y_DESPLIEGUE.md)
+[![CI](https://img.shields.io/badge/Tests-496%20xUnit%20%2B%20126%20Vitest-brightgreen.svg)](docs/FICHA_TECNICA.md)
+
+**RealEstateApp** es una plataforma transaccional inmobiliaria diseñada para el mercado de República Dominicana (moneda base `RD$` con conversión visual `DOP/USD`), construida con arquitectura **Clean Onion** en **.NET 10** y una **SPA en React 18 + TypeScript + Tailwind CSS**.
+
+- **Aplicación en Producción (Frontend):** https://realestateapp-client.onrender.com
+- **API en Producción (Backend):** https://realestateapp-api-g8h1.onrender.com
 
 ---
 
-## 📌 Resumen Ejecutivo para la Alta Dirección
-
-**RealEstateApp** es un ecosistema tecnológico transaccional de última generación diseñado específicamente para **firmas inmobiliarias, desarrolladoras de proyectos y corredores de bienes raíces** en República Dominicana.
-
-La plataforma cuenta con una arquitectura moderna desacoplada compuesta por un **Frontend SPA en React** (Vite + Tailwind CSS + Lucide Icons + SignalR) y un **Backend robusto en .NET 10 ASP.NET Core Web API**, transformando el catálogo pasivo tradicional en una **plataforma interactiva de aceleración de ventas**.
-
----
-
-## 💡 Ventajas de Negocio y Reglas Críticas
-
-### 🎯 1. Regla Atómica de Cierre de Ventas en Cascada y Consistencia ACID
-- **Cierre Garantizado (Unit of Work):** Al aceptar una oferta o contraoferta, el sistema actualiza en una única transacción atómica el inmueble a **"Vendida"**, rechaza en cascada las demás ofertas y contraofertas pendientes, registra la comisión sobre el precio real pactado y emite la traza de auditoría.
-- **Acceso Exclusivo al Comprador:** El comprador que cierra la negociación conserva acceso exclusivo a la propiedad para continuar la comunicación con su agente.
-
-### 🛡️ 2. Seguridad Ofensiva y Protección OWASP API Top 10
-- **Mitigación BOLA/IDOR:** Validación de identidad a nivel de dominio en endpoints de mensajería privada (`ChatsController`) y control de propiedades (`PropertiesController`), evitando accesos horizontales no autorizados.
-- **Triple Barrera en Subida de Archivos:** Filtro estricto con validación de tamaño (≤ 10MB), lista blanca de extensiones permitidas y comprobación criptográfica de magic bytes de cabecera binaria contra spoofing de tipo MIME.
-
-### 💰 3. Simulador Hipotecario Profesional en Pesos Dominicanos (RD$)
-- **Sistema de Amortización Francés:** Cálculo interactivo de cuota mensual fija en RD$ con desglose de inicial, capital financiado e intereses acumulados.
-- **Visualización y Descarga:** Generación de tabla amortizada año por año con soporte de impresión y exportación en PDF.
-
-### 💬 4. Chat Bidireccional en Tiempo Real (SignalR / WebSockets)
-- Cada propiedad cuenta con su propio hilo de mensajería directa entre el cliente interesado y el agente asignado, con notificaciones instantáneas de mensajes nuevos.
-
-### 📅 5. Gestión de Citas y Ciclo de Vida Completo
-- Control de visitas presenciales con estados (*Programada, Confirmada, Cancelada, Completada*), permitiendo a los corredores registrar retroalimentación y notas de visita post-encuentro.
-
-### 📊 6. Cuadro de Mando Ejecutivo (Dashboard KPIs)
-- Métricas consolidadas en tiempo real: Inmuebles disponibles, reservados y vendidos; fuerza de ventas activa/inactiva y clientes registrados.
-- Herramienta directiva para reasignación masiva de cartera entre agentes con un solo clic.
-
----
-
-## 🏗️ Arquitectura Técnica de la Solución
+## Arquitectura de la Solución
 
 ```text
-└── RealEstateApp
-    ├── src/Presentation/RealEstateApp.ClientApp      # Frontend SPA en React (Vite, Tailwind, TypeScript, SignalR)
-    ├── src/Presentation/RealEstateApp.Presentation.WebApi # Backend RESTful .NET 10 con JWT Bearer y SignalR Hubs
-    ├── src/Core/RealEstateApp.Core.Domain            # Entidades puras de dominio (Propiedades, Ofertas, Citas, Chats)
-    ├── src/Core/RealEstateApp.Core.Application       # Servicios de negocio, DTOs, simulador financiero y contratos
-    ├── src/Infrastructure/RealEstateApp.Infrastructure.Persistence # EF Core 9/10 con SQL Server y semillas automáticas
-    ├── src/Infrastructure/RealEstateApp.Infrastructure.Shared     # Servicios de infraestructura compartida (Cultura es-DO)
-    └── tests/RealEstateApp.UnitTests                 # Suite integral de pruebas unitarias xUnit, Moq y FluentAssertions
+RealEstateApp/
+├── src/
+│   ├── Core/
+│   │   ├── RealEstateApp.Core.Domain/            # 26 entidades puras, invariantes, excepciones y Result<T>
+│   │   └── RealEstateApp.Core.Application/       # Casos de uso (25 servicios + AiSearch modular), DTOs y motor hipotecario
+│   ├── Infrastructure/
+│   │   ├── RealEstateApp.Infrastructure.Persistence/ # EF Core 10 (PostgreSQL Npgsql / SQL Server / InMemory), UoW atómico y seeds
+│   │   └── RealEstateApp.Infrastructure.Shared/      # Almacenamiento local, validación magic-bytes, SMTP opcional y cultura es-DO
+│   └── Presentation/
+│       ├── RealEstateApp.Presentation.WebApi/    # API REST /api/v1/* (25 controladores), JWT Bearer, RFC 7807 y SignalR
+│       └── RealEstateApp.ClientApp/              # SPA React 18 + Vite 6 + TypeScript + Tailwind CSS (57 páginas)
+├── tests/
+│   └── RealEstateApp.UnitTests/                  # 53 archivos de pruebas xUnit + Moq + FluentAssertions (496 ejecuciones)
+├── docs/                                         # Documentación canónica y especificaciones originales
+└── .alr/specs/                                   # Contratos de ingeniería y roadmap técnico (Fases 0–3)
 ```
 
 ---
 
-## 👥 Experiencia por Perfil de Usuario
+## Capacidades Implementadas
 
-### 🛒 Para el Cliente / Inversionista (Comprador)
-* **Búsqueda Avanzada y Filtros:** Búsqueda en tiempo real por tipo de inmueble, tipo de venta, precio en RD$, habitaciones y amenidades.
-* **Módulo de Ofertas y Favoritos:** Historial transparente con estado de ofertas (*Pendiente, Aceptada, Rechazada*) y panel de favoritos.
-* **Agendamiento de Visitas:** Selección de fecha y turno horario para visitas presenciales con confirmación del agente.
+- **Cierre Transaccional Atómico y Concurrencia Optimista:** Al aceptar una oferta o contraoferta vía `IUnitOfWork.ExecuteTransactionAsync`, el sistema marca la propiedad como vendida, rechaza ofertas competidoras en cascada, registra la comisión del agente y valida `RowVersion` para evitar condiciones de carrera.
+- **Portales por Rol (5 Roles):** `Admin`, `Agent`, `Client`, `Owner` (cupo máximo de 2 propiedades) y `Developer` (consulta y mantenimiento de catálogos vía API).
+- **Herramientas Financieras y Comerciales:** Simulador hipotecario francés (`RD$`), evaluador de capacidad crediticia (`BuyAbility`), valuación AVM por comparables, pipeline Kanban de prospectos (`Leads`), búsqueda asistida por reglas NLP (`AiSearch`), historial de precios, mapa interactivo con Leaflet/OSM, favoritos, comparación de inmuebles y búsquedas guardadas.
+- **Tiempo Real y Seguridad:** Chat directo cliente-agente sobre SignalR (`/hubs/chat`), autenticación JWT Bearer, mitigación BOLA/IDOR, filtro global de errores RFC 7807 (`ProblemDetails`) y validación de archivos con triple barrera (tamaño, extensión/MIME y magic bytes).
 
-### 👔 Para el Agente Inmobiliario (Corredor)
-* **Publicación de Portafolio:** Carga de hasta 15 fotografías, video tours, recorridos virtuales 360° y amenidades.
-* **Bandeja de Ofertas y Negociación:** Aceptación con ejecución de la regla atómica de cierre y rechazo de ofertas competidoras.
-* **Calendario de Visitas:** Confirmación y cancelación de citas agendadas por clientes.
-
-### 🏢 Para la Dirección Inmobiliaria (Administrador)
-* **Control de Corredores:** Activación, inactivación, reasignación de cartera y eliminación segura de agentes.
-* **Mantenimiento de Catálogos Núcleo:** CRUD de tipos de propiedad, modalidades de venta y amenidades.
-* **Gestión de Administradores y Desarrolladores:** Asignación de credenciales y permisos.
+Para conocer en detalle qué integraciones son completas y cuáles operan como simulación o configuración opcional (ej. pasarela de pagos, SMTP, `NotificationHub`, NLP por reglas), consulta la sección de alcance en [FICHA_TECNICA.md](docs/FICHA_TECNICA.md).
 
 ---
 
-## 🎬 Guía Rápida de Demostración (Credenciales de Prueba)
+## Documentación Oficial
 
-| Rol de Usuario | Correo Electrónico | Contraseña | Objetivo de la Demostración |
-| :--- | :--- | :--- | :--- |
-| **🏢 Administrador** | `admin@realestate.com` | `Admin123!` | Ver Dashboard de KPIs, reasignar propiedades y gestionar catálogos. |
-| **👔 Agente Inmobiliario** | `agent@realestate.com` | `Agent123!` | Publicar inmuebles con fotos, aceptar ofertas (regla atómica) y chatear. |
-| **🛒 Cliente Comprador** | `client@realestate.com` | `Client123!` | Enviar ofertas, simular hipoteca en RD$, agendar citas y chatear. |
-| **💻 Desarrollador API** | `developer@realestate.com` | `Developer123!` | Consumir los servicios REST expuestos mediante JWT Bearer Token. |
-| **🏠 Propietario** | `owner@realestate.com` | `Owner123!` | Publicar inmuebles propios (máx. 2) y gestionar su estado. |
+| Documento | Propósito |
+| :--- | :--- |
+| [FICHA_TECNICA.md](docs/FICHA_TECNICA.md) | Stack exacto, arquitectura Onion, reglas de negocio, catálogo API y estado honesto de integraciones. |
+| [INSTALACION_Y_DESPLIEGUE.md](docs/INSTALACION_Y_DESPLIEGUE.md) | Configuración local (InMemory, SQL Server, PostgreSQL), Docker, Neon y CI/CD automático hacia Render. |
+| [GUIA_DEMO_Y_PRUEBAS.md](docs/GUIA_DEMO_Y_PRUEBAS.md) | Cuentas sembradas para demo, datos iniciales y comandos de pruebas Backend/Frontend. |
+| [PRESENTACION_EJECUTIVA.md](docs/PRESENTACION_EJECUTIVA.md) | Propuesta comercial y resumen funcional para clientes y directivos. |
+| [ROADMAP.md](docs/ROADMAP.md) | Estado real de Fases 0–3 y cierre de brechas técnicas. |
+| [AGENTS.md](AGENTS.md) | Convenciones de código, comandos verificables y reglas arquitectónicas para el equipo/agentes. |
+| [docs/specs/](docs/specs/) | Especificaciones PDF originales del proyecto y mejoras V2. |
+| [.alr/specs/turing-upgrade/plan.md](.alr/specs/turing-upgrade/plan.md) | Plan maestro de ingeniería Grado Turing y contratos por fase. |
 
 ---
 
-## 📋 Instrucciones de Ejecución Local
+## Inicio Rápido Local
 
-### 1. Iniciar el Backend (.NET Web API)
+### 1. Backend (.NET 10 Web API)
+En entorno `Development`, `UseInMemoryDatabase` viene habilitado por defecto en `appsettings.Development.json`.
+
 ```powershell
+dotnet build RealEstateApp.slnx
 dotnet run --project src/Presentation/RealEstateApp.Presentation.WebApi
 ```
-* **Swagger UI:** `http://localhost:5196/swagger`
+- **API:** `http://localhost:5196` · **Swagger UI:** `http://localhost:5196/swagger`
 
-### 2. Iniciar el Frontend (React SPA)
+### 2. Frontend (React 18 SPA)
 ```powershell
 cd src/Presentation/RealEstateApp.ClientApp
 npm install
 npm run dev
 ```
-* **Aplicación Web:** `http://localhost:5173`
+- **Web SPA:** `http://localhost:5173`
 
-### 3. Ejecutar Pruebas Unitarias
-* **Backend (.NET xUnit):** `dotnet test`
-* **Frontend (Vitest):** `cd src/Presentation/RealEstateApp.ClientApp && npm test`
+### 3. Verificación (Tests y Lint)
+```powershell
+# Backend (.NET xUnit)
+dotnet test RealEstateApp.slnx
 
----
-
-© 2026 **RealEstateApp** — Ecosistema Inmobiliario de Alto Rendimiento. Todos los derechos reservados.
+# Frontend (ESLint + TypeScript/Vite + Vitest)
+cd src/Presentation/RealEstateApp.ClientApp
+npm run lint; npm run build; npm run test
+```

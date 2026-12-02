@@ -41,12 +41,13 @@ Cada fase se ejecutará de forma estrictamente secuencial y aislada:
 
 ## 4. Índice de Fases y Contratos
 
-| Orden | Fase | Contrato en Disco | Enfoque Principal |
-| :---: | :--- | :--- | :--- |
-| **0** | **Contención P0** | [`fase-0-contencion-p0/plan.md`](../fase-0-contencion-p0/plan.md) | Seguridad crítica (BOLA, SignalR, Uploads, XSS, CORS, Secretos), crashes financieros y activación de reglas locales `.agents/rules/`. |
-| **1** | **Integridad Arquitectónica & Turing** | [`fase-1-arquitectura-turing/plan.md`](../fase-1-arquitectura-turing/plan.md) | `Result<T>`, `ProblemDetails` RFC 7807, Dominio Rico, fronteras `BETA`, concurrencia optimista, paginación y paridad SQL Server/PostgreSQL. |
-| **2** | **Auth Moderna, Pagos & Observabilidad** | [`fase-2-auth-pagos-observabilidad/plan.md`](../fase-2-auth-pagos-observabilidad/plan.md) | JWT 15 min + Refresh Token Rotation (`HttpOnly`), Public IDs opacos, Storage Stateless con presigned URLs `<= 15 min`, `Idempotency-Key`, Serilog JSON, `/health` y CI/CD Docker. |
-| **3** | **Frontend Estricto, TDD Social & Higiene** | [`fase-3-frontend-tdd-higiene/plan.md`](../fase-3-frontend-tdd-higiene/plan.md) | TypeScript `strict: true`, 0 `any`/warnings/`console.*`, modularización i18n/UI, TDD Anti-Mockitis (`>= 95%` cobertura en core), Playwright E2E, limpieza de raíz y sincronización DX. |
+| Orden | Fase | Estado | Contrato en Disco | Enfoque Principal |
+| :---: | :--- | :---: | :--- | :--- |
+| **0** | **Contención P0** | ✅ Completada (`PR #2`) | [`fase-0-contencion-p0/plan.md`](../fase-0-contencion-p0/plan.md) | Seguridad crítica (BOLA, SignalR, Uploads, XSS, CORS, Secretos), crashes financieros y activación de reglas locales `.agents/rules/`. |
+| **1** | **Integridad Arquitectónica & Turing** | ✅ Completada (`PR #3`, `PR #4`) | [`fase-1-arquitectura-turing/plan.md`](../fase-1-arquitectura-turing/plan.md) | `Result<T>`, `ProblemDetails` RFC 7807, Dominio Rico, fronteras `BETA`, concurrencia optimista, paginación y paridad SQL Server/PostgreSQL (Neon). |
+| **—** | **Limpieza & Documentación Canónica** | 🔄 En curso (`PR #5`) | [`limpieza-y-documentacion-canonica/plan.md`](../limpieza-y-documentacion-canonica/plan.md) | Eliminación de binarios/carpetas muertas, limpieza de secretos históricos en docs, `.gitignore` endurecido y consolidación en `docs/`. |
+| **2** | **Auth Moderna, Pagos & Observabilidad** | ⏳ Pendiente | [`fase-2-auth-pagos-observabilidad/plan.md`](../fase-2-auth-pagos-observabilidad/plan.md) | JWT 15 min + Refresh Token Rotation (`HttpOnly`), Public IDs opacos, Storage Stateless con presigned URLs `<= 15 min`, `Idempotency-Key`, Serilog JSON, `/health` y CI/CD Docker. |
+| **3** | **Frontend Estricto, TDD Social & Higiene** | ⏳ Pendiente | [`fase-3-frontend-tdd-higiene/plan.md`](../fase-3-frontend-tdd-higiene/plan.md) | TypeScript `strict: true`, 0 `any`/warnings/`console.*`, modularización i18n/UI, TDD Anti-Mockitis (`>= 95%` cobertura en core), Playwright E2E y sincronización DX. |
 
 ---
 
