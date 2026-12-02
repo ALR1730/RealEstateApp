@@ -39,7 +39,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// <summary>
         /// Obtiene el listado de ofertas recibidas en las propiedades del agente autenticado.
         /// </summary>
-        [Authorize(Roles = "Agent")]
+        [Authorize(Roles = "Agent,Owner")]
         [HttpGet("received")]
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(List<OfferViewModel>))]
         public async Task<IActionResult> GetReceivedOffersAsync()
@@ -78,7 +78,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// Acepta una oferta económica y ejecuta la regla atómica de cierre en cascada (Agente).
         /// Marca la propiedad como "Vendida" y rechaza automáticamente las demás ofertas pendientes.
         /// </summary>
-        [Authorize(Roles = "Agent")]
+        [Authorize(Roles = "Agent,Owner")]
         [HttpPost("{id:int}/accept")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -94,7 +94,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// <summary>
         /// Rechaza una oferta económica individual (Agente).
         /// </summary>
-        [Authorize(Roles = "Agent")]
+        [Authorize(Roles = "Agent,Owner")]
         [HttpPost("{id:int}/reject")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         public async Task<IActionResult> RejectOfferAsync(int id)
@@ -109,7 +109,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// <summary>
         /// Envía una contra-oferta al cliente con un monto y mensaje alternativo (Agente).
         /// </summary>
-        [Authorize(Roles = "Agent")]
+        [Authorize(Roles = "Agent,Owner")]
         [HttpPost("{id:int}/counter-offer")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]

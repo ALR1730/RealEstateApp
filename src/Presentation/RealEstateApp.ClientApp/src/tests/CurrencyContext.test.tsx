@@ -1,7 +1,8 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { renderHook, act } from '@testing-library/react';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { renderHook, act, waitFor } from '@testing-library/react';
 import React from 'react';
 import { CurrencyProvider, useCurrency } from '../context/CurrencyContext';
+import { currencyService } from '../api/services';
 
 const wrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <CurrencyProvider>{children}</CurrencyProvider>
@@ -10,6 +11,10 @@ const wrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 describe('CurrencyContext', () => {
   beforeEach(() => {
     localStorage.removeItem('realestate_currency');
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it('defaults to DOP', () => {
@@ -50,5 +55,19 @@ describe('CurrencyContext', () => {
     act(() => result.current.setCurrency('USD'));
     const converted = result.current.convertToDisplay(58500);
     expect(converted).toBeCloseTo(1000, 0);
+  });
+
+  it('loads live exchangeRate from currencyService.getRates when API returns exchangeRate', async () => {
+    vi.spyOn(currencyService, 'getRates').mockResolvedValue({
+      base: 'USD',
+      target: 'DOP',
+      exchangeRate: 61.25,
+    });
+
+    const { result } = renderHook(() => useCurrency(), { wrapper });
+
+    await waitFor(() => {
+      expect(result.current.exchangeRate).toBe(61.25);
+    });
   });
 });

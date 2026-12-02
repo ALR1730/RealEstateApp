@@ -23,9 +23,9 @@ Este roadmap refleja exactamente el estado verificado en `main` (`a9c6cf1`) y es
 
 ---
 
-## Saneamiento Documental y Brechas Funcionales — 🔄 En Curso (`PR #5` y `PR #6`)
-- [x] **PR #5 (`chore/limpieza-y-documentacion-canonica`):** Limpieza de binarios y proyectos heredados muertos (`WebApp/`, proyectos mock MCP), eliminación de archivos históricos con secretos expuestos, endurecimiento de `.gitignore` y consolidación documental en `docs/`.
-- [ ] **PR #6 (Correcciones funcionales + TDD):** Resolver desajustes auditados entre docs y código actual (`LeadsController` IDOR, `ResetPassword` payload y enlace frontend, `CurrencyContext` `exchangeRate` vs `rate`, ofertas para rol `Owner`, `DocumentsController` `403`, signo de AVM, botones de edición/destacado en agente y proxy `/uploads` en Vite).
+## Saneamiento Documental y Brechas Funcionales — ✅ Completada (`PR #5` y `PR #6`)
+- [x] **PR #5 (`1ad807c`):** Limpieza de binarios y proyectos heredados muertos (`WebApp/`, proyectos mock MCP), eliminación de archivos históricos con secretos expuestos, endurecimiento de `.gitignore` y consolidación documental en `docs/`.
+- [x] **PR #6 (`fix/cumplimiento-funcional-y-seguridad`):** Resueltos los desajustes auditados entre documentación y código (`LeadsController` IDOR, `ResetPassword` payload `newPassword` + HTTP `400` + enlace `FRONTEND_URL`, `EmailService` HTML async, `CurrencyContext` `exchangeRate`, ofertas para rol `Owner`, `DocumentsController` `403` JSON, signo AVM + `PriceInDOP` en seeds, cuota destacados en `Update`, botones editar/destacar en agente, enlaces en `AgentsPage` y proxy `/uploads` en Vite), respaldados con `507` ejecuciones xUnit + `127` tests Vitest.
 
 ---
 

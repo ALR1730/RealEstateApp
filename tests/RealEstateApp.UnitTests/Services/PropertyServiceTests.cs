@@ -597,6 +597,46 @@ namespace RealEstateApp.UnitTests.Services
         }
 
         [Fact]
+        public async Task Update_DebeLanzarValidationException_CuandoActivaIsFeaturedSinCuotaDeSuscripcion()
+        {
+            // Arrange
+            const int propertyId = 44;
+            const string agentId = "agent-001";
+            var existingProperty = new Property
+            {
+                Id = propertyId,
+                Name = "Apartamento Estándar",
+                Price = 120_000m,
+                Currency = CurrencyConstants.USD,
+                AgentId = agentId,
+                IsFeatured = false
+            };
+
+            var updateVm = new SavePropertyViewModel
+            {
+                Id = propertyId,
+                Name = "Apartamento Estándar",
+                Price = 120_000m,
+                Currency = CurrencyConstants.USD,
+                AgentId = agentId,
+                IsFeatured = true,
+                FeaturedUntil = DateTime.UtcNow.AddDays(30)
+            };
+
+            _propertyRepositoryMock.Setup(r => r.GetByIdAsync(propertyId)).ReturnsAsync(existingProperty);
+            _subscriptionServiceMock.Setup(s => s.CanAgentFeaturePropertyAsync(agentId, propertyId))
+                .ReturnsAsync((false, "Has alcanzado el límite de propiedades destacadas"));
+
+            // Act
+            var act = async () => await _sut.Update(updateVm, propertyId);
+
+            // Assert
+            await act.Should().ThrowAsync<RealEstateApp.Core.Domain.Exceptions.ValidationException>()
+                .WithMessage("*límite de propiedades destacadas*");
+            _propertyRepositoryMock.Verify(r => r.UpdateAsync(It.IsAny<Property>()), Times.Never);
+        }
+
+        [Fact]
         public async Task GetDashboardMetricsAsync_DebeDelegarEnRepositorio_YRetornarMetricasAgregadas()
         {
             // Arrange

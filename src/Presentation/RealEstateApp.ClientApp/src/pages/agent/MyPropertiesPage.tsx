@@ -4,9 +4,10 @@ import { propertiesService } from '../../api/services';
 import { Property } from '../../types';
 import { useCurrency } from '../../context/CurrencyContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { getApiErrorMessage } from '../../utils/formatters';
 import { Badge } from '../../components/common/Badge';
 import { Loader } from '../../components/common/Loader';
-import { Home, PlusCircle, Trash2, ExternalLink, Image as ImageIcon, FileText } from 'lucide-react';
+import { Home, PlusCircle, Trash2, ExternalLink, Image as ImageIcon, FileText, Pencil, Star } from 'lucide-react';
 
 export const MyPropertiesPage: React.FC = () => {
   const { formatPrice } = useCurrency();
@@ -40,8 +41,16 @@ export const MyPropertiesPage: React.FC = () => {
       await propertiesService.delete(id);
       setRefreshKey((k) => k + 1);
     } catch (err) {
-      console.error("Error deleting property:", err);
-      alert(t('agent.myProps.deleteError', 'Error al eliminar la propiedad.'));
+      alert(getApiErrorMessage(err, t('agent.myProps.deleteError', 'Error al eliminar la propiedad.')));
+    }
+  };
+
+  const handleToggleFeatured = async (id: number) => {
+    try {
+      await propertiesService.toggleFeatured(id);
+      setRefreshKey((k) => k + 1);
+    } catch (err) {
+      alert(getApiErrorMessage(err, 'No se pudo actualizar el estado destacado de la propiedad.'));
     }
   };
 
@@ -138,6 +147,25 @@ export const MyPropertiesPage: React.FC = () => {
                         title={t('agent.myProps.viewCatalog', 'Ver en Catálogo')}
                       >
                         <ExternalLink className="w-4 h-4" />
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleFeatured(prop.id)}
+                        className={`p-2 rounded-lg transition-colors ${
+                          prop.isFeatured
+                            ? 'text-amber-500 bg-amber-50 dark:bg-amber-950/30 hover:bg-amber-100 dark:hover:bg-amber-900/40'
+                            : 'text-slate-500 dark:text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800'
+                        }`}
+                        title={prop.isFeatured ? 'Quitar destacado' : 'Destacar inmueble'}
+                      >
+                        <Star className={`w-4 h-4 ${prop.isFeatured ? 'fill-current' : ''}`} />
+                      </button>
+                      <Link
+                        to={`/agent/properties/edit/${prop.id}`}
+                        className="inline-block p-2 text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+                        title="Editar Inmueble"
+                      >
+                        <Pencil className="w-4 h-4" />
                       </Link>
                       <Link
                         to={`/agent/documents/${prop.id}`}

@@ -535,13 +535,13 @@ namespace RealEstateApp.Infrastructure.Persistence.Services
 
             if (request.NewPassword != request.ConfirmPassword)
             {
-                return "Las contraseñas no coinciden.";
+                throw new ValidationException("Las contraseñas no coinciden.");
             }
 
             var user = await _userManager.FindByEmailAsync(request.Email);
             if (user == null)
             {
-                return invalidResetMessage;
+                throw new ValidationException(invalidResetMessage);
             }
 
             try
@@ -553,11 +553,15 @@ namespace RealEstateApp.Infrastructure.Persistence.Services
                     return "Contraseña restablecida exitosamente. Ya puede iniciar sesión con su nueva contraseña.";
                 }
 
-                return invalidResetMessage;
+                throw new ValidationException(invalidResetMessage);
+            }
+            catch (ValidationException)
+            {
+                throw;
             }
             catch (Exception)
             {
-                return invalidResetMessage;
+                throw new ValidationException(invalidResetMessage);
             }
         }
 

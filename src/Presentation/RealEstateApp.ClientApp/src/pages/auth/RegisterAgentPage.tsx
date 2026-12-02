@@ -43,7 +43,7 @@ export const RegisterAgentPage: React.FC = () => {
 
       setSuccess(true);
       setTimeout(() => {
-        navigate('/login');
+        navigate('/pending-activation');
       }, 2500);
     } catch (err: unknown) {
       console.error("Register agent error:", err);
@@ -76,7 +76,7 @@ export const RegisterAgentPage: React.FC = () => {
             <CheckCircle className="w-14 h-14 text-emerald-500 mx-auto" />
             <h3 className="text-xl font-bold text-slate-900 dark:text-white">¡Registro de Agente Exitoso!</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Tu cuenta de agente está lista. Redirigiendo al login...
+              Tu solicitud de agente fue registrada. Redirigiendo al estado de activación...
             </p>
           </div>
         ) : (

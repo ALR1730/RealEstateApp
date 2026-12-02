@@ -101,13 +101,7 @@ namespace RealEstateApp.Core.Application.Services
                 ? Math.Round((priceDifference / currentPriceInDOP) * 100, 2)
                 : 0;
 
-            string valuationRating;
-            if (priceDifferencePercentage > 10)
-                valuationRating = "Sobrevalorada";
-            else if (priceDifferencePercentage < -10)
-                valuationRating = "Subvalorada";
-            else
-                valuationRating = "Justa";
+            string valuationRating = ClassifyValuationRating(priceDifferencePercentage);
 
             int confidenceScore = CalculateConfidenceScore(
                 pricePerSqmList.Count,
@@ -195,13 +189,7 @@ namespace RealEstateApp.Core.Application.Services
                 ? Math.Round((priceDifference / currentPriceInDOP) * 100, 2)
                 : 0;
 
-            string valuationRating;
-            if (priceDifferencePercentage > 10)
-                valuationRating = "Sobrevalorada";
-            else if (priceDifferencePercentage < -10)
-                valuationRating = "Subvalorada";
-            else
-                valuationRating = "Justa";
+            string valuationRating = ClassifyValuationRating(priceDifferencePercentage);
 
             var candidates = await _propertyRepository.GetCandidateComparablesAsync(property.Id, property.MunicipalityId, property.ProvinceId);
             var comparables = FindComparables(property, candidates, valuation.SearchRadiusKm);
@@ -250,6 +238,15 @@ namespace RealEstateApp.Core.Application.Services
                 Comparables = comparableDtos,
                 CalculatedAt = valuation.LastUpdated
             };
+        }
+
+        private static string ClassifyValuationRating(decimal priceDifferencePercentage)
+        {
+            if (priceDifferencePercentage > 10)
+                return "Subvalorada";
+            if (priceDifferencePercentage < -10)
+                return "Sobrevalorada";
+            return "Justa";
         }
 
         private static List<Property> FindComparables(Property target, List<Property> allProperties, decimal searchRadiusKm)

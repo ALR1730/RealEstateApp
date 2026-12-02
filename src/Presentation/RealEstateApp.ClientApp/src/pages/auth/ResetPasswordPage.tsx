@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { authService } from '../../api/services';
+import { getApiErrorMessage } from '../../utils/formatters';
 import { Lock, CheckCircle2 } from 'lucide-react';
 
 export const ResetPasswordPage: React.FC = () => {
@@ -28,14 +29,12 @@ export const ResetPasswordPage: React.FC = () => {
       await authService.resetPassword({
         email,
         token,
-        password,
+        newPassword: password,
         confirmPassword,
       });
       setIsSuccess(true);
     } catch (err: unknown) {
-      console.error("Error resetting password:", err);
-      const apiError = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
-      setError(apiError || "Error al restablecer la contraseña.");
+      setError(getApiErrorMessage(err, 'Error al restablecer la contraseña.'));
     } finally {
       setIsSubmitting(false);
     }
