@@ -97,3 +97,13 @@ yarn-error.log*
 ehthumbs.db
 [Tt]humbs.db
 [Dd]esktop.ini
+
+## ----------------------------------------------------------------------
+## Runtime Uploads, Generated QA Reports & Environment Files
+## ----------------------------------------------------------------------
+src/Presentation/RealEstateApp.Presentation.WebApi/wwwroot/uploads/*
+!src/Presentation/RealEstateApp.Presentation.WebApi/wwwroot/uploads/.gitkeep
+scripts/dev/*-report.txt
+.env
+.env.local
+.env.*.local

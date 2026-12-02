@@ -8,7 +8,7 @@ Clean Onion architecture:
 - **`src/Presentation/RealEstateApp.Presentation.WebApi`** — .NET 10 ASP.NET Core REST API. Backend with JWT Bearer & SignalR.
 - **`src/Core/RealEstateApp.Core.Application`** — Business logic, DTOs, services.
 - **`src/Core/RealEstateApp.Core.Domain`** — Domain entities.
-- **`src/Infrastructure/RealEstateApp.Infrastructure.Persistence`** — EF Core + SQL Server.
+- **`src/Infrastructure/RealEstateApp.Infrastructure.Persistence`** — EF Core 10 + PostgreSQL (Neon) / SQL Server / InMemory (`DatabaseConnectionResolver`).
 - **`src/Infrastructure/RealEstateApp.Infrastructure.Shared`** — Shared infra services (culture, file storage).
 - **`tests/RealEstateApp.UnitTests`** — xUnit + Moq + FluentAssertions.
 
@@ -51,7 +51,8 @@ dotnet test RealEstateApp.slnx
 
 ### Backend
 
-- User Secrets for connection strings and Google OAuth (see `.csproj` `UserSecretsId` fields)
+- Database precedence (`DatabaseConnectionResolver`): `UseInMemoryDatabase=true` > `DATABASE_URL` > `DATABASE_URL_INTERNAL` > `ConnectionStrings:DefaultConnection`
+- User Secrets for `JWTSettings:Key` (min 32 chars in Production), `DATABASE_URL` / `ConnectionStrings`, and optional `Smtp:*` (Google OAuth is not implemented in `WebApi`)
 - WebApi runs on port 5196 (configured in `launchSettings.json`)
 
 ## Frontend Conventions
@@ -110,9 +111,13 @@ src/
 
 - Offer acceptance is atomic: accepting one offer cascade-rejects all others for that property and registers commissions under a single unit of work.
 - Owners limited to 2 active properties max
-- Property codes are 6-character unique identifiers
+- Property codes are generated as 9-character unique identifiers (`PropertyCodeGenerator`: 3-char prefix + 6 hex chars; initial seed data uses 6-char codes)
 - Agent KYC verification requires admin approval
 - Subscription plans limit featured property count
+
+## Canonical Documentation
+
+See `docs/FICHA_TECNICA.md` (architecture & honest integration scope), `docs/INSTALACION_Y_DESPLIEGUE.md` (local & Render/Neon setup), `docs/GUIA_DEMO_Y_PRUEBAS.md`, `docs/PRESENTACION_EJECUTIVA.md`, `docs/ROADMAP.md`, and `.alr/specs/turing-upgrade/plan.md`.
 
 ## Testing & Architecture Standards
 
