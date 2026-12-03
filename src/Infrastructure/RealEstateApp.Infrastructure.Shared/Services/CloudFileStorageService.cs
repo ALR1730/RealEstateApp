@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -321,8 +322,8 @@ namespace RealEstateApp.Infrastructure.Shared.Services
             var signingKey = DeriveSigningKey(_settings.SecretAccessKey.Trim(), dateStamp, _region, ServiceName);
             var signatureHex = Convert.ToHexStringLower(ComputeHmacSha256(signingKey, stringToSign));
 
-            var authorizationHeader = $"{Algorithm} Credential={_settings.AccessKeyId.Trim()}/{credentialScope}, SignedHeaders={signedHeaders}, Signature={signatureHex}";
-            request.Headers.TryAddWithoutValidation("Authorization", authorizationHeader);
+            var authorizationParameter = $"Credential={_settings.AccessKeyId.Trim()}/{credentialScope}, SignedHeaders={signedHeaders}, Signature={signatureHex}";
+            request.Headers.Authorization = new AuthenticationHeaderValue(Algorithm, authorizationParameter);
         }
 
         private static void ValidateContainerName(string containerName)
