@@ -475,11 +475,13 @@ namespace RealEstateApp.Infrastructure.Persistence.Services
                 ? _jwtSettings.DurationInMinutes
                 : DefaultJwtMinutes;
 
+            var issuedAt = DateTime.UtcNow;
             var jwtToken = new JwtSecurityToken(
                 issuer: _jwtSettings.Issuer,
                 audience: _jwtSettings.Audience,
                 claims: claims,
-                expires: DateTime.UtcNow.AddMinutes(durationMinutes),
+                notBefore: issuedAt,
+                expires: issuedAt.AddMinutes(durationMinutes),
                 signingCredentials: signingCredentials
             );
 
