@@ -125,3 +125,14 @@ See `docs/FICHA_TECNICA.md` (architecture & honest integration scope), `docs/INS
 See `.agents/rules/testing_standards.md` — mandatory unit tests for every new feature/fix. `dotnet test` must pass 100% before any change is considered complete.
 See `.agents/rules/architecture_standards.md` — Clean Architecture boundaries, DTO vs ViewModel conventions, and Anti-Mockitis guidelines.
 
+## Design, Motion & E2E Support Skills
+
+Always activate and follow the matching global design/motion/E2E skills (registered in `~/.gemini/config/AGENTS.md` and `~/.gemini/config/skills/`) before modifying UI/UX, animations, landing pages, or end-to-end verification:
+
+- **Playwright E2E (`alr-qa-tdd`)**: `npm run test:e2e` from `src/Presentation/RealEstateApp.ClientApp/` (specs in `e2e/`, `PLAYWRIGHT_BASE_URL` supported for Render/deployed targets), delegated via `alr-qa-tdd` (`~/.gemini/config/agents/alr-qa-tdd.md` and `~/.gemini/config/skills/alr-qa-tdd/SKILL.md`).
+- **Impeccable (`impeccable`)**: https://github.com/pbakaus/impeccable.git — Use for auditing, critiquing, polishing, hardening, layout, typography, accessibility, and maintaining visual coherence across `ClientApp` dashboards and components (`Operate` mode).
+- **Emil Kowalski Design & Motion (`emil-design-eng` + 20 motion/UI skills)**: https://github.com/emilkowalski/skills.git — Use for micro-interactions, easing/timing, transition choreography (`animate`, `choreograph`, `gestures`), animation audits (`review-animations`, `improve-animations`, `animation-performance`), layout stability (`fix-layout-shift`), and component polish (`mobile-native`, `pick-ui-library`, `break-ui`).
+- **Taste Skill (`design-taste-frontend`)**: https://github.com/Leonxlnx/taste-skill.git — Use for public landing pages, hero composition, visual hierarchy, and anti-slop review (`Persuade` surfaces).
+- **Scroll-Craft (`scroll-craft`)**: https://github.com/nateherkai/scroll-craft.git — Use for scroll-driven experiences, layered hero depth planes, and desktop/mobile/reduced-motion scroll verification.
+
+
