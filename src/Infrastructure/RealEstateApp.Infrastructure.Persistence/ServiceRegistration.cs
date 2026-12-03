@@ -86,6 +86,7 @@ namespace RealEstateApp.Infrastructure.Persistence
 
             services.Configure<JWTSettings>(configuration.GetSection("JWTSettings"));
             services.AddTransient<IAccountService, AccountService>();
+            services.AddScoped<IIdempotencyService, IdempotencyService>();
             services.AddScoped<IUnitOfWork, UnitOfWork>();
 
             #endregion

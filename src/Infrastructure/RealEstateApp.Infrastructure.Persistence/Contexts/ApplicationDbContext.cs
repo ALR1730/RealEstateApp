@@ -49,6 +49,7 @@ namespace RealEstateApp.Infrastructure.Persistence.Contexts
         public DbSet<Commission> Commissions { get; set; } = null!;
         public DbSet<PropertyDocument> PropertyDocuments { get; set; } = null!;
         public DbSet<RefreshToken> RefreshTokens { get; set; } = null!;
+        public DbSet<IdempotencyRecord> IdempotencyRecords { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

@@ -1,7 +1,11 @@
+using System;
+using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using RealEstateApp.Core.Application.DTOs.Payment;
 using RealEstateApp.Core.Application.Interfaces.Services;
 using RealEstateApp.Core.Application.ViewModels.Subscription;
 
@@ -9,11 +13,28 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
 {
     public class SubscriptionsController : BaseApiController
     {
-        private readonly ISubscriptionService _subscriptionService;
+        public const string IdempotencyHeaderName = "Idempotency-Key";
+        private const string UpgradeRoute = "POST /api/v1/subscriptions/upgrade";
+        private const int MaxIdempotencyKeyLength = 128;
 
-        public SubscriptionsController(ISubscriptionService subscriptionService)
+        private static readonly Regex SafeIdempotencyKeyRegex = new("^[a-zA-Z0-9._:-]+$", RegexOptions.Compiled);
+        private static readonly JsonSerializerOptions JsonOptions = new()
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+        };
+
+        private readonly ISubscriptionService _subscriptionService;
+        private readonly IIdempotencyService? _idempotencyService;
+        private readonly IPaymentService? _paymentService;
+
+        public SubscriptionsController(
+            ISubscriptionService subscriptionService,
+            IIdempotencyService? idempotencyService = null,
+            IPaymentService? paymentService = null)
         {
             _subscriptionService = subscriptionService;
+            _idempotencyService = idempotencyService;
+            _paymentService = paymentService;
         }
 
         /// <summary>
@@ -44,20 +65,92 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         }
 
         /// <summary>
-        /// Actualiza / compra un plan de suscripción para el agente.
+        /// Actualiza / compra un plan de suscripción para el agente con soporte de Idempotency-Key.
         /// </summary>
         [HttpPost("upgrade")]
         [Authorize(Roles = "Agent")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<IActionResult> Upgrade([FromBody] UpgradeSubscriptionRequest request)
         {
             var userId = CurrentUserId;
             if (string.IsNullOrEmpty(userId)) return Unauthorized();
 
+            var idempotencyKey = ReadValidIdempotencyKey();
+            if (idempotencyKey == null)
+            {
+                return BadRequest(new
+                {
+                    hasError = true,
+                    error = $"La cabecera '{IdempotencyHeaderName}' es obligatoria y debe tener un formato válido (máx. {MaxIdempotencyKeyLength} caracteres)."
+                });
+            }
+
             if (request.PlanId <= 0)
             {
                 return BadRequest(new { hasError = true, error = "Plan seleccionado inválido." });
+            }
+
+            string? requestHash = null;
+            if (_idempotencyService != null)
+            {
+                var canonicalRequest = JsonSerializer.Serialize(new
+                {
+                    userId,
+                    request.PlanId,
+                    paymentMethodId = request.PaymentMethodId ?? string.Empty
+                }, JsonOptions);
+
+                requestHash = _idempotencyService.ComputeRequestHash(canonicalRequest);
+
+                var cached = await _idempotencyService.TryGetAsync(idempotencyKey, userId, UpgradeRoute, requestHash);
+                if (cached.Found)
+                {
+                    if (cached.HasPayloadConflict)
+                    {
+                        return Conflict(new
+                        {
+                            hasError = true,
+                            error = "La clave de idempotencia ya fue utilizada con un payload diferente."
+                        });
+                    }
+
+                    return new ContentResult
+                    {
+                        StatusCode = cached.StatusCode > 0 ? cached.StatusCode : StatusCodes.Status200OK,
+                        ContentType = "application/json; charset=utf-8",
+                        Content = cached.ResponsePayload
+                    };
+                }
+            }
+
+            var plan = await _subscriptionService.GetPlanByIdAsync(request.PlanId);
+            if (plan == null || !plan.IsActive)
+            {
+                return BadRequest(new { hasError = true, error = "Plan seleccionado inválido o inactivo." });
+            }
+
+            if (plan.MonthlyPrice > 0 && _paymentService != null)
+            {
+                var paymentResult = await _paymentService.ProcessPaymentAsync(new PaymentRequest
+                {
+                    Amount = plan.MonthlyPrice,
+                    Currency = "DOP",
+                    Description = $"Suscripción al plan {plan.Name}",
+                    ClienteId = userId,
+                    PropertyId = 1,
+                    IdempotencyKey = idempotencyKey
+                });
+
+                if (!paymentResult.Success || paymentResult.HasError)
+                {
+                    return BadRequest(new
+                    {
+                        hasError = true,
+                        error = paymentResult.Error ?? "No se pudo procesar el pago del plan seleccionado."
+                    });
+                }
             }
 
             var success = await _subscriptionService.SubscribeAgentAsync(userId, request.PlanId);
@@ -67,7 +160,45 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
             }
 
             var currentSub = await _subscriptionService.GetCurrentSubscriptionByAgentIdAsync(userId);
-            return Ok(new { success = true, subscription = currentSub, message = "¡Suscripción actualizada exitosamente!" });
+            var responseBody = new { success = true, subscription = currentSub, message = "¡Suscripción actualizada exitosamente!" };
+            var serializedResponse = JsonSerializer.Serialize(responseBody, JsonOptions);
+
+            if (_idempotencyService != null && requestHash != null)
+            {
+                await _idempotencyService.SaveAsync(
+                    idempotencyKey,
+                    userId,
+                    UpgradeRoute,
+                    requestHash,
+                    StatusCodes.Status200OK,
+                    serializedResponse);
+            }
+
+            return new ContentResult
+            {
+                StatusCode = StatusCodes.Status200OK,
+                ContentType = "application/json; charset=utf-8",
+                Content = serializedResponse
+            };
+        }
+
+        private string? ReadValidIdempotencyKey()
+        {
+            if (HttpContext?.Request?.Headers == null ||
+                !HttpContext.Request.Headers.TryGetValue(IdempotencyHeaderName, out var values))
+            {
+                return null;
+            }
+
+            var rawKey = values.ToString().Trim();
+            if (string.IsNullOrWhiteSpace(rawKey) ||
+                rawKey.Length > MaxIdempotencyKeyLength ||
+                !SafeIdempotencyKeyRegex.IsMatch(rawKey))
+            {
+                return null;
+            }
+
+            return rawKey;
         }
 
         public class UpgradeSubscriptionRequest

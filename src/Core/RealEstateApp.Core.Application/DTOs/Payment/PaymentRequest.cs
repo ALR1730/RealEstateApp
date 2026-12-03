@@ -25,5 +25,8 @@ namespace RealEstateApp.Core.Application.DTOs.Payment
         [Required(ErrorMessage = "El ID de la propiedad es requerido")]
         [Range(1, int.MaxValue, ErrorMessage = "El ID de la propiedad no es válido")]
         public int PropertyId { get; set; }
+
+        [StringLength(128, ErrorMessage = "La clave de idempotencia no puede exceder 128 caracteres")]
+        public string? IdempotencyKey { get; set; }
     }
 }
