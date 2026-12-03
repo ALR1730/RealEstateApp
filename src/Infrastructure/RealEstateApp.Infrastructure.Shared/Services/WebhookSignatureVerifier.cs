@@ -120,6 +120,12 @@ namespace RealEstateApp.Infrastructure.Shared.Services
                 return configured.Trim();
             }
 
+            var configuredEnvKey = _configuration?[envVarName];
+            if (!string.IsNullOrWhiteSpace(configuredEnvKey))
+            {
+                return configuredEnvKey.Trim();
+            }
+
             var fromEnv = Environment.GetEnvironmentVariable(envVarName);
             return string.IsNullOrWhiteSpace(fromEnv) ? null : fromEnv.Trim();
         }

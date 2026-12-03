@@ -227,7 +227,8 @@ namespace RealEstateApp.Infrastructure.Shared.Services
 
         private string? ResolveStripeSecretKey()
         {
-            var configured = _configuration?["Payments:StripeSecretKey"];
+            var configured = _configuration?["Payments:StripeSecretKey"]
+                             ?? _configuration?["STRIPE_SECRET_KEY"];
             if (!string.IsNullOrWhiteSpace(configured))
             {
                 return configured.Trim();
@@ -239,7 +240,8 @@ namespace RealEstateApp.Infrastructure.Shared.Services
 
         private bool IsDemoModeAllowedInProduction()
         {
-            var configured = _configuration?["Payments:AllowDemoModeInProduction"];
+            var configured = _configuration?["Payments:AllowDemoModeInProduction"]
+                             ?? _configuration?["ALLOW_DEMO_PAYMENTS"];
             if (bool.TryParse(configured, out var parsedConfig))
             {
                 return parsedConfig;
