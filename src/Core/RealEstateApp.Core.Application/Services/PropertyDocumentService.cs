@@ -77,7 +77,25 @@ namespace RealEstateApp.Core.Application.Services
 
             // Batch lookup para el documento recién subido (solo 1 usuario)
             var userDict = await _accountService.GetUsersByIdsAsync(new[] { uploadedBy });
-            return MapToViewModel(document, userDict);
+            var vm = MapToViewModel(document, userDict);
+            vm.FileUrl = await ResolvePresignedUrlAsync(vm.FileUrl);
+            return vm;
+        }
+
+        public async Task<string> GetDownloadUrlAsync(int documentId, string currentUserId, bool isAdmin)
+        {
+            var document = await _documentRepository.GetByIdAsync(documentId);
+            if (document == null)
+                throw new NotFoundException("El documento no existe");
+
+            if (!isAdmin && document.UploadedBy != currentUserId)
+            {
+                var property = document.Property ?? await _propertyRepository.GetByIdAsync(document.PropertyId);
+                if (property == null || property.AgentId != currentUserId)
+                    throw new ValidationException("No tiene permisos para descargar este documento.");
+            }
+
+            return await ResolvePresignedUrlAsync(document.FileUrl);
         }
 
         public async Task<List<PropertyDocumentViewModel>> GetByPropertyIdAsync(int propertyId, string currentUserId, bool isAdmin)
@@ -142,7 +160,26 @@ namespace RealEstateApp.Core.Application.Services
 
             var userDict = await _accountService.GetUsersByIdsAsync(uploaderIds);
 
-            return documents.Select(d => MapToViewModel(d, userDict)).ToList();
+            var result = new List<PropertyDocumentViewModel>(documents.Count);
+            foreach (var doc in documents)
+            {
+                var vm = MapToViewModel(doc, userDict);
+                vm.FileUrl = await ResolvePresignedUrlAsync(vm.FileUrl);
+                result.Add(vm);
+            }
+
+            return result;
+        }
+
+        private async Task<string> ResolvePresignedUrlAsync(string storedKeyOrUrl)
+        {
+            if (string.IsNullOrWhiteSpace(storedKeyOrUrl))
+            {
+                return storedKeyOrUrl;
+            }
+
+            var resolved = await _fileStorageService.GetPresignedReadUrlAsync(storedKeyOrUrl, TimeSpan.FromMinutes(15));
+            return string.IsNullOrWhiteSpace(resolved) ? storedKeyOrUrl : resolved;
         }
 
         private static PropertyDocumentViewModel MapToViewModel(

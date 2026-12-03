@@ -176,7 +176,7 @@ builder.Services.AddSwaggerGen(c =>
 // Registrar capas de la arquitectura Onion
 builder.Services.AddApplicationLayer();
 builder.Services.AddPersistenceInfrastructure(builder.Configuration);
-builder.Services.AddSharedInfrastructure();
+builder.Services.AddSharedInfrastructure(builder.Environment.WebRootPath ?? "wwwroot");
 
 var jwtKey = builder.Configuration["JWTSettings:Key"];
 if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32)

@@ -92,6 +92,35 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         }
 
         /// <summary>
+        /// Obtiene una URL prefirmada temporal (máximo 15 minutos) para descargar un documento privado.
+        /// </summary>
+        [HttpGet("{documentId:int}/download-url")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> GetDownloadUrl(int documentId)
+        {
+            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(currentUserId)) return Unauthorized();
+
+            var isAdmin = User.IsInRole("Admin");
+
+            try
+            {
+                var url = await _documentService.GetDownloadUrlAsync(documentId, currentUserId, isAdmin);
+                return Ok(new { url, expiresInSeconds = 900 });
+            }
+            catch (ValidationException ex)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new { hasError = true, error = ex.Message });
+            }
+            catch (NotFoundException ex)
+            {
+                return NotFound(new { hasError = true, error = ex.Message });
+            }
+        }
+
+        /// <summary>
         /// Elimina un documento (el agente que lo subió / propietario, o el Administrador).
         /// </summary>
         [HttpDelete("{documentId:int}")]

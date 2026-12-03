@@ -38,6 +38,9 @@ services:
       # Mantener en "true" solo mientras no se cargue Payments__StripeSecretKey real en Render
       - key: Payments__AllowDemoModeInProduction
         value: "true"
+      # Mantener en "true" solo mientras no se configuren credenciales S3 / Cloudflare R2 en Render
+      - key: Storage__AllowLocalFallbackInProduction
+        value: "true"
 
   # 2. Frontend React SPA (Static Site)
   - type: web
