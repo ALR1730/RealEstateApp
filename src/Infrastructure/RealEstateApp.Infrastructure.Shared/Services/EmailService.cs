@@ -1,21 +1,24 @@
-using System;
 using System.Net;
 using System.Net.Mail;
-using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using RealEstateApp.Core.Application.Interfaces.Services;
 
 namespace RealEstateApp.Infrastructure.Shared.Services
 {
     public class EmailService : IEmailService
     {
+        private const int MinTcpPort = 1;
+        private const int MaxTcpPort = 65535;
+
         private readonly IConfiguration? _configuration;
+        private readonly ILogger<EmailService> _logger;
 
-        public EmailService() { }
-
-        public EmailService(IConfiguration configuration)
+        public EmailService(IConfiguration? configuration = null, ILogger<EmailService>? logger = null)
         {
             _configuration = configuration;
+            _logger = logger ?? NullLogger<EmailService>.Instance;
         }
 
         public async Task SendAsync(string to, string subject, string body)
@@ -34,13 +37,13 @@ namespace RealEstateApp.Infrastructure.Shared.Services
 
             if (!smtpConfigured)
             {
-                Console.WriteLine($"[EmailService] SMTP no configurado; envío omitido (Asunto: {subject}).");
+                _logger.LogWarning("SMTP no configurado; envío de correo omitido. Asunto: {Subject}", subject);
                 return;
             }
 
-            if (!int.TryParse(portStr, out var port))
+            if (!int.TryParse(portStr, out var port) || port < MinTcpPort || port > MaxTcpPort)
             {
-                Console.WriteLine($"[EmailService] Puerto SMTP inválido; envío omitido (Asunto: {subject}).");
+                _logger.LogWarning("Puerto SMTP inválido ({Port}); envío de correo omitido. Asunto: {Subject}", portStr, subject);
                 return;
             }
 

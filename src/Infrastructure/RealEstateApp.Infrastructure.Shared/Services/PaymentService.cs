@@ -1,5 +1,5 @@
-using System;
-using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using RealEstateApp.Core.Application.DTOs.Payment;
 using RealEstateApp.Core.Application.Interfaces.Services;
 
@@ -12,13 +12,19 @@ namespace RealEstateApp.Infrastructure.Shared.Services
     /// </summary>
     public class PaymentService : IPaymentService
     {
+        private readonly ILogger<PaymentService> _logger;
+
+        public PaymentService(ILogger<PaymentService>? logger = null)
+        {
+            _logger = logger ?? NullLogger<PaymentService>.Instance;
+        }
+
         /// <summary>
         /// Simula el procesamiento de un pago.
         /// Siempre retorna éxito en modo desarrollo.
         /// </summary>
         public Task<PaymentResponse> ProcessPaymentAsync(PaymentRequest request)
         {
-            // Simulación: generar un TransactionId único y retornar éxito
             var response = new PaymentResponse
             {
                 Success = true,
@@ -29,9 +35,13 @@ namespace RealEstateApp.Infrastructure.Shared.Services
                 HasError = false
             };
 
-            Console.WriteLine($"[PaymentService] Pago simulado: {response.TransactionId} | " +
-                              $"Monto: {request.Amount} {request.Currency} | " +
-                              $"Cliente: {request.ClienteId} | Propiedad: {request.PropertyId}");
+            _logger.LogInformation(
+                "Pago simulado procesado. TransactionId: {TransactionId}, Amount: {Amount}, Currency: {Currency}, ClientId: {ClientId}, PropertyId: {PropertyId}",
+                response.TransactionId,
+                request.Amount,
+                request.Currency,
+                request.ClienteId,
+                request.PropertyId);
 
             return Task.FromResult(response);
         }
@@ -50,7 +60,9 @@ namespace RealEstateApp.Infrastructure.Shared.Services
                 HasError = false
             };
 
-            Console.WriteLine($"[PaymentService] Reembolso simulado: {transactionId}");
+            _logger.LogInformation(
+                "Reembolso simulado procesado. TransactionId: {TransactionId}",
+                transactionId);
 
             return Task.FromResult(response);
         }
