@@ -1,12 +1,15 @@
 using System.Globalization;
+using System.Security.Claims;
 using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using RealEstateApp.Core.Application;
@@ -14,10 +17,30 @@ using RealEstateApp.Infrastructure.Persistence;
 using RealEstateApp.Infrastructure.Persistence.Contexts;
 using RealEstateApp.Infrastructure.Persistence.Seeds;
 using RealEstateApp.Infrastructure.Shared;
+using RealEstateApp.Presentation.WebApi.Health;
 using RealEstateApp.Presentation.WebApi.Hubs;
+using RealEstateApp.Presentation.WebApi.Middleware;
+using Serilog;
+using Serilog.Events;
+using Serilog.Formatting.Compact;
+
+Log.Logger = new LoggerConfiguration()
+    .MinimumLevel.Information()
+    .MinimumLevel.Override("Microsoft.AspNetCore", LogEventLevel.Warning)
+    .Enrich.FromLogContext()
+    .WriteTo.Console(new RenderedCompactJsonFormatter())
+    .CreateBootstrapLogger();
 
 // RealEstateApp WebApi V2 - .NET 10 + SignalR + JWT Bearer (Updated Mappings)
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Host.UseSerilog((context, services, configuration) => configuration
+    .ReadFrom.Configuration(context.Configuration)
+    .ReadFrom.Services(services)
+    .MinimumLevel.Override("Microsoft.AspNetCore", LogEventLevel.Warning)
+    .MinimumLevel.Override("Microsoft.EntityFrameworkCore.Database.Command", LogEventLevel.Warning)
+    .Enrich.FromLogContext()
+    .WriteTo.Console(new RenderedCompactJsonFormatter()));
 
 // Soporte para puerto dinámico de Render/contenedores en la nube
 var renderPort = Environment.GetEnvironmentVariable("PORT");
@@ -214,6 +237,9 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddMemoryCache();
+builder.Services.AddHealthChecks()
+    .AddCheck("self", () => HealthCheckResult.Healthy("WebApi operativa"), tags: new[] { "live" })
+    .AddDbContextCheck<ApplicationDbContext>("database", tags: new[] { "ready" });
 
 var app = builder.Build();
 
@@ -234,7 +260,7 @@ try
                 }
                 catch (Exception migEx)
                 {
-                    Console.WriteLine($"Nota en MigrateAsync: {migEx.Message}. Aplicando EnsureCreatedAsync...");
+                    Log.Warning(migEx, "Nota en MigrateAsync; aplicando EnsureCreatedAsync");
                     await dbContext.Database.EnsureCreatedAsync();
                 }
             }
@@ -267,7 +293,7 @@ try
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error al ejecutar los seeds o inicializar base de datos: {ex.Message}");
+            Log.Error(ex, "Error al ejecutar los seeds o inicializar base de datos");
         }
     }
 
@@ -291,7 +317,35 @@ try
         app.UseHsts();
     }
 
-    app.UseMiddleware<RealEstateApp.Presentation.WebApi.Middleware.GlobalExceptionMiddleware>();
+    app.UseMiddleware<CorrelationIdMiddleware>();
+    app.UseSerilogRequestLogging(options =>
+    {
+        options.GetLevel = (httpContext, _, ex) =>
+        {
+            if (ex != null || httpContext.Response.StatusCode >= StatusCodes.Status500InternalServerError)
+            {
+                return LogEventLevel.Error;
+            }
+
+            if (httpContext.Request.Path.StartsWithSegments("/health"))
+            {
+                return LogEventLevel.Debug;
+            }
+
+            return LogEventLevel.Information;
+        };
+        options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
+        {
+            var userId = httpContext.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                         ?? httpContext.User?.FindFirst("sub")?.Value
+                         ?? "anonymous";
+            diagnosticContext.Set("CorrelationId", httpContext.TraceIdentifier);
+            diagnosticContext.Set("RequestPath", httpContext.Request.Path.Value ?? string.Empty);
+            diagnosticContext.Set("UserId", userId);
+        };
+    });
+
+    app.UseMiddleware<GlobalExceptionMiddleware>();
     app.UseStaticFiles();
 
     app.UseRouting();
@@ -302,22 +356,34 @@ try
     app.UseAuthentication();
     app.UseAuthorization();
 
+    app.MapHealthChecks("/health/live", new HealthCheckOptions
+    {
+        Predicate = check => check.Tags.Contains("live"),
+        ResponseWriter = HealthCheckResponseWriter.WriteResponseAsync
+    }).AllowAnonymous();
+
+    app.MapHealthChecks("/health/ready", new HealthCheckOptions
+    {
+        Predicate = check => check.Tags.Contains("ready"),
+        ResponseWriter = HealthCheckResponseWriter.WriteResponseAsync
+    }).AllowAnonymous();
+
     app.MapControllers();
     app.MapHub<ChatHub>("/hubs/chat");
     app.MapHub<NotificationHub>("/hubs/notifications");
 
-    Console.WriteLine("=================================================");
-    Console.WriteLine("🚀 RealEstateApp WebApi iniciada exitosamente.");
-    Console.WriteLine("🌐 Swagger: http://localhost:5196/swagger");
-    Console.WriteLine("=================================================");
+    Log.Information("RealEstateApp WebApi iniciada exitosamente en entorno {Environment}", app.Environment.EnvironmentName);
 
     app.Run();
 }
 catch (Exception ex)
 {
-    Console.ForegroundColor = ConsoleColor.Red;
-    Console.WriteLine($"❌ ERROR FATAL AL INICIAR WEBAPI: {ex.Message}");
-    Console.WriteLine(ex.StackTrace);
-    Console.ResetColor();
+    Log.Fatal(ex, "Error fatal al iniciar RealEstateApp WebApi");
     throw;
 }
+finally
+{
+    await Log.CloseAndFlushAsync();
+}
+
+public partial class Program { }

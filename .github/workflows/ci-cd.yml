@@ -23,6 +23,9 @@ jobs:
       - name: Restore Dependencies
         run: dotnet restore RealEstateApp.slnx
 
+      - name: Verify Code Formatting & Analyzers
+        run: dotnet format RealEstateApp.slnx analyzers --verify-no-changes --severity error
+
       - name: Build Solution
         run: dotnet build RealEstateApp.slnx --no-restore -c Release
 
@@ -47,7 +50,7 @@ jobs:
           cache-dependency-path: src/Presentation/RealEstateApp.ClientApp/package-lock.json
 
       - name: Install Dependencies
-        run: npm install
+        run: npm ci
 
       - name: Run ESLint
         run: npm run lint
@@ -58,9 +61,73 @@ jobs:
       - name: Build Production Bundle (Vite)
         run: npm run build
 
+  docker-build:
+    name: Docker - Build, Non-Root & Health Smoke
+    needs: [test-backend, test-frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker Image
+        run: docker build -t realestateapp-api:ci .
+
+      - name: Verify Non-Root User & HEALTHCHECK
+        run: |
+          uid="$(docker run --rm --entrypoint id realestateapp-api:ci -u)"
+          echo "Container UID: $uid"
+          test "$uid" != "0"
+          hc="$(docker inspect --format '{{json .Config.Healthcheck.Test}}' realestateapp-api:ci)"
+          echo "HEALTHCHECK config: $hc"
+          echo "$hc" | grep -q "/health/live"
+
+      - name: Smoke Test /health/live, /health/ready & Serilog JSON
+        run: |
+          docker run -d --name api-smoke -p 8080:8080 \
+            -e ASPNETCORE_ENVIRONMENT=Production \
+            -e UseInMemoryDatabase=true \
+            -e SeedInitialData=false \
+            -e EnableSwaggerInProduction=false \
+            -e "JWTSettings__Key=ci-smoke-test-jwt-signing-key-32-chars-min!" \
+            realestateapp-api:ci
+
+          ready=0
+          for i in $(seq 1 30); do
+            if curl --fail -sS http://127.0.0.1:8080/health/live > /tmp/health-live.json 2>/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+
+          if [ "$ready" -ne 1 ]; then
+            docker logs api-smoke || true
+            exit 1
+          fi
+
+          cat /tmp/health-live.json
+          curl --fail -sS http://127.0.0.1:8080/health/ready | tee /tmp/health-ready.json
+          grep -q '"Healthy"' /tmp/health-ready.json
+
+          docker logs api-smoke > /tmp/api-smoke.log
+          python3 - <<'PY'
+          import json
+          with open('/tmp/api-smoke.log', 'r', encoding='utf-8') as f:
+              lines = [line.strip() for line in f if line.strip()]
+          assert len(lines) > 0, "Expected at least one Serilog JSON log line"
+          for idx, line in enumerate(lines, 1):
+              obj = json.loads(line)
+              assert "@t" in obj or "Timestamp" in obj, f"Line {idx} missing timestamp: {line}"
+          print(f"Verified {len(lines)} valid Serilog JSON lines.")
+          PY
+
+      - name: Cleanup Smoke Container
+        if: always()
+        run: docker rm -f api-smoke || true
+
   deploy-render:
     name: Deploy to Render
-    needs: [test-backend, test-frontend]
+    needs: [test-backend, test-frontend, docker-build]
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     env:
@@ -71,12 +138,12 @@ jobs:
         if: env.RENDER_BACKEND_HOOK != ''
         run: |
           echo "Disparando deploy hook del backend en Render..."
-          curl -X POST -s "$RENDER_BACKEND_HOOK" > /dev/null
+          curl --fail -sS -X POST "$RENDER_BACKEND_HOOK" > /dev/null
           echo "Despliegue del backend iniciado exitosamente."
 
       - name: Trigger Frontend Render Deploy Hook
         if: env.RENDER_FRONTEND_HOOK != ''
         run: |
           echo "Disparando deploy hook del frontend en Render..."
-          curl -X POST -s "$RENDER_FRONTEND_HOOK" > /dev/null
+          curl --fail -sS -X POST "$RENDER_FRONTEND_HOOK" > /dev/null
           echo "Despliegue del frontend iniciado exitosamente."
