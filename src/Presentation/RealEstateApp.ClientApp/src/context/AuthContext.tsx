@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { User, AuthResponse } from '../types';
 import { authService } from '../api/services';
+import { clearAccessToken, setAccessToken } from '../api/tokenStore';
 
 interface AuthContextType {
   user: User | null;
@@ -20,85 +21,122 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(() => {
-    try {
-      const rawUser = localStorage.getItem('realestate_user');
-      return rawUser ? (JSON.parse(rawUser) as User) : null;
-    } catch {
-      localStorage.removeItem('realestate_user');
-      localStorage.removeItem('realestate_jwt_token');
-      return null;
-    }
-  });
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem('realestate_jwt_token'));
-  const [isLoading, setIsLoading] = useState<boolean>(() => Boolean(localStorage.getItem('realestate_jwt_token')));
-
-  const logout = useCallback(() => {
-    setToken(null);
-    setUser(null);
+function removeLegacyAuthStorage(): void {
+  try {
     localStorage.removeItem('realestate_jwt_token');
     localStorage.removeItem('realestate_user');
+  } catch {
+    // Ignore storage access errors
+  }
+}
+
+function mapAuthResponseToUser(response: AuthResponse): User {
+  return {
+    id: response.id,
+    userName: response.userName,
+    email: response.email,
+    roles: response.roles || [],
+    isVerified: response.isVerified,
+    jwToken: response.jwToken,
+  };
+}
+
+export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [user, setUser] = useState<User | null>(null);
+  const [token, setToken] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+
+  const clearSessionState = useCallback(() => {
+    clearAccessToken();
+    setToken(null);
+    setUser(null);
+    removeLegacyAuthStorage();
   }, []);
 
+  const logout = useCallback(() => {
+    clearSessionState();
+    authService.revokeSession().catch(() => undefined);
+  }, [clearSessionState]);
+
   useEffect(() => {
-    const handleLogout = () => logout();
+    const handleLogout = () => clearSessionState();
+    const handleTokenRefreshed = (event: Event) => {
+      const detail = (event as CustomEvent<AuthResponse>).detail;
+      if (detail && !detail.hasError && detail.jwToken) {
+        setAccessToken(detail.jwToken);
+        setToken(detail.jwToken);
+        setUser((current) => ({
+          ...mapAuthResponseToUser(detail),
+          firstName: current?.firstName,
+          lastName: current?.lastName,
+          phone: current?.phone,
+          photoUrl: current?.photoUrl,
+        }));
+      }
+    };
+
     window.addEventListener('auth:logout', handleLogout);
-    return () => window.removeEventListener('auth:logout', handleLogout);
-  }, [logout]);
+    window.addEventListener('auth:token-refreshed', handleTokenRefreshed);
+    return () => {
+      window.removeEventListener('auth:logout', handleLogout);
+      window.removeEventListener('auth:token-refreshed', handleTokenRefreshed);
+    };
+  }, [clearSessionState]);
 
   useEffect(() => {
     let active = true;
-    const validateToken = async () => {
-      const storedToken = localStorage.getItem('realestate_jwt_token');
-      if (!storedToken) {
-        if (active) setIsLoading(false);
-        return;
-      }
+    removeLegacyAuthStorage();
+
+    const restoreSession = async () => {
       try {
-        const profile = await authService.getProfile();
+        const refreshed = await authService.refreshSession();
         if (!active) return;
-        setUser((current) => {
-          if (!current) return current;
-          return {
-            ...current,
-            firstName: profile?.firstName,
-            lastName: profile?.lastName,
-            phone: profile?.phone,
-            photoUrl: profile?.profilePictureUrl,
-          };
-        });
+
+        if (!refreshed || refreshed.hasError || !refreshed.jwToken) {
+          clearSessionState();
+          return;
+        }
+
+        setAccessToken(refreshed.jwToken);
+        setToken(refreshed.jwToken);
+        setUser(mapAuthResponseToUser(refreshed));
+
+        try {
+          const profile = await authService.getProfile();
+          if (!active || !profile) return;
+          setUser((current) => {
+            if (!current) return current;
+            return {
+              ...current,
+              firstName: profile.firstName,
+              lastName: profile.lastName,
+              phone: profile.phone,
+              photoUrl: profile.profilePictureUrl,
+            };
+          });
+        } catch {
+          // Profile enrichment is best-effort
+        }
       } catch {
         if (!active) return;
-        setToken(null);
-        setUser(null);
-        localStorage.removeItem('realestate_jwt_token');
-        localStorage.removeItem('realestate_user');
+        clearSessionState();
       } finally {
         if (active) setIsLoading(false);
       }
     };
-    validateToken();
+
+    restoreSession();
     return () => {
       active = false;
     };
-  }, []);
+  }, [clearSessionState]);
 
   const login = async (email: string, pass: string): Promise<AuthResponse> => {
     const response = await authService.login(email, pass);
     if (!response.hasError && response.jwToken) {
-      const userData: User = {
-        id: response.id,
-        userName: response.userName,
-        email: response.email,
-        roles: response.roles || [],
-        isVerified: response.isVerified,
-        jwToken: response.jwToken,
-      };
+      setAccessToken(response.jwToken);
       setToken(response.jwToken);
-      setUser(userData);
-      localStorage.setItem('realestate_jwt_token', response.jwToken);
-      localStorage.setItem('realestate_user', JSON.stringify(userData));
+      setUser(mapAuthResponseToUser(response));
     }
     return response;
   };
@@ -106,19 +144,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const refreshProfile = async () => {
     try {
       const profile = await authService.getProfile();
-      if (profile && user) {
-        const updatedUser = {
-          ...user,
-          firstName: profile.firstName,
-          lastName: profile.lastName,
-          phone: profile.phone,
-          photoUrl: profile.profilePictureUrl,
-        };
-        setUser(updatedUser);
-        localStorage.setItem('realestate_user', JSON.stringify(updatedUser));
+      if (profile) {
+        setUser((current) => {
+          if (!current) return current;
+          return {
+            ...current,
+            firstName: profile.firstName,
+            lastName: profile.lastName,
+            phone: profile.phone,
+            photoUrl: profile.profilePictureUrl,
+          };
+        });
       }
-    } catch (err) {
-      console.error("Error al actualizar perfil:", err);
+    } catch {
+      // Ignore profile refresh errors
     }
   };
 

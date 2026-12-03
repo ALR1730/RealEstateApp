@@ -13,6 +13,8 @@ namespace RealEstateApp.Core.Application.Interfaces.Services
     public interface IAccountService
     {
         Task<AuthenticationResponse> AuthenticateAsync(AuthenticationRequest request);
+        Task<AuthenticationResponse> RefreshTokenAsync(string rawRefreshToken);
+        Task<bool> RevokeRefreshTokenAsync(string rawRefreshToken, string? userId = null);
         Task<RegisterResponse> RegisterBasicUserAsync(RegisterRequest request);
         Task<RegisterResponse> RegisterUserAsync(RegisterRequest request, string role, string? origin = null, string? route = null);
         Task<string> ConfirmAccountAsync(string userId, string token);

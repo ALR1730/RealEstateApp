@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
@@ -14,5 +15,14 @@ namespace RealEstateApp.Core.Application.DTOs.Account
         public string? Error { get; set; }
 
         public string? JWToken { get; set; }
+
+        [JsonIgnore]
+        public string? RefreshToken { get; set; }
+
+        [JsonIgnore]
+        public DateTime? RefreshTokenExpiresAt { get; set; }
+
+        [JsonIgnore]
+        public bool RefreshTokenReuseDetected { get; set; }
     }
 }
