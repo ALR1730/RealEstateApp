@@ -36,7 +36,7 @@ export const ManageVerificationsPage: React.FC = () => {
     };
   }, [refreshKey]);
 
-  const handleApprove = async (id: number) => {
+  const handleApprove = async (id: string) => {
     if (!window.confirm(t('admin.verif.confirmApprove', "¿Aprobar esta verificación KYC y otorgar la insignia de Agente Verificado?"))) return;
     try {
       setIsProcessing(true);

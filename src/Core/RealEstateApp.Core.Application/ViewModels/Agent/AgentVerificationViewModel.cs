@@ -8,7 +8,9 @@ namespace RealEstateApp.Core.Application.ViewModels.Agent
 {
     public class AgentVerificationViewModel
     {
+        [JsonIgnore]
         public int Id { get; set; }
+        public Guid PublicId { get; set; }
         public string? AgentId { get; set; }
         public string? AgentName { get; set; }
         public string? AgentEmail { get; set; }

@@ -3,11 +3,11 @@ import { Property } from '../types';
 import { propertiesService } from '../api/services';
 
 interface CompareContextType {
-  compareIds: number[];
+  compareIds: string[];
   compareProperties: Property[];
   addToCompare: (property: Property) => void;
-  removeFromCompare: (propertyId: number) => void;
-  isInCompare: (propertyId: number) => boolean;
+  removeFromCompare: (propertyId: string) => void;
+  isInCompare: (propertyId: string) => boolean;
   clearCompare: () => void;
   compareCount: number;
 }
@@ -18,10 +18,14 @@ const STORAGE_KEY = 'realestate_compare';
 const MAX_COMPARE = 4;
 
 export const CompareProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [compareIds, setCompareIds] = useState<number[]>(() => {
+  const [compareIds, setCompareIds] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      return saved ? JSON.parse(saved) : [];
+      if (!saved) return [];
+      const parsed: unknown = JSON.parse(saved);
+      return Array.isArray(parsed)
+        ? parsed.filter((item): item is string => typeof item === 'string' && item.includes('-'))
+        : [];
     } catch {
       return [];
     }
@@ -44,7 +48,7 @@ export const CompareProvider: React.FC<{ children: React.ReactNode }> = ({ child
       try {
         const all = await propertiesService.getAll();
         if (!active) return;
-        const currentIds = compareIdsKey.split(',').map(Number);
+        const currentIds = compareIdsKey.split(',');
         const found = all.filter((p) => currentIds.includes(p.id));
         setCompareProperties(found);
       } catch {
@@ -75,13 +79,13 @@ export const CompareProvider: React.FC<{ children: React.ReactNode }> = ({ child
     });
   }, []);
 
-  const removeFromCompare = useCallback((propertyId: number) => {
+  const removeFromCompare = useCallback((propertyId: string) => {
     setCompareIds((prev) => prev.filter((id) => id !== propertyId));
     setCompareProperties((prev) => prev.filter((p) => p.id !== propertyId));
   }, []);
 
   const isInCompare = useCallback(
-    (propertyId: number) => compareIds.includes(propertyId),
+    (propertyId: string) => compareIds.includes(propertyId),
     [compareIds]
   );
 

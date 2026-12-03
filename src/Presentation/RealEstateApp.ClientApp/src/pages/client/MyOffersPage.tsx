@@ -58,7 +58,7 @@ export const MyOffersPage: React.FC = () => {
     }
   };
 
-  const handleAcceptCounterOffer = async (offerId: number) => {
+  const handleAcceptCounterOffer = async (offerId: string) => {
     if (!window.confirm("¿Aceptas la contraoferta propuesta por el agente? Esto cerrará la negociación formalmente.")) return;
     try {
       setIsProcessing(true);
@@ -72,7 +72,7 @@ export const MyOffersPage: React.FC = () => {
     }
   };
 
-  const handleRejectCounterOffer = async (offerId: number) => {
+  const handleRejectCounterOffer = async (offerId: string) => {
     if (!window.confirm("¿Seguro que deseas rechazar la contraoferta del agente?")) return;
     try {
       setIsProcessing(true);
@@ -219,7 +219,7 @@ export const MyOffersPage: React.FC = () => {
                         </div>
                       ) : (
                         <Link
-                          to={`/properties/${offer.propertyId}`}
+                          to={`/property/${offer.propertyId}`}
                           className="inline-flex items-center gap-1 text-brand-600 dark:text-brand-400 hover:text-brand-700 font-bold"
                         >
                           <span>Ver Inmueble</span>

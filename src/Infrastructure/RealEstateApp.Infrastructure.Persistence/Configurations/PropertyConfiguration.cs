@@ -12,6 +12,12 @@ namespace RealEstateApp.Infrastructure.Persistence.Configurations
             builder.ToTable("Properties");
             builder.HasKey(p => p.Id);
 
+            builder.Property(p => p.PublicId)
+                .IsRequired();
+
+            builder.HasIndex(p => p.PublicId)
+                .IsUnique();
+
             builder.Property(p => p.Name)
                 .IsRequired()
                 .HasMaxLength(150);

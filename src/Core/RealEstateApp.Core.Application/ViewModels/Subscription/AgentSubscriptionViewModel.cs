@@ -8,6 +8,7 @@ namespace RealEstateApp.Core.Application.ViewModels.Subscription
         public int Id { get; set; }
         public string AgentId { get; set; } = string.Empty;
         public int SubscriptionPlanId { get; set; }
+        public Guid PlanPublicId { get; set; }
         public string PlanName { get; set; } = string.Empty;
         public decimal MonthlyPrice { get; set; }
         public int MaxActiveProperties { get; set; }

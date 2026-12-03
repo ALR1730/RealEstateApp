@@ -74,6 +74,7 @@ namespace RealEstateApp.Core.Application.Services
             };
 
             await _documentRepository.AddAsync(document);
+            document.Property ??= property;
 
             // Batch lookup para el documento recién subido (solo 1 usuario)
             var userDict = await _accountService.GetUsersByIdsAsync(new[] { uploadedBy });
@@ -189,7 +190,9 @@ namespace RealEstateApp.Core.Application.Services
             var vm = new PropertyDocumentViewModel
             {
                 Id = d.Id,
+                PublicId = d.PublicId,
                 PropertyId = d.PropertyId,
+                PropertyPublicId = d.Property?.PublicId ?? Guid.Empty,
                 PropertyCode = d.Property?.Code,
                 PropertyName = d.Property?.Name,
                 DocumentType = d.DocumentType,

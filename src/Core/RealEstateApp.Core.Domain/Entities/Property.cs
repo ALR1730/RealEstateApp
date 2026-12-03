@@ -7,8 +7,9 @@ using RealEstateApp.Core.Domain.ValueObjects;
 
 namespace RealEstateApp.Core.Domain.Entities
 {
-    public class Property : AuditableBaseEntity, IHasConcurrencyToken
+    public class Property : AuditableBaseEntity, IHasConcurrencyToken, IHasPublicId
     {
+        public Guid PublicId { get; set; } = Guid.CreateVersion7();
         public string Name { get; set; } = string.Empty;
         public string Code { get; set; } = string.Empty;
         public decimal Price { get; set; }

@@ -99,7 +99,7 @@ export const PropertiesCatalogPage: React.FC = () => {
   const [totalPages, setTotalPages] = useState<number>(0);
   const [propertyTypes, setPropertyTypes] = useState<PropertyType[]>([]);
   const [saleTypes, setSaleTypes] = useState<SaleType[]>([]);
-  const [favoriteIds, setFavoriteIds] = useState<Set<number>>(new Set());
+  const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [sortBy, setSortBy] = useState<string>('featured');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
@@ -246,7 +246,7 @@ export const PropertiesCatalogPage: React.FC = () => {
     if (sortBy === 'price-desc') return b.price - a.price;
     if (sortBy === 'bedrooms-desc') return (b.bedrooms ?? b.rooms ?? 0) - (a.bedrooms ?? a.rooms ?? 0);
     if (sortBy === 'featured') return (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0);
-    return b.id - a.id;
+    return b.id.localeCompare(a.id);
   });
 
   const currentPage = filters.page && filters.page >= 1 ? filters.page : 1;

@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 
 namespace RealEstateApp.Core.Application.ViewModels.LeadPipeline
 {
     public class LeadPipelineDto
     {
+        [JsonIgnore]
         public int Id { get; set; }
+        public Guid PublicId { get; set; }
         public string LeadName { get; set; } = string.Empty;
         public string? LeadEmail { get; set; }
         public string? LeadPhone { get; set; }
@@ -16,7 +19,9 @@ namespace RealEstateApp.Core.Application.ViewModels.LeadPipeline
         public string? Source { get; set; }
         public decimal? EstimatedBudget { get; set; }
         public string? BudgetCurrency { get; set; }
+        [JsonIgnore]
         public int? PropertyId { get; set; }
+        public Guid? PropertyPublicId { get; set; }
         public string? PropertyName { get; set; }
         public DateTime? LastContactDate { get; set; }
         public DateTime? NextFollowUpDate { get; set; }
@@ -35,6 +40,7 @@ namespace RealEstateApp.Core.Application.ViewModels.LeadPipeline
         public decimal? EstimatedBudget { get; set; }
         public string? BudgetCurrency { get; set; }
         public int? PropertyId { get; set; }
+        public Guid? PropertyPublicId { get; set; }
     }
 
     public class UpdateLeadRequest
@@ -48,6 +54,7 @@ namespace RealEstateApp.Core.Application.ViewModels.LeadPipeline
         public decimal? EstimatedBudget { get; set; }
         public string? BudgetCurrency { get; set; }
         public int? PropertyId { get; set; }
+        public Guid? PropertyPublicId { get; set; }
         public DateTime? NextFollowUpDate { get; set; }
     }
 

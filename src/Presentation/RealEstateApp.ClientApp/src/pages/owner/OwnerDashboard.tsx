@@ -34,7 +34,7 @@ export const OwnerDashboard: React.FC = () => {
     Promise.resolve().then(() => loadData()).catch(console.error);
   }, []);
 
-  const handleDelete = async (id: number) => {
+  const handleDelete = async (id: string) => {
     if (!window.confirm("¿Seguro que deseas retirar este inmueble directo?")) return;
     try {
       await ownersService.deleteProperty(id);

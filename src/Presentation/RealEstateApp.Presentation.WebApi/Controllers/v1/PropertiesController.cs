@@ -12,6 +12,7 @@ using RealEstateApp.Core.Application.DTOs.Property;
 using RealEstateApp.Core.Application.Interfaces.Services;
 using RealEstateApp.Core.Application.ViewModels.Property;
 using RealEstateApp.Core.Domain.Constants;
+using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.Presentation.WebApi.Models.Requests;
 
 namespace RealEstateApp.Presentation.WebApi.Controllers.v1
@@ -20,11 +21,16 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
     {
         private readonly IPropertyService _propertyService;
         private readonly IMapper _mapper;
+        private readonly IPublicIdResolver? _publicIdResolver;
 
-        public PropertiesController(IPropertyService propertyService, IMapper mapper)
+        public PropertiesController(
+            IPropertyService propertyService,
+            IMapper mapper,
+            IPublicIdResolver? publicIdResolver = null)
         {
             _propertyService = propertyService;
             _mapper = mapper;
+            _publicIdResolver = publicIdResolver;
         }
 
         /// <summary>
@@ -45,20 +51,26 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         }
 
         /// <summary>
-        /// Obtiene el detalle de una propiedad por su ID.
+        /// Obtiene el detalle de una propiedad por su identificador público opaco (UUIDv7).
         /// Endpoint público.
         /// </summary>
-        [HttpGet("{id:int}")]
+        [HttpGet("{publicId:guid}")]
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(PropertyDto))]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> GetByIdAsync(int id)
+        public async Task<IActionResult> GetByIdAsync(Guid publicId)
         {
-            var propertyViewModel = await _propertyService.GetByIdViewModel(id);
+            var id = await ResolvePublicIdAsync<Property>(_publicIdResolver, publicId);
+            if (!id.HasValue)
+            {
+                return NotFound(new { hasError = true, error = $"No se encontró ninguna propiedad con el identificador {publicId}" });
+            }
+
+            var propertyViewModel = await _propertyService.GetByIdViewModel(id.Value);
 
             var isAgentOrAdmin = User.Identity != null && User.Identity.IsAuthenticated && (User.IsInRole("Agent") || User.IsInRole("Admin") || User.IsInRole("Developer"));
             if (propertyViewModel == null || (!isAgentOrAdmin && propertyViewModel.Status == PropertyStatus.Sold))
             {
-                return NotFound(new { hasError = true, error = $"No se encontró ninguna propiedad con el ID {id}" });
+                return NotFound(new { hasError = true, error = $"No se encontró ninguna propiedad con el identificador {publicId}" });
             }
 
             var propertyDto = _mapper.Map<PropertyDto>(propertyViewModel);
@@ -136,19 +148,25 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// Actualiza una propiedad existente (Requiere rol Agent o Admin).
         /// </summary>
         [Authorize(Roles = "Agent,Admin")]
-        [HttpPut("{id:int}")]
+        [HttpPut("{publicId:guid}")]
         [Consumes("multipart/form-data")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> UpdateAsync(int id, [FromForm] SavePropertyFormRequest request)
+        public async Task<IActionResult> UpdateAsync(Guid publicId, [FromForm] SavePropertyFormRequest request)
         {
-            if (id != request.Id)
+            if (request.PublicId != Guid.Empty && request.PublicId != publicId)
             {
-                return BadRequest(new { hasError = true, error = "El ID de la ruta no coincide con el modelo." });
+                return BadRequest(new { hasError = true, error = "El identificador público de la ruta no coincide con el modelo." });
             }
 
-            var existing = await _propertyService.GetByIdViewModel(id);
+            var id = await ResolvePublicIdAsync<Property>(_publicIdResolver, publicId);
+            if (!id.HasValue)
+            {
+                return NotFound();
+            }
+
+            var existing = await _propertyService.GetByIdViewModel(id.Value);
             if (existing == null)
             {
                 return NotFound();
@@ -160,7 +178,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
                 return Forbid();
             }
 
-            await _propertyService.Update(request.ToViewModel(), id);
+            await _propertyService.Update(request.ToViewModel(), id.Value);
             return Ok(new { success = true, message = "Propiedad actualizada exitosamente." });
         }
 
@@ -168,12 +186,18 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// Elimina una propiedad (Requiere rol Agent o Admin).
         /// </summary>
         [Authorize(Roles = "Agent,Admin")]
-        [HttpDelete("{id:int}")]
+        [HttpDelete("{publicId:guid}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> DeleteAsync(int id)
+        public async Task<IActionResult> DeleteAsync(Guid publicId)
         {
-            var existing = await _propertyService.GetByIdViewModel(id);
+            var id = await ResolvePublicIdAsync<Property>(_publicIdResolver, publicId);
+            if (!id.HasValue)
+            {
+                return NotFound();
+            }
+
+            var existing = await _propertyService.GetByIdViewModel(id.Value);
             if (existing == null)
             {
                 return NotFound();
@@ -185,7 +209,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
                 return Forbid();
             }
 
-            await _propertyService.Delete(id);
+            await _propertyService.Delete(id.Value);
             return Ok(new { success = true, message = "Propiedad eliminada exitosamente." });
         }
 
@@ -193,26 +217,32 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// Alterna el estado destacado de una propiedad (Agent/Admin).
         /// </summary>
         [Authorize(Roles = "Agent,Admin")]
-        [HttpPost("{id:int}/toggle-featured")]
+        [HttpPost("{publicId:guid}/toggle-featured")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> ToggleFeaturedAsync(int id, [FromQuery] int durationDays = 30)
+        public async Task<IActionResult> ToggleFeaturedAsync(Guid publicId, [FromQuery] int durationDays = 30)
         {
+            var id = await ResolvePublicIdAsync<Property>(_publicIdResolver, publicId);
+            if (!id.HasValue)
+            {
+                return NotFound(new { hasError = true, error = $"No se encontró la propiedad {publicId}." });
+            }
+
             // Protección IDOR (OWASP API1): un Agente solo puede destacar sus propias propiedades.
             if (User.IsInRole("Agent"))
             {
-                var property = await _propertyService.GetByIdViewModel(id);
+                var property = await _propertyService.GetByIdViewModel(id.Value);
                 if (property == null)
-                    return NotFound(new { hasError = true, error = $"No se encontró la propiedad con ID {id}." });
+                    return NotFound(new { hasError = true, error = $"No se encontró la propiedad {publicId}." });
 
                 var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
                 if (property.AgentId != currentUserId)
                     return Forbid();
             }
 
-            await _propertyService.ToggleFeaturedAsync(id, durationDays);
+            await _propertyService.ToggleFeaturedAsync(id.Value, durationDays);
             return Ok(new { success = true, message = "Estado destacado actualizado exitosamente." });
         }
 
@@ -220,17 +250,24 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// Reasigna una propiedad a un nuevo agente (Solo Administrador).
         /// </summary>
         [Authorize(Roles = "Admin")]
-        [HttpPost("{id:int}/reassign")]
+        [HttpPost("{publicId:guid}/reassign")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<IActionResult> ReassignPropertyAsync(int id, [FromBody] ReassignRequest request)
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> ReassignPropertyAsync(Guid publicId, [FromBody] ReassignRequest request)
         {
             if (string.IsNullOrWhiteSpace(request?.NewAgentId))
             {
                 return BadRequest(new { hasError = true, error = "Debe indicar el nuevo agente." });
             }
 
-            await _propertyService.ReassignAgent(id, request.NewAgentId);
+            var id = await ResolvePublicIdAsync<Property>(_publicIdResolver, publicId);
+            if (!id.HasValue)
+            {
+                return NotFound(new { hasError = true, error = $"No se encontró la propiedad {publicId}." });
+            }
+
+            await _propertyService.ReassignAgent(id.Value, request.NewAgentId);
             return Ok(new { success = true, message = "Propiedad reasignada exitosamente." });
         }
 
@@ -242,18 +279,24 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// <summary>
         /// Obtiene el historial de cambios de precio de una propiedad.
         /// </summary>
-        [HttpGet("{id:int}/price-history")]
+        [HttpGet("{publicId:guid}/price-history")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> GetPriceHistoryAsync(int id)
+        public async Task<IActionResult> GetPriceHistoryAsync(Guid publicId)
         {
-            var property = await _propertyService.GetByIdViewModel(id);
-            if (property == null)
+            var id = await ResolvePublicIdAsync<Property>(_publicIdResolver, publicId);
+            if (!id.HasValue)
             {
-                return NotFound(new { hasError = true, error = $"No se encontró ninguna propiedad con el ID {id}" });
+                return NotFound(new { hasError = true, error = $"No se encontró ninguna propiedad con el identificador {publicId}" });
             }
 
-            var history = await _propertyService.GetPriceHistoryAsync(id);
+            var property = await _propertyService.GetByIdViewModel(id.Value);
+            if (property == null)
+            {
+                return NotFound(new { hasError = true, error = $"No se encontró ninguna propiedad con el identificador {publicId}" });
+            }
+
+            var history = await _propertyService.GetPriceHistoryAsync(id.Value);
             return Ok(history);
         }
     }

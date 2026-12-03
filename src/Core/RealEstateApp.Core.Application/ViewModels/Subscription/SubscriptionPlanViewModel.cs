@@ -1,8 +1,13 @@
+using System;
+using System.Text.Json.Serialization;
+
 namespace RealEstateApp.Core.Application.ViewModels.Subscription
 {
     public class SubscriptionPlanViewModel
     {
+        [JsonIgnore]
         public int Id { get; set; }
+        public Guid PublicId { get; set; }
         public string Name { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public decimal MonthlyPrice { get; set; }

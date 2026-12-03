@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 
 namespace RealEstateApp.Core.Application.ViewModels.Property
 {
@@ -8,7 +10,9 @@ namespace RealEstateApp.Core.Application.ViewModels.Property
     /// </summary>
     public class PropertyViewModel
     {
+        [JsonIgnore]
         public int Id { get; set; }
+        public Guid PublicId { get; set; }
         public string Name { get; set; } = string.Empty;
         public string Code { get; set; } = string.Empty;
         public decimal Price { get; set; }

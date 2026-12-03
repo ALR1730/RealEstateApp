@@ -8,8 +8,9 @@ describe('Schema Adapters (services.ts)', () => {
   });
 
   it('adaptProperty normalizes raw string images into objects', () => {
+    const samplePublicId = '01936b1a-7c00-7000-8000-000000000042';
     const raw = {
-      id: 42,
+      publicId: samplePublicId,
       name: 'Villa Romana',
       images: ['https://example.com/img1.jpg', 'https://example.com/img2.jpg'],
       rooms: 4,
@@ -22,7 +23,7 @@ describe('Schema Adapters (services.ts)', () => {
     expect(adapted.images).toHaveLength(2);
     expect(adapted.images[0]).toEqual({
       id: 1,
-      propertyId: 42,
+      propertyId: samplePublicId,
       imageUrl: 'https://example.com/img1.jpg',
       isMain: true,
     });
@@ -79,9 +80,10 @@ describe('Schema Adapters (services.ts)', () => {
   });
 
   it('propertiesService.getPaged y getAll desempaquetan PagedResult correctamente', async () => {
+    const samplePublicId = '01936b1a-7c00-7000-8000-000000000010';
     vi.spyOn(apiClient, 'get').mockResolvedValue({
       data: {
-        items: [{ id: 10, status: 'Disponible', images: ['https://example.com/a.jpg'] }],
+        items: [{ publicId: samplePublicId, status: 'Disponible', images: ['https://example.com/a.jpg'] }],
         page: 1,
         pageSize: 50,
         totalCount: 1,
@@ -97,6 +99,6 @@ describe('Schema Adapters (services.ts)', () => {
 
     const all = await propertiesService.getAll();
     expect(all).toHaveLength(1);
-    expect(all[0].id).toBe(10);
+    expect(all[0].id).toBe(samplePublicId);
   });
 });

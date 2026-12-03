@@ -7,7 +7,7 @@ import { DollarSign, Send, ArrowLeftRight, CheckCircle } from 'lucide-react';
 interface CounterOfferModalProps {
   isOpen: boolean;
   onClose: () => void;
-  offerId: number;
+  offerId: string;
   originalAmount: number;
   onSubmit?: () => void;
 }

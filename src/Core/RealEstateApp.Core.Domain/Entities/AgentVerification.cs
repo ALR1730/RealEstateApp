@@ -8,8 +8,9 @@ namespace RealEstateApp.Core.Domain.Entities
     /// Solicitud y registro de verificación de identidad de un Agente Inmobiliario
     /// mediante Cédula de Identidad y Electoral dominicana o documento de identidad oficial.
     /// </summary>
-    public class AgentVerification : AuditableBaseEntity
+    public class AgentVerification : AuditableBaseEntity, IHasPublicId
     {
+        public Guid PublicId { get; set; } = Guid.CreateVersion7();
         public string AgentId { get; set; } = string.Empty;
         
         public string Cedula { get; set; } = string.Empty;

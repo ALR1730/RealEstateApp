@@ -12,6 +12,14 @@ namespace RealEstateApp.Infrastructure.Persistence.Repositories
     {
         public PropertyDocumentRepository(ApplicationDbContext dbContext) : base(dbContext) { }
 
+        public override async Task<List<PropertyDocument>> GetAllAsync()
+        {
+            return await _dbContext.Set<PropertyDocument>()
+                .Include(d => d.Property)
+                .OrderByDescending(d => d.Created)
+                .ToListAsync();
+        }
+
         public async Task<List<PropertyDocument>> GetByPropertyIdAsync(int propertyId)
         {
             return await _dbContext.Set<PropertyDocument>()

@@ -19,7 +19,7 @@ import {
 export const AvmValuationPage: React.FC = () => {
   const { t, language } = useLanguage();
   const [properties, setProperties] = useState<Property[]>([]);
-  const [selectedId, setSelectedId] = useState<number | ''>('');
+  const [selectedId, setSelectedId] = useState<string>('');
   const [radius, setRadius] = useState<number>(5);
   const [valuation, setValuation] = useState<ValuationResult | null>(null);
   const [isLoadingProps, setIsLoadingProps] = useState<boolean>(true);
@@ -40,11 +40,11 @@ export const AvmValuationPage: React.FC = () => {
     Promise.resolve().then(() => load()).catch(console.error);
   }, []);
 
-  const handlePropertyChange = async (id: number) => {
+  const handlePropertyChange = async (id: string) => {
     setSelectedId(id);
     setError('');
     setValuation(null);
-    if (id === 0) return;
+    if (!id) return;
     try {
       const last = await avmService.getLast(id);
       if (last) setValuation(last);
@@ -54,11 +54,11 @@ export const AvmValuationPage: React.FC = () => {
   };
 
   const handleCalculate = async () => {
-    if (selectedId === '') return;
+    if (!selectedId) return;
     setIsLoadingAvm(true);
     setError('');
     try {
-      const result = await avmService.calculate(Number(selectedId), radius);
+      const result = await avmService.calculate(selectedId, radius);
       setValuation(result);
     } catch (err: unknown) {
       const message = err && typeof err === 'object' && 'response' in err
@@ -129,7 +129,7 @@ export const AvmValuationPage: React.FC = () => {
             <label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">{t('agent.avm.property', "Propiedad")}</label>
             <select
               value={selectedId}
-              onChange={(e) => handlePropertyChange(e.target.value ? Number(e.target.value) : 0)}
+              onChange={(e) => handlePropertyChange(e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm font-semibold focus:outline-hidden focus:ring-2 focus:ring-brand-500"
             >
               <option value="">{t('agent.avm.selectProperty', "Selecciona una propiedad...")}</option>

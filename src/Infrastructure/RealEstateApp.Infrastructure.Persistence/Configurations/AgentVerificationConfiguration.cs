@@ -12,6 +12,12 @@ namespace RealEstateApp.Infrastructure.Persistence.Configurations
             builder.ToTable("AgentVerifications");
             builder.HasKey(v => v.Id);
 
+            builder.Property(v => v.PublicId)
+                .IsRequired();
+
+            builder.HasIndex(v => v.PublicId)
+                .IsUnique();
+
             builder.Property(v => v.AgentId)
                 .IsRequired()
                 .HasMaxLength(450);

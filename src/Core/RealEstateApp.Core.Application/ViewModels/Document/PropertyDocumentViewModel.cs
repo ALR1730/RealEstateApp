@@ -1,11 +1,17 @@
 using System;
+using System.Text.Json.Serialization;
 
 namespace RealEstateApp.Core.Application.ViewModels.Document
 {
     public class PropertyDocumentViewModel
     {
+        [JsonIgnore]
         public int Id { get; set; }
+        public Guid PublicId { get; set; }
+
+        [JsonIgnore]
         public int PropertyId { get; set; }
+        public Guid PropertyPublicId { get; set; }
         public string? PropertyCode { get; set; }
         public string? PropertyName { get; set; }
         public string DocumentType { get; set; } = string.Empty;

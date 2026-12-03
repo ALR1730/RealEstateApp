@@ -28,19 +28,7 @@ namespace RealEstateApp.Core.Application.Services
         public async Task<List<SubscriptionPlanViewModel>> GetAvailablePlansAsync()
         {
             var plans = await _planRepository.GetActivePlansAsync();
-            return plans.Select(p => new SubscriptionPlanViewModel
-            {
-                Id = p.Id,
-                Name = p.Name,
-                Description = p.Description,
-                MonthlyPrice = p.MonthlyPrice,
-                MaxActiveProperties = p.MaxActiveProperties,
-                MaxFeaturedProperties = p.MaxFeaturedProperties,
-                Allows3DTours = p.Allows3DTours,
-                AllowsVideo = p.AllowsVideo,
-                CommissionPercentage = p.CommissionPercentage,
-                IsActive = p.IsActive
-            }).ToList();
+            return plans.Select(p => MapToViewModel(p)).ToList();
         }
 
         public async Task<AgentSubscriptionViewModel?> GetCurrentSubscriptionByAgentIdAsync(string agentId)
@@ -56,6 +44,7 @@ namespace RealEstateApp.Core.Application.Services
                     {
                         AgentId = agentId,
                         SubscriptionPlanId = freePlan.Id,
+                        PlanPublicId = freePlan.PublicId,
                         PlanName = freePlan.Name,
                         MonthlyPrice = freePlan.MonthlyPrice,
                         MaxActiveProperties = freePlan.MaxActiveProperties,
@@ -78,6 +67,7 @@ namespace RealEstateApp.Core.Application.Services
                 Id = sub.Id,
                 AgentId = sub.AgentId,
                 SubscriptionPlanId = sub.SubscriptionPlanId,
+                PlanPublicId = plan?.PublicId ?? Guid.Empty,
                 PlanName = plan?.Name ?? "Plan Activo",
                 MonthlyPrice = plan?.MonthlyPrice ?? 0,
                 MaxActiveProperties = plan?.MaxActiveProperties ?? 3,
@@ -252,6 +242,7 @@ public async Task<(bool Allowed, string Message)> CanAgentFeaturePropertyAsync(s
         private SubscriptionPlanViewModel MapToViewModel(SubscriptionPlan plan) => new SubscriptionPlanViewModel
         {
             Id = plan.Id,
+            PublicId = plan.PublicId,
             Name = plan.Name,
             Description = plan.Description,
             MonthlyPrice = plan.MonthlyPrice,

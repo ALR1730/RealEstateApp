@@ -38,7 +38,7 @@ export const ManageAllPropertiesPage: React.FC = () => {
     Promise.resolve().then(() => loadData()).catch(console.error);
   }, []);
 
-  const handleToggleFeatured = async (id: number) => {
+  const handleToggleFeatured = async (id: string) => {
     try {
       await propertiesService.toggleFeatured(id);
       await loadData();
@@ -62,7 +62,7 @@ export const ManageAllPropertiesPage: React.FC = () => {
     }
   };
 
-  const handleDelete = async (id: number) => {
+  const handleDelete = async (id: string) => {
     if (!window.confirm(t('admin.allProps.deleteConfirm', "¿Seguro que deseas eliminar esta propiedad del sistema de forma permanente?"))) return;
     try {
       await propertiesService.delete(id);

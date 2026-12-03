@@ -147,11 +147,14 @@ namespace RealEstateApp.Core.Application.Services
             return commissions.Select(c => new CommissionViewModel
             {
                 Id = c.Id,
+                PublicId = c.PublicId,
                 AgentId = c.AgentId,
                 PropertyId = c.PropertyId,
+                PropertyPublicId = c.Property?.PublicId ?? Guid.Empty,
                 PropertyCode = c.Property?.Code,
                 PropertyName = c.Property?.Name,
                 OfferId = c.OfferId,
+                OfferPublicId = c.Offer?.PublicId ?? Guid.Empty,
                 SalePrice = c.SalePrice,
                 Rate = c.Rate,
                 Amount = c.Amount,
@@ -161,4 +164,4 @@ namespace RealEstateApp.Core.Application.Services
         }
     }
 }
-
+

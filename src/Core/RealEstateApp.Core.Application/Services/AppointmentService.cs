@@ -97,6 +97,7 @@ namespace RealEstateApp.Core.Application.Services
             );
 
             var resultVm = _mapper.Map<AppointmentViewModel>(created);
+            resultVm.PropertyPublicId = property.PublicId;
             resultVm.PropertyName = property.Name;
             resultVm.PropertyCode = property.Code;
             await PopulateUserNames(resultVm);

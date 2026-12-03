@@ -91,7 +91,7 @@ export const AgentAppointmentsPage: React.FC = () => {
     Promise.resolve().then(() => loadAppointments()).catch(console.error);
   }, [loadAppointments]);
 
-  const handleConfirm = async (id: number) => {
+  const handleConfirm = async (id: string) => {
     try {
       await appointmentsService.confirmAppointment(id, t('agent.appts.confirmNote', "Cita confirmada por el agente."));
       setSelected(null);
@@ -101,7 +101,7 @@ export const AgentAppointmentsPage: React.FC = () => {
     }
   };
 
-  const handleCancel = async (id: number) => {
+  const handleCancel = async (id: string) => {
     if (!window.confirm(t('agent.appts.cancelConfirm', "¿Seguro que deseas cancelar esta cita?"))) return;
     try {
       await appointmentsService.cancelAppointment(id, t('agent.appts.cancelNote', "Cancelada por el agente."));
@@ -112,7 +112,7 @@ export const AgentAppointmentsPage: React.FC = () => {
     }
   };
 
-  const handleComplete = async (id: number) => {
+  const handleComplete = async (id: string) => {
     try {
       await appointmentsService.completeAppointment(id, t('agent.appts.completeNote', "Cita completada por el agente."));
       setSelected(null);

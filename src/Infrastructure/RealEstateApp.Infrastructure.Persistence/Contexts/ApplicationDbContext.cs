@@ -99,6 +99,14 @@ namespace RealEstateApp.Infrastructure.Persistence.Contexts
                 }
             }
 
+            foreach (var entry in ChangeTracker.Entries<IHasPublicId>())
+            {
+                if (entry.State == EntityState.Added && entry.Entity.PublicId == Guid.Empty)
+                {
+                    entry.Entity.PublicId = Guid.CreateVersion7();
+                }
+            }
+
             foreach (var entry in ChangeTracker.Entries<IHasConcurrencyToken>())
             {
                 if (entry.State == EntityState.Modified)

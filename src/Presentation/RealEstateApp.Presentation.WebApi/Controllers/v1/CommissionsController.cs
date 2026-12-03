@@ -1,18 +1,24 @@
+using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RealEstateApp.Core.Application.Interfaces.Services;
+using RealEstateApp.Core.Domain.Entities;
 
 namespace RealEstateApp.Presentation.WebApi.Controllers.v1
 {
     public class CommissionsController : BaseApiController
     {
         private readonly ICommissionService _commissionService;
+        private readonly IPublicIdResolver? _publicIdResolver;
 
-        public CommissionsController(ICommissionService commissionService)
+        public CommissionsController(
+            ICommissionService commissionService,
+            IPublicIdResolver? publicIdResolver = null)
         {
             _commissionService = commissionService;
+            _publicIdResolver = publicIdResolver;
         }
 
         /// <summary>
@@ -60,14 +66,20 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// <summary>
         /// Marca una comisión como pagada (administrador).
         /// </summary>
-        [HttpPatch("{commissionId:int}/pay")]
+        [HttpPatch("{publicId:guid}/pay")]
         [Authorize(Roles = "Admin")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> MarkAsPaid(int commissionId)
+        public async Task<IActionResult> MarkAsPaid(Guid publicId)
         {
-            await _commissionService.MarkAsPaidAsync(commissionId);
+            var commissionId = await ResolvePublicIdAsync<Commission>(_publicIdResolver, publicId);
+            if (!commissionId.HasValue)
+            {
+                return NotFound(new { hasError = true, error = "La comisión no existe" });
+            }
+
+            await _commissionService.MarkAsPaidAsync(commissionId.Value);
             return Ok(new { success = true, message = "Comisión marcada como pagada." });
         }
     }

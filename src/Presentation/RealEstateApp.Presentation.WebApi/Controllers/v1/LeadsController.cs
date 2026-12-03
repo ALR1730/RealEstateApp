@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RealEstateApp.Core.Application.Interfaces.Services;
 using RealEstateApp.Core.Application.ViewModels.LeadPipeline;
+using RealEstateApp.Core.Domain.Entities;
 
 namespace RealEstateApp.Presentation.WebApi.Controllers.v1
 {
@@ -14,10 +15,14 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
     public class LeadsController : BaseApiController
     {
         private readonly ILeadPipelineService _leadService;
+        private readonly IPublicIdResolver? _publicIdResolver;
 
-        public LeadsController(ILeadPipelineService leadService)
+        public LeadsController(
+            ILeadPipelineService leadService,
+            IPublicIdResolver? publicIdResolver = null)
         {
             _leadService = leadService;
+            _publicIdResolver = publicIdResolver;
         }
 
         /// <summary>
@@ -63,15 +68,15 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         }
 
         /// <summary>
-        /// Obtiene un lead por su ID.
+        /// Obtiene un lead por su identificador público opaco (UUIDv7).
         /// </summary>
-        [HttpGet("{id:int}")]
+        [HttpGet("{publicId:guid}")]
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(LeadPipelineDto))]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> GetById(int id)
+        public async Task<IActionResult> GetById(Guid publicId)
         {
-            var (errorResult, lead) = await AuthorizeLeadAccessAsync(id);
+            var (errorResult, lead) = await AuthorizeLeadAccessAsync(publicId);
             if (errorResult != null) return errorResult;
 
             return Ok(lead);
@@ -83,6 +88,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(LeadPipelineDto))]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> Create([FromBody] CreateLeadRequest request)
         {
             var agentId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -93,26 +99,48 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
                 return BadRequest(ModelState);
             }
 
+            if (request.PropertyPublicId.HasValue && request.PropertyPublicId.Value != Guid.Empty)
+            {
+                var propertyId = await ResolvePublicIdAsync<Property>(_publicIdResolver, request.PropertyPublicId.Value);
+                if (!propertyId.HasValue)
+                {
+                    return NotFound(new { hasError = true, error = "La propiedad asociada no existe." });
+                }
+
+                request.PropertyId = propertyId.Value;
+            }
+
             var lead = await _leadService.CreateAsync(request, agentId);
-            return CreatedAtAction(nameof(GetById), new { id = lead.Id }, lead);
+            return CreatedAtAction(nameof(GetById), new { publicId = lead.PublicId }, lead);
         }
 
         /// <summary>
         /// Actualiza la información de un lead existente.
         /// </summary>
-        [HttpPut("{id:int}")]
+        [HttpPut("{publicId:guid}")]
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(LeadPipelineDto))]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> Update(int id, [FromBody] UpdateLeadRequest request)
+        public async Task<IActionResult> Update(Guid publicId, [FromBody] UpdateLeadRequest request)
         {
-            var (errorResult, _) = await AuthorizeLeadAccessAsync(id);
-            if (errorResult != null) return errorResult;
+            var (errorResult, existingLead) = await AuthorizeLeadAccessAsync(publicId);
+            if (errorResult != null || existingLead == null) return errorResult!;
+
+            if (request.PropertyPublicId.HasValue && request.PropertyPublicId.Value != Guid.Empty)
+            {
+                var propertyId = await ResolvePublicIdAsync<Property>(_publicIdResolver, request.PropertyPublicId.Value);
+                if (!propertyId.HasValue)
+                {
+                    return NotFound(new { hasError = true, error = "La propiedad asociada no existe." });
+                }
+
+                request.PropertyId = propertyId.Value;
+            }
 
             try
             {
-                var lead = await _leadService.UpdateAsync(id, request);
+                var lead = await _leadService.UpdateAsync(existingLead.Id, request);
                 return Ok(lead);
             }
             catch (RealEstateApp.Core.Domain.Exceptions.NotFoundException ex)
@@ -124,19 +152,19 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// <summary>
         /// Mueve un lead a una nueva etapa del pipeline Kanban.
         /// </summary>
-        [HttpPatch("{id:int}/stage")]
+        [HttpPatch("{publicId:guid}/stage")]
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(LeadPipelineDto))]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> MoveToStage(int id, [FromBody] MoveStageRequest request)
+        public async Task<IActionResult> MoveToStage(Guid publicId, [FromBody] MoveStageRequest request)
         {
-            var (errorResult, _) = await AuthorizeLeadAccessAsync(id);
-            if (errorResult != null) return errorResult;
+            var (errorResult, existingLead) = await AuthorizeLeadAccessAsync(publicId);
+            if (errorResult != null || existingLead == null) return errorResult!;
 
             try
             {
-                var lead = await _leadService.MoveToStageAsync(id, request.Stage);
+                var lead = await _leadService.MoveToStageAsync(existingLead.Id, request.Stage);
                 return Ok(lead);
             }
             catch (RealEstateApp.Core.Domain.Exceptions.NotFoundException ex)
@@ -152,18 +180,18 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// <summary>
         /// Actualiza el orden de un lead dentro de su columna.
         /// </summary>
-        [HttpPatch("{id:int}/sort-order")]
+        [HttpPatch("{publicId:guid}/sort-order")]
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(LeadPipelineDto))]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> UpdateSortOrder(int id, [FromBody] SortOrderRequest request)
+        public async Task<IActionResult> UpdateSortOrder(Guid publicId, [FromBody] SortOrderRequest request)
         {
-            var (errorResult, _) = await AuthorizeLeadAccessAsync(id);
-            if (errorResult != null) return errorResult;
+            var (errorResult, existingLead) = await AuthorizeLeadAccessAsync(publicId);
+            if (errorResult != null || existingLead == null) return errorResult!;
 
             try
             {
-                var lead = await _leadService.UpdateSortOrderAsync(id, request.SortOrder);
+                var lead = await _leadService.UpdateSortOrderAsync(existingLead.Id, request.SortOrder);
                 return Ok(lead);
             }
             catch (RealEstateApp.Core.Domain.Exceptions.NotFoundException ex)
@@ -175,18 +203,18 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// <summary>
         /// Elimina un lead del pipeline.
         /// </summary>
-        [HttpDelete("{id:int}")]
+        [HttpDelete("{publicId:guid}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(Guid publicId)
         {
-            var (errorResult, _) = await AuthorizeLeadAccessAsync(id);
-            if (errorResult != null) return errorResult;
+            var (errorResult, existingLead) = await AuthorizeLeadAccessAsync(publicId);
+            if (errorResult != null || existingLead == null) return errorResult!;
 
             try
             {
-                await _leadService.DeleteAsync(id);
+                await _leadService.DeleteAsync(existingLead.Id);
                 return NoContent();
             }
             catch (RealEstateApp.Core.Domain.Exceptions.NotFoundException ex)
@@ -195,7 +223,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
             }
         }
 
-        private async Task<(IActionResult? ErrorResult, LeadPipelineDto? Lead)> AuthorizeLeadAccessAsync(int id)
+        private async Task<(IActionResult? ErrorResult, LeadPipelineDto? Lead)> AuthorizeLeadAccessAsync(Guid publicId)
         {
             var agentId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(agentId))
@@ -203,7 +231,13 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
                 return (Unauthorized(), null);
             }
 
-            var lead = await _leadService.GetByIdAsync(id);
+            var id = await ResolvePublicIdAsync<LeadPipeline>(_publicIdResolver, publicId);
+            if (!id.HasValue)
+            {
+                return (NotFound(new { hasError = true, error = "Lead no encontrado." }), null);
+            }
+
+            var lead = await _leadService.GetByIdAsync(id.Value);
             if (lead == null)
             {
                 return (NotFound(new { hasError = true, error = "Lead no encontrado." }), null);

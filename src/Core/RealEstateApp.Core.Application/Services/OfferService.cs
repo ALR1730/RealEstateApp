@@ -82,6 +82,8 @@ namespace RealEstateApp.Core.Application.Services
             await _offerRepository.AddAsync(offer);
 
             vm.Id = offer.Id;
+            vm.PublicId = offer.PublicId;
+            vm.PropertyPublicId = property.PublicId;
             return vm;
         }
 

@@ -1,6 +1,6 @@
 # Roadmap de Evolución Técnica — RealEstateApp
 
-Este roadmap refleja exactamente el estado verificado en `main` (`a9c6cf1`) y está sincronizado con los contratos de ingeniería en [`.alr/specs/turing-upgrade/plan.md`](../.alr/specs/turing-upgrade/plan.md).
+Este roadmap refleja exactamente el estado verificado en el repositorio y está sincronizado con los contratos de ingeniería en [`.alr/specs/turing-upgrade/plan.md`](../.alr/specs/turing-upgrade/plan.md).
 
 ---
 
@@ -29,12 +29,12 @@ Este roadmap refleja exactamente el estado verificado en `main` (`a9c6cf1`) y es
 
 ---
 
-## Fase 2: Auth Moderna, Pagos Reales y Observabilidad — ⏳ Pendiente
-- [ ] JWT de corta duración (`15 min`) + Refresh Token Rotation en cookies `HttpOnly` y revocación en logout (`AddRefreshTokens`).
-- [ ] Public IDs opacos (`Guid` / UUIDv7) para desacoplar claves primarias enteras en endpoints públicos (`AddPublicIds`).
-- [ ] Almacenamiento stateless de archivos en nube (S3 / Cloudflare R2) con URLs prefirmadas.
-- [ ] Integración de pasarela de pagos real con `Idempotency-Key` y webhooks firmados (`AddIdempotencyKeys`).
-- [ ] Logging estructurado Serilog JSON, health checks (`/health/live`, `/health/ready`) y endurecimiento de `Dockerfile` (usuario non-root + `HEALTHCHECK`).
+## Fase 2: Auth Moderna, Pagos Reales y Observabilidad — ✅ Completada (`PR #9` – `PR #13`)
+- [x] **PR #9 (`c7efaa6`):** Logging estructurado Serilog JSON (`CorrelationId`, `UserId`, `RequestPath`), eliminación de `Console.*` en `src/`, health checks (`/health/live`, `/health/ready` con `AddDbContextCheck`), `Dockerfile` no-root (`USER app`, UID `1654`, `HEALTHCHECK`) y endurecimiento CI/CD (`dotnet format analyzers`, `npm ci`, smoke Docker).
+- [x] **PR #10 (`d8c3ce2`):** JWT de corta duración (`15 min`) + Refresh Token Rotation (`RT1 -> RT2`, SHA-256) en cookies `HttpOnly` con revocación de familia por reutilización (`AddRefreshTokens`), revocación en logout (`/api/v1/account/revoke`) y almacenamiento del Access Token únicamente en memoria React.
+- [x] **PR #11 (`2cd9ca2`):** Pasarela de pagos con guarda de producción (`PaymentService`), `Idempotency-Key` persistente (`AddIdempotencyKeys`) en `POST /api/v1/subscriptions/upgrade` y webhooks firmados HMAC con comparación en tiempo constante (`POST /api/v1/webhooks/{provider}`).
+- [x] **PR #12 (`f14bd9a`):** Almacenamiento stateless en nube compatible con S3 / Cloudflare R2 (`CloudFileStorageService` con AWS SigV4 sin SDK adicional), archivos privados (`property-documents` / `verifications`) y URLs prefirmadas temporales (`TTL <= 15 min`).
+- [x] **PR #13 (`feat/fase-2-2-public-ids-uuidv7`):** Public IDs opacos (`UUIDv7` vía `IHasPublicId` y `Guid.CreateVersion7()`) con migración `AddPublicIds`, sincronización idempotente Neon PostgreSQL (`PostgresSchemaSynchronizer`), `IPublicIdResolver`, ocultación de claves primarias enteras en respuestas JSON/URLs públicas REST y migración integral en `ClientApp`.
 
 ---
 

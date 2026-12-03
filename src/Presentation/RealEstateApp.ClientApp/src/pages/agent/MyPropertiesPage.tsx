@@ -35,7 +35,7 @@ export const MyPropertiesPage: React.FC = () => {
     };
   }, [refreshKey]);
 
-  const handleDelete = async (id: number) => {
+  const handleDelete = async (id: string) => {
     if (!window.confirm(t('agent.myProps.deleteConfirm', '¿Seguro que deseas eliminar esta propiedad? Esta acción no se puede deshacer.'))) return;
     try {
       await propertiesService.delete(id);
@@ -45,7 +45,7 @@ export const MyPropertiesPage: React.FC = () => {
     }
   };
 
-  const handleToggleFeatured = async (id: number) => {
+  const handleToggleFeatured = async (id: string) => {
     try {
       await propertiesService.toggleFeatured(id);
       setRefreshKey((k) => k + 1);

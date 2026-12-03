@@ -77,7 +77,7 @@ export const CreateOwnerPropertyPage: React.FC = () => {
         setProvinces(provs);
 
         if (isEditing && id) {
-          const prop = await ownersService.getProperty(Number(id));
+          const prop = await ownersService.getProperty(id);
           if (prop) {
             const matchedProvince = provs.find((p: { id: number; name: string }) => p.name === prop.provinceName);
             const provinceId = matchedProvince ? String(matchedProvince.id) : '';
@@ -185,8 +185,8 @@ export const CreateOwnerPropertyPage: React.FC = () => {
       files.forEach((file) => formData.append('Files', file));
 
       if (isEditing && id) {
-        formData.append('Id', id);
-        await ownersService.updateProperty(Number(id), formData);
+        formData.append('PublicId', id);
+        await ownersService.updateProperty(id, formData);
       } else {
         await ownersService.createProperty(formData);
       }

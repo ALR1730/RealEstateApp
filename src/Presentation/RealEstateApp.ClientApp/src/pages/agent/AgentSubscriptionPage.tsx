@@ -14,7 +14,7 @@ export const AgentSubscriptionPage: React.FC = () => {
   const [currentSub, setCurrentSub] = useState<AgentSubscription | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isUpgrading, setIsUpgrading] = useState(false);
-  const [selectedPlanId, setSelectedPlanId] = useState<number | null>(null);
+  const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
   const [showCheckoutModal, setShowCheckoutModal] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -53,7 +53,7 @@ export const AgentSubscriptionPage: React.FC = () => {
     };
   }, [refreshKey]);
 
-  const handleSelectPlan = (planId: number) => {
+  const handleSelectPlan = (planId: string) => {
     setSelectedPlanId(planId);
     setCardHolder('');
     setCardNumber('');

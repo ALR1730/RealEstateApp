@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 
 namespace RealEstateApp.Core.Application.ViewModels.Valuation
 {
     public class ValuationResultDto
     {
+        [JsonIgnore]
         public int PropertyId { get; set; }
+        public Guid PropertyPublicId { get; set; }
         public string PropertyName { get; set; } = string.Empty;
         public string PropertyCode { get; set; } = string.Empty;
 
@@ -35,7 +38,9 @@ namespace RealEstateApp.Core.Application.ViewModels.Valuation
 
     public class ComparablePropertyDto
     {
+        [JsonIgnore]
         public int PropertyId { get; set; }
+        public Guid PropertyPublicId { get; set; }
         public string Name { get; set; } = string.Empty;
         public string Code { get; set; } = string.Empty;
         public decimal Price { get; set; }

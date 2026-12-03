@@ -12,6 +12,12 @@ namespace RealEstateApp.Infrastructure.Persistence.Configurations
             builder.ToTable("Commissions");
             builder.HasKey(c => c.Id);
 
+            builder.Property(c => c.PublicId)
+                .IsRequired();
+
+            builder.HasIndex(c => c.PublicId)
+                .IsUnique();
+
             builder.Property(c => c.AgentId)
                 .IsRequired()
                 .HasMaxLength(450);

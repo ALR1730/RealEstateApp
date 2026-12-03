@@ -174,6 +174,7 @@ namespace RealEstateApp.Core.Application.Services
             return new AgentVerificationViewModel
             {
                 Id = entity.Id,
+                PublicId = entity.PublicId,
                 AgentId = entity.AgentId,
                 Cedula = entity.Cedula,
                 FrontImageUrl = entity.CedulaFrontImageUrl,
