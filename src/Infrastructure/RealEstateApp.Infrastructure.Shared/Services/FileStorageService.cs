@@ -96,6 +96,37 @@ namespace RealEstateApp.Infrastructure.Shared.Services
             return Task.CompletedTask;
         }
 
+        private const int MaxPresignedTtlSeconds = 900;
+
+        /// <summary>
+        /// Retorna una URL relativa normalizada para lectura local en modo desarrollo, validando TTL y anti-traversal.
+        /// </summary>
+        public Task<string> GetPresignedReadUrlAsync(string fileKeyOrUrl, TimeSpan? ttl = null)
+        {
+            if (string.IsNullOrWhiteSpace(fileKeyOrUrl))
+            {
+                throw new ValidationException("La ruta del archivo es inválida.");
+            }
+
+            if (ttl.HasValue && (ttl.Value <= TimeSpan.Zero || ttl.Value.TotalSeconds > MaxPresignedTtlSeconds))
+            {
+                throw new ValidationException($"El tiempo de expiración debe ser mayor a 0 y no exceder {MaxPresignedTtlSeconds} segundos.");
+            }
+
+            var normalized = fileKeyOrUrl.Trim().Replace('\\', '/');
+            if (normalized.Contains("..", StringComparison.Ordinal))
+            {
+                throw new ValidationException("Ruta de archivo inválida fuera del directorio permitido.");
+            }
+
+            if (!normalized.StartsWith('/'))
+            {
+                normalized = "/" + normalized;
+            }
+
+            return Task.FromResult(normalized);
+        }
+
         private static void ValidateContainerName(string containerName)
         {
             if (string.IsNullOrWhiteSpace(containerName) || !SafeContainerRegex.IsMatch(containerName))

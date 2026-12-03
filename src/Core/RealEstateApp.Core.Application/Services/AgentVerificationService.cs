@@ -46,6 +46,7 @@ namespace RealEstateApp.Core.Application.Services
 
             var userDict = await _accountService.GetUsersByIdsAsync(ids);
             PopulateUserDetails(vm, entity.AgentId, entity.ReviewedByAdminId, userDict);
+            await ResolveVerificationPresignedUrlsAsync(vm);
             return vm;
         }
 
@@ -140,10 +141,32 @@ namespace RealEstateApp.Core.Application.Services
             {
                 var vm = MapToViewModel(entity);
                 PopulateUserDetails(vm, entity.AgentId, entity.ReviewedByAdminId, userDict);
+                await ResolveVerificationPresignedUrlsAsync(vm);
                 result.Add(vm);
             }
 
             return result;
+        }
+
+        private async Task ResolveVerificationPresignedUrlsAsync(AgentVerificationViewModel vm)
+        {
+            if (!string.IsNullOrWhiteSpace(vm.FrontImageUrl))
+            {
+                var signedFront = await _fileStorageService.GetPresignedReadUrlAsync(vm.FrontImageUrl, TimeSpan.FromMinutes(15));
+                if (!string.IsNullOrWhiteSpace(signedFront))
+                {
+                    vm.FrontImageUrl = signedFront;
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(vm.BackImageUrl))
+            {
+                var signedBack = await _fileStorageService.GetPresignedReadUrlAsync(vm.BackImageUrl, TimeSpan.FromMinutes(15));
+                if (!string.IsNullOrWhiteSpace(signedBack))
+                {
+                    vm.BackImageUrl = signedBack;
+                }
+            }
         }
 
         private static AgentVerificationViewModel MapToViewModel(AgentVerification entity)

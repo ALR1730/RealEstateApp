@@ -32,5 +32,10 @@ namespace RealEstateApp.Core.Application.Interfaces.Services
         /// Elimina un documento (el agente que lo subió / propietario de la propiedad, o el Admin).
         /// </summary>
         Task DeleteAsync(int documentId, string currentUserId, bool isAdmin);
+
+        /// <summary>
+        /// Genera una URL prefirmada temporal (TTL <= 15 min) verificando pertenencia BOLA/IDOR.
+        /// </summary>
+        Task<string> GetDownloadUrlAsync(int documentId, string currentUserId, bool isAdmin);
     }
 }
