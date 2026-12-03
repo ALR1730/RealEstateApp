@@ -15,6 +15,7 @@ using Microsoft.OpenApi.Models;
 using RealEstateApp.Core.Application;
 using RealEstateApp.Infrastructure.Persistence;
 using RealEstateApp.Infrastructure.Persistence.Contexts;
+using RealEstateApp.Infrastructure.Persistence.Migrations;
 using RealEstateApp.Infrastructure.Persistence.Seeds;
 using RealEstateApp.Infrastructure.Shared;
 using RealEstateApp.Presentation.WebApi.Health;
@@ -267,6 +268,10 @@ try
             else
             {
                 await dbContext.Database.EnsureCreatedAsync();
+                if (dbContext.Database.IsNpgsql())
+                {
+                    await PostgresSchemaSynchronizer.EnsurePhase2SchemaAsync(dbContext);
+                }
             }
 
             var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();

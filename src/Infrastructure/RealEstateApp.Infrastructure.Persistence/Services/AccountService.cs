@@ -3,11 +3,14 @@ using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
 using System.Linq;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using RealEstateApp.Core.Application.DTOs.Account;
@@ -15,6 +18,7 @@ using RealEstateApp.Core.Application.DTOs.Dashboard;
 using RealEstateApp.Core.Application.Interfaces.Services;
 using RealEstateApp.Core.Application.Settings;
 using RealEstateApp.Core.Application.ViewModels.Account;
+using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.Core.Domain.Enums;
 using RealEstateApp.Core.Domain.Exceptions;
 using RealEstateApp.Infrastructure.Persistence.Contexts;
@@ -27,12 +31,17 @@ namespace RealEstateApp.Infrastructure.Persistence.Services
     /// </summary>
     public class AccountService : IAccountService
     {
+        private const int DefaultJwtMinutes = 15;
+        private const int DefaultRefreshTokenDays = 7;
+        private const int RefreshTokenByteLength = 64;
+
         private readonly UserManager<IdentityUser> _userManager;
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly IEmailService _emailService;
         private readonly IFileStorageService _fileStorageService;
         private readonly ApplicationDbContext _dbContext;
         private readonly JWTSettings _jwtSettings;
+        private readonly ILogger<AccountService> _logger;
 
         public AccountService(
             UserManager<IdentityUser> userManager,
@@ -40,7 +49,8 @@ namespace RealEstateApp.Infrastructure.Persistence.Services
             IEmailService emailService,
             IFileStorageService fileStorageService,
             ApplicationDbContext dbContext,
-            IOptions<JWTSettings> jwtSettings)
+            IOptions<JWTSettings> jwtSettings,
+            ILogger<AccountService>? logger = null)
         {
             _userManager = userManager;
             _roleManager = roleManager;
@@ -48,6 +58,13 @@ namespace RealEstateApp.Infrastructure.Persistence.Services
             _fileStorageService = fileStorageService;
             _dbContext = dbContext;
             _jwtSettings = jwtSettings.Value;
+            _logger = logger ?? NullLogger<AccountService>.Instance;
+        }
+
+        public static string ComputeTokenHash(string rawToken)
+        {
+            var hashBytes = SHA256.HashData(Encoding.UTF8.GetBytes(rawToken ?? string.Empty));
+            return Convert.ToHexStringLower(hashBytes);
         }
 
         public async Task<AuthenticationResponse> AuthenticateAsync(AuthenticationRequest request)
@@ -86,18 +103,99 @@ namespace RealEstateApp.Infrastructure.Persistence.Services
                 return response;
             }
 
-            var rolesList = await _userManager.GetRolesAsync(user);
-            var jwtToken = await GenerateJwtTokenAsync(user);
+            var utcNow = DateTime.UtcNow;
+            var familyId = Guid.NewGuid().ToString("N");
+            var (rawRefreshToken, refreshEntity) = CreateRefreshTokenEntity(user.Id, familyId, utcNow);
 
-            response.Id = user.Id;
-            response.UserName = user.UserName ?? string.Empty;
-            response.Email = user.Email ?? string.Empty;
-            response.Roles = rolesList.ToList();
-            response.IsVerified = user.EmailConfirmed;
-            response.JWToken = new JwtSecurityTokenHandler().WriteToken(jwtToken);
-            response.HasError = false;
+            _dbContext.RefreshTokens.Add(refreshEntity);
+            await _dbContext.SaveChangesAsync();
 
-            return response;
+            return await BuildSuccessAuthResponseAsync(user, rawRefreshToken, refreshEntity.ExpiresAt);
+        }
+
+        public async Task<AuthenticationResponse> RefreshTokenAsync(string rawRefreshToken)
+        {
+            if (string.IsNullOrWhiteSpace(rawRefreshToken))
+            {
+                return CreateErrorAuthResponse("Refresh token inválido o ausente.");
+            }
+
+            var tokenHash = ComputeTokenHash(rawRefreshToken);
+            var existing = await _dbContext.RefreshTokens
+                .FirstOrDefaultAsync(rt => rt.TokenHash == tokenHash);
+
+            if (existing == null)
+            {
+                return CreateErrorAuthResponse("Refresh token inválido.");
+            }
+
+            var utcNow = DateTime.UtcNow;
+
+            if (existing.IsRevoked)
+            {
+                await RevokeFamilyTokensAsync(existing.FamilyId, utcNow);
+                await _dbContext.SaveChangesAsync();
+
+                _logger.LogWarning(
+                    "Detección de reutilización de refresh token revocado. FamilyId: {FamilyId}, UserId: {UserId}",
+                    existing.FamilyId,
+                    existing.UserId);
+
+                return CreateErrorAuthResponse(
+                    "Refresh token reutilizado o revocado. Sesión terminada por seguridad.",
+                    reuseDetected: true);
+            }
+
+            if (existing.IsExpired(utcNow))
+            {
+                return CreateErrorAuthResponse("El refresh token ha expirado.");
+            }
+
+            var user = await _userManager.FindByIdAsync(existing.UserId);
+            if (user == null || !user.EmailConfirmed || !user.IsActiveUser())
+            {
+                await RevokeFamilyTokensAsync(existing.FamilyId, utcNow);
+                await _dbContext.SaveChangesAsync();
+                return CreateErrorAuthResponse("La cuenta asociada no está activa o no existe.");
+            }
+
+            var (newRawRefreshToken, newRefreshEntity) = CreateRefreshTokenEntity(user.Id, existing.FamilyId, utcNow);
+            existing.Revoke(utcNow, newRefreshEntity.TokenHash);
+
+            _dbContext.RefreshTokens.Add(newRefreshEntity);
+            await _dbContext.SaveChangesAsync();
+
+            return await BuildSuccessAuthResponseAsync(user, newRawRefreshToken, newRefreshEntity.ExpiresAt);
+        }
+
+        public async Task<bool> RevokeRefreshTokenAsync(string rawRefreshToken, string? userId = null)
+        {
+            var utcNow = DateTime.UtcNow;
+
+            if (!string.IsNullOrWhiteSpace(rawRefreshToken))
+            {
+                var tokenHash = ComputeTokenHash(rawRefreshToken);
+                var existing = await _dbContext.RefreshTokens
+                    .FirstOrDefaultAsync(rt => rt.TokenHash == tokenHash);
+
+                if (existing == null || (!string.IsNullOrWhiteSpace(userId) && existing.UserId != userId))
+                {
+                    return false;
+                }
+
+                await RevokeFamilyTokensAsync(existing.FamilyId, utcNow);
+                await _dbContext.SaveChangesAsync();
+                return true;
+            }
+
+            if (!string.IsNullOrWhiteSpace(userId))
+            {
+                await RevokeAllUserTokensAsync(userId, utcNow);
+                await _dbContext.SaveChangesAsync();
+                return true;
+            }
+
+            return false;
         }
 
         public async Task<RegisterResponse> RegisterBasicUserAsync(RegisterRequest request)
@@ -373,15 +471,97 @@ namespace RealEstateApp.Infrastructure.Persistence.Services
             var symmetricSecurityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSettings.Key));
             var signingCredentials = new SigningCredentials(symmetricSecurityKey, SecurityAlgorithms.HmacSha256);
 
+            var durationMinutes = _jwtSettings.DurationInMinutes > 0
+                ? _jwtSettings.DurationInMinutes
+                : DefaultJwtMinutes;
+
+            var issuedAt = DateTime.UtcNow;
             var jwtToken = new JwtSecurityToken(
                 issuer: _jwtSettings.Issuer,
                 audience: _jwtSettings.Audience,
                 claims: claims,
-                expires: DateTime.UtcNow.AddMinutes(_jwtSettings.DurationInMinutes),
+                notBefore: issuedAt,
+                expires: issuedAt.AddMinutes(durationMinutes),
                 signingCredentials: signingCredentials
             );
 
             return jwtToken;
+        }
+
+        private (string RawToken, RefreshToken Entity) CreateRefreshTokenEntity(
+            string userId,
+            string familyId,
+            DateTime utcNow)
+        {
+            var rawToken = WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(RefreshTokenByteLength));
+            var expirationDays = _jwtSettings.RefreshTokenExpirationDays > 0
+                ? _jwtSettings.RefreshTokenExpirationDays
+                : DefaultRefreshTokenDays;
+
+            var entity = new RefreshToken
+            {
+                UserId = userId,
+                TokenHash = ComputeTokenHash(rawToken),
+                FamilyId = familyId,
+                CreatedAt = utcNow,
+                ExpiresAt = utcNow.AddDays(expirationDays)
+            };
+
+            return (rawToken, entity);
+        }
+
+        private async Task<AuthenticationResponse> BuildSuccessAuthResponseAsync(
+            IdentityUser user,
+            string rawRefreshToken,
+            DateTime refreshExpiresAt)
+        {
+            var rolesList = await _userManager.GetRolesAsync(user);
+            var jwtToken = await GenerateJwtTokenAsync(user);
+
+            return new AuthenticationResponse
+            {
+                Id = user.Id,
+                UserName = user.UserName ?? string.Empty,
+                Email = user.Email ?? string.Empty,
+                Roles = rolesList.ToList(),
+                IsVerified = user.EmailConfirmed,
+                JWToken = new JwtSecurityTokenHandler().WriteToken(jwtToken),
+                RefreshToken = rawRefreshToken,
+                RefreshTokenExpiresAt = refreshExpiresAt,
+                HasError = false
+            };
+        }
+
+        private static AuthenticationResponse CreateErrorAuthResponse(string error, bool reuseDetected = false) =>
+            new()
+            {
+                HasError = true,
+                Error = error,
+                RefreshTokenReuseDetected = reuseDetected
+            };
+
+        private async Task RevokeFamilyTokensAsync(string familyId, DateTime utcNow)
+        {
+            var activeFamilyTokens = await _dbContext.RefreshTokens
+                .Where(rt => rt.FamilyId == familyId && rt.RevokedAt == null)
+                .ToListAsync();
+
+            foreach (var token in activeFamilyTokens)
+            {
+                token.Revoke(utcNow);
+            }
+        }
+
+        private async Task RevokeAllUserTokensAsync(string userId, DateTime utcNow)
+        {
+            var activeUserTokens = await _dbContext.RefreshTokens
+                .Where(rt => rt.UserId == userId && rt.RevokedAt == null)
+                .ToListAsync();
+
+            foreach (var token in activeUserTokens)
+            {
+                token.Revoke(utcNow);
+            }
         }
 
         public async Task<List<AccountUserDto>> GetUsersInRoleAsync(string roleName)
@@ -550,6 +730,8 @@ namespace RealEstateApp.Infrastructure.Persistence.Services
                 var result = await _userManager.ResetPasswordAsync(user, decodedToken, request.NewPassword);
                 if (result.Succeeded)
                 {
+                    await RevokeAllUserTokensAsync(user.Id, DateTime.UtcNow);
+                    await _dbContext.SaveChangesAsync();
                     return "Contraseña restablecida exitosamente. Ya puede iniciar sesión con su nueva contraseña.";
                 }
 
@@ -610,6 +792,9 @@ namespace RealEstateApp.Infrastructure.Persistence.Services
                 model.ErrorMessage = string.Join(", ", result.Errors.Select(e => e.Description));
                 return model;
             }
+
+            await RevokeAllUserTokensAsync(user.Id, DateTime.UtcNow);
+            await _dbContext.SaveChangesAsync();
 
             model.HasError = false;
             return model;

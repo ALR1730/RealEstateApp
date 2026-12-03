@@ -50,8 +50,17 @@ function combineDateAndTime(date: string, timeSlot: string): string {
 // ==================== AUTH SERVICE ====================
 export const authService = {
   login: async (email: string, password: string): Promise<AuthResponse> => {
-    const res = await apiClient.post<AuthResponse>('/account/authenticate', { email, password });
+    const res = await apiClient.post<AuthResponse>('/account/authenticate', { email, password }, { withCredentials: true });
     return res.data;
+  },
+
+  refreshSession: async (): Promise<AuthResponse> => {
+    const res = await apiClient.post<AuthResponse>('/account/refresh', {}, { withCredentials: true });
+    return res.data;
+  },
+
+  revokeSession: async (): Promise<void> => {
+    await apiClient.post('/account/revoke', {}, { withCredentials: true });
   },
 
   registerClient: async (data: any): Promise<any> => {

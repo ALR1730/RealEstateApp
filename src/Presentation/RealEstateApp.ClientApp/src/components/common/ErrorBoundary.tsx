@@ -1,4 +1,5 @@
 import React, { Component, ErrorInfo, ReactNode } from "react";
+import { clearAccessToken } from "../../api/tokenStore";
 import {
   AlertTriangle,
   RefreshCw,
@@ -153,6 +154,7 @@ export class ErrorBoundary extends Component<Props, State> {
   };
 
   private handleClearSession = () => {
+    clearAccessToken();
     try {
       localStorage.removeItem("realestate_jwt_token");
       localStorage.removeItem("realestate_user");

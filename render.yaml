@@ -32,7 +32,9 @@ services:
       - key: JWTSettings__Audience
         value: RealEstateAppClient
       - key: JWTSettings__DurationInMinutes
-        value: "60"
+        value: "15"
+      - key: JWTSettings__RefreshTokenExpirationDays
+        value: "7"
 
   # 2. Frontend React SPA (Static Site)
   - type: web

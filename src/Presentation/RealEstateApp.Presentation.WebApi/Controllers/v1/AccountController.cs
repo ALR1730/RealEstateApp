@@ -17,6 +17,9 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
 {
     public class AccountController : BaseApiController
     {
+        public const string RefreshTokenCookieName = "realestate_refresh_token";
+        private const string RefreshCookiePath = "/api/v1/account";
+
         private readonly IAccountService _accountService;
         private readonly IUserActivityService _userActivityService;
         private readonly IConfiguration? _configuration;
@@ -32,7 +35,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         }
 
         /// <summary>
-        /// Inicia sesión y genera el token de autenticación JWT Bearer con roles y perfil de usuario.
+        /// Inicia sesión y genera el token de autenticación JWT Bearer de corta duración y cookie HttpOnly de refresh.
         /// </summary>
         [HttpPost("authenticate")]
         [EnableRateLimiting("AuthPolicy")]
@@ -47,7 +50,59 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
                 return BadRequest(response);
             }
 
+            if (!string.IsNullOrWhiteSpace(response.RefreshToken))
+            {
+                SetRefreshCookie(response.RefreshToken, response.RefreshTokenExpiresAt);
+            }
+
             return Ok(response);
+        }
+
+        /// <summary>
+        /// Rota el refresh token almacenado en cookie HttpOnly y emite un nuevo Access Token JWT.
+        /// </summary>
+        [HttpPost("refresh")]
+        [AllowAnonymous]
+        [EnableRateLimiting("AuthPolicy")]
+        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(AuthenticationResponse))]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        public async Task<IActionResult> RefreshAsync()
+        {
+            var rawRefreshToken = ReadRefreshCookie();
+            if (string.IsNullOrWhiteSpace(rawRefreshToken))
+            {
+                DeleteRefreshCookie();
+                return Unauthorized(new { hasError = true, error = "Refresh token no presente." });
+            }
+
+            var response = await _accountService.RefreshTokenAsync(rawRefreshToken);
+            if (response.HasError)
+            {
+                DeleteRefreshCookie();
+                return Unauthorized(new { hasError = true, error = response.Error });
+            }
+
+            if (!string.IsNullOrWhiteSpace(response.RefreshToken))
+            {
+                SetRefreshCookie(response.RefreshToken, response.RefreshTokenExpiresAt);
+            }
+
+            return Ok(response);
+        }
+
+        /// <summary>
+        /// Revoca la familia de refresh tokens activa y elimina la cookie HttpOnly de sesión.
+        /// </summary>
+        [HttpPost("revoke")]
+        [AllowAnonymous]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        public async Task<IActionResult> RevokeAsync()
+        {
+            var rawRefreshToken = ReadRefreshCookie() ?? string.Empty;
+            await _accountService.RevokeRefreshTokenAsync(rawRefreshToken, CurrentUserId);
+            DeleteRefreshCookie();
+
+            return Ok(new { success = true, message = "Sesión revocada exitosamente." });
         }
 
         /// <summary>
@@ -262,6 +317,76 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
 
             var activities = await _userActivityService.GetRecentActivitiesAsync(userId, 50);
             return Ok(activities.Select(a => new { id = a.Id, description = a.Description, timestamp = a.CreatedAt.ToString("o"), type = a.Action }));
+        }
+
+        private string? ReadRefreshCookie()
+        {
+            if (HttpContext?.Request?.Cookies == null)
+            {
+                return null;
+            }
+
+            return HttpContext.Request.Cookies.TryGetValue(RefreshTokenCookieName, out var token)
+                ? token
+                : null;
+        }
+
+        private void SetRefreshCookie(string refreshToken, DateTime? expiresUtc)
+        {
+            if (HttpContext?.Response == null)
+            {
+                return;
+            }
+
+            HttpContext.Response.Cookies.Append(
+                RefreshTokenCookieName,
+                refreshToken,
+                BuildRefreshCookieOptions(expiresUtc));
+        }
+
+        private void DeleteRefreshCookie()
+        {
+            if (HttpContext?.Response == null)
+            {
+                return;
+            }
+
+            HttpContext.Response.Cookies.Delete(RefreshTokenCookieName, BuildRefreshCookieOptions());
+        }
+
+        private CookieOptions BuildRefreshCookieOptions(DateTime? expiresUtc = null)
+        {
+            var isHttps = HttpContext?.Request?.IsHttps ?? false;
+            var configuredSameSite = _configuration?["AuthCookie:SameSite"];
+
+            SameSiteMode sameSite;
+            if (!string.IsNullOrWhiteSpace(configuredSameSite) &&
+                Enum.TryParse<SameSiteMode>(configuredSameSite, ignoreCase: true, out var parsedSameSite))
+            {
+                sameSite = parsedSameSite == SameSiteMode.None && !isHttps
+                    ? SameSiteMode.Lax
+                    : parsedSameSite;
+            }
+            else
+            {
+                sameSite = isHttps ? SameSiteMode.None : SameSiteMode.Lax;
+            }
+
+            var options = new CookieOptions
+            {
+                HttpOnly = true,
+                IsEssential = true,
+                Secure = isHttps,
+                SameSite = sameSite,
+                Path = RefreshCookiePath
+            };
+
+            if (expiresUtc.HasValue)
+            {
+                options.Expires = new DateTimeOffset(DateTime.SpecifyKind(expiresUtc.Value, DateTimeKind.Utc));
+            }
+
+            return options;
         }
 
         private string ResolveFrontendOrigin()
