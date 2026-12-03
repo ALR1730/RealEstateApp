@@ -35,6 +35,9 @@ services:
         value: "15"
       - key: JWTSettings__RefreshTokenExpirationDays
         value: "7"
+      # Mantener en "true" solo mientras no se cargue Payments__StripeSecretKey real en Render
+      - key: Payments__AllowDemoModeInProduction
+        value: "true"
 
   # 2. Frontend React SPA (Static Site)
   - type: web

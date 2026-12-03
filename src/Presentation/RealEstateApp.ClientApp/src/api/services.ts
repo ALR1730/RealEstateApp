@@ -487,8 +487,17 @@ export const subscriptionsService = {
     return res.data;
   },
 
-  upgrade: async (planId: number, paymentMethodId?: string): Promise<any> => {
-    const res = await apiClient.post('/subscriptions/upgrade', { planId, paymentMethodId });
+  upgrade: async (planId: number, paymentMethodId?: string, idempotencyKey?: string): Promise<any> => {
+    const key =
+      idempotencyKey ||
+      (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `sub-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`);
+    const res = await apiClient.post(
+      '/subscriptions/upgrade',
+      { planId, paymentMethodId },
+      { headers: { 'Idempotency-Key': key } }
+    );
     return res.data;
   },
 
