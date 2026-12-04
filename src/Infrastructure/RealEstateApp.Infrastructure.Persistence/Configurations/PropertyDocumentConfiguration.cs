@@ -11,6 +11,12 @@ namespace RealEstateApp.Infrastructure.Persistence.Configurations
             builder.ToTable("PropertyDocuments");
             builder.HasKey(d => d.Id);
 
+            builder.Property(d => d.PublicId)
+                .IsRequired();
+
+            builder.HasIndex(d => d.PublicId)
+                .IsUnique();
+
             builder.Property(d => d.DocumentType)
                 .IsRequired()
                 .HasMaxLength(100);

@@ -6,7 +6,8 @@ export interface RawConversation {
   clienteName?: string;
   agenteId?: string;
   agenteName?: string;
-  propertyId?: number;
+  propertyId?: number | string;
+  propertyPublicId?: string;
   propertyCode?: string;
   messageContent?: string;
   senderId?: string;

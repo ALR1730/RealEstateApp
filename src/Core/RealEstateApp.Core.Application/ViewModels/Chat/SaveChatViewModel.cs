@@ -1,3 +1,4 @@
+using System;
 using System.ComponentModel.DataAnnotations;
 
 namespace RealEstateApp.Core.Application.ViewModels.Chat
@@ -9,6 +10,7 @@ namespace RealEstateApp.Core.Application.ViewModels.Chat
     public class SaveChatViewModel
     {
         public int? PropertyId { get; set; }
+        public Guid? PropertyPublicId { get; set; }
 
         [Required(ErrorMessage = "El mensaje es requerido")]
         [StringLength(2000, ErrorMessage = "El mensaje no puede exceder 2000 caracteres")]

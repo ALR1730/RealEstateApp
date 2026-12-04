@@ -14,6 +14,7 @@ namespace RealEstateApp.Presentation.WebApi.Models.Requests
     public class SavePropertyFormRequest
     {
         public int Id { get; set; }
+        public Guid PublicId { get; set; }
         public string? Code { get; set; }
         public string AgentId { get; set; } = string.Empty;
 
@@ -105,6 +106,7 @@ namespace RealEstateApp.Presentation.WebApi.Models.Requests
         public SavePropertyViewModel ToViewModel() => new()
         {
             Id = Id,
+            PublicId = PublicId,
             Code = Code,
             AgentId = AgentId,
             Name = Name,

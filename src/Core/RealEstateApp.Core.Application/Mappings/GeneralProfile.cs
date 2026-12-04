@@ -54,6 +54,7 @@ namespace RealEstateApp.Core.Application.Mappings
             // Property → ComparablePropertyDto (comparable para tasación (AVM))
             CreateMap<Property, RealEstateApp.Core.Application.ViewModels.Valuation.ComparablePropertyDto>()
                 .ForMember(dest => dest.PropertyId, opt => opt.MapFrom(src => src.Id))
+                .ForMember(dest => dest.PropertyPublicId, opt => opt.MapFrom(src => src.PublicId))
                 .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Name))
                 .ForMember(dest => dest.Code, opt => opt.MapFrom(src => src.Code))
                 .ForMember(dest => dest.Price, opt => opt.MapFrom(src => src.Price))
@@ -69,6 +70,7 @@ namespace RealEstateApp.Core.Application.Mappings
 
             // SavePropertyViewModel → Property (escritura desde formulario)
             CreateMap<SavePropertyViewModel, Property>()
+                .ForMember(dest => dest.PublicId, opt => opt.Ignore())
                 .ForMember(dest => dest.Images, opt => opt.Ignore()) // Se maneja manualmente (FileUploadDto)
                 .ForMember(dest => dest.PropertyImprovements, opt => opt.Ignore()) // Se maneja manualmente
                 .ForMember(dest => dest.PropertyType, opt => opt.Ignore())
@@ -154,12 +156,14 @@ namespace RealEstateApp.Core.Application.Mappings
 
             CreateMap<Offer, OfferViewModel>()
                 .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.ToString()))
+                .ForMember(dest => dest.PropertyPublicId, opt => opt.MapFrom(src => src.Property != null ? src.Property.PublicId : System.Guid.Empty))
                 .ForMember(dest => dest.PropertyCode, opt => opt.MapFrom(src => src.Property != null ? src.Property.Code : string.Empty))
                 .ForMember(dest => dest.PropertyPrice, opt => opt.MapFrom(src => src.Property != null ? src.Property.Price : 0))
                 .ForMember(dest => dest.AgentId, opt => opt.MapFrom(src => src.Property != null ? src.Property.AgentId : string.Empty))
                 .ForMember(dest => dest.ClienteName, opt => opt.Ignore()); // Se resuelve en el servicio
 
             CreateMap<SaveOfferViewModel, Offer>()
+                .ForMember(dest => dest.PublicId, opt => opt.Ignore())
                 .ForMember(dest => dest.Status, opt => opt.Ignore()) // Siempre empieza como Pending
                 .ForMember(dest => dest.ClienteId, opt => opt.Ignore()) // Se toma de la sesión
                 .ForMember(dest => dest.FechaOferta, opt => opt.Ignore()) // Se establece automáticamente
@@ -188,6 +192,7 @@ namespace RealEstateApp.Core.Application.Mappings
             #region Favorite
 
             CreateMap<Favorite, FavoriteViewModel>()
+                .ForMember(dest => dest.PropertyPublicId, opt => opt.MapFrom(src => src.Property != null ? src.Property.PublicId : System.Guid.Empty))
                 .ForMember(dest => dest.PropertyCode, opt => opt.MapFrom(src => src.Property != null ? src.Property.Code : string.Empty))
                 .ForMember(dest => dest.PropertyPrice, opt => opt.MapFrom(src => src.Property != null ? src.Property.Price : 0))
                 .ForMember(dest => dest.PropertyTypeName, opt => opt.MapFrom(src =>
@@ -213,6 +218,7 @@ namespace RealEstateApp.Core.Application.Mappings
             #region PropertyAppointment
 
             CreateMap<PropertyAppointment, RealEstateApp.Core.Application.ViewModels.Appointment.AppointmentViewModel>()
+                .ForMember(dest => dest.PropertyPublicId, opt => opt.MapFrom(src => src.Property != null ? src.Property.PublicId : System.Guid.Empty))
                 .ForMember(dest => dest.PropertyCode, opt => opt.MapFrom(src => src.Property != null ? src.Property.Code : string.Empty))
                 .ForMember(dest => dest.PropertyName, opt => opt.MapFrom(src => src.Property != null ? src.Property.Name : string.Empty))
                 .ForMember(dest => dest.PropertyMainImage, opt => opt.MapFrom(src =>
@@ -261,8 +267,10 @@ namespace RealEstateApp.Core.Application.Mappings
             #region Commission
 
             CreateMap<Commission, RealEstateApp.Core.Application.ViewModels.Commission.CommissionViewModel>()
+                .ForMember(dest => dest.PropertyPublicId, opt => opt.MapFrom(src => src.Property != null ? src.Property.PublicId : System.Guid.Empty))
                 .ForMember(dest => dest.PropertyCode, opt => opt.MapFrom(src => src.Property != null ? src.Property.Code : string.Empty))
                 .ForMember(dest => dest.PropertyName, opt => opt.MapFrom(src => src.Property != null ? src.Property.Name : string.Empty))
+                .ForMember(dest => dest.OfferPublicId, opt => opt.MapFrom(src => src.Offer != null ? src.Offer.PublicId : System.Guid.Empty))
                 .ForMember(dest => dest.AgentName, opt => opt.Ignore());
 
             #endregion
@@ -270,6 +278,7 @@ namespace RealEstateApp.Core.Application.Mappings
             #region PropertyDocument
 
             CreateMap<PropertyDocument, RealEstateApp.Core.Application.ViewModels.Document.PropertyDocumentViewModel>()
+                .ForMember(dest => dest.PropertyPublicId, opt => opt.MapFrom(src => src.Property != null ? src.Property.PublicId : System.Guid.Empty))
                 .ForMember(dest => dest.PropertyCode, opt => opt.MapFrom(src => src.Property != null ? src.Property.Code : string.Empty))
                 .ForMember(dest => dest.PropertyName, opt => opt.MapFrom(src => src.Property != null ? src.Property.Name : string.Empty))
                 .ForMember(dest => dest.UploadedByName, opt => opt.Ignore());
@@ -279,6 +288,7 @@ namespace RealEstateApp.Core.Application.Mappings
             #region LeadPipeline
 
             CreateMap<LeadPipeline, LeadPipelineDto>()
+                .ForMember(dest => dest.PropertyPublicId, opt => opt.MapFrom(src => src.Property != null ? (System.Guid?)src.Property.PublicId : null))
                 .ForMember(dest => dest.PropertyName, opt => opt.MapFrom(src => src.Property != null ? src.Property.Name : null));
 
             #endregion

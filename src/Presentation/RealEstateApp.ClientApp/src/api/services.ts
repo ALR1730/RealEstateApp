@@ -113,9 +113,24 @@ export const authService = {
   }
 };
 
+const GUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function resolveOpaqueId(primary?: unknown, fallback?: unknown): string {
+  if (typeof primary === 'string' && primary.trim().length > 0) return primary.trim();
+  if (typeof fallback === 'string' && fallback.trim().length > 0) return fallback.trim();
+  if (typeof fallback === 'number' && !Number.isNaN(fallback)) return String(fallback);
+  return '';
+}
+
+function isGuidString(value: unknown): value is string {
+  return typeof value === 'string' && GUID_REGEX.test(value.trim());
+}
+
 // ==================== PROPERTY ADAPTER ====================
 export function adaptProperty(p: any): Property {
   if (!p) return p;
+
+  const resolvedId = resolveOpaqueId(p.publicId, p.id);
 
   let normalizedStatus = p.status || 'Available';
   if (normalizedStatus === 'Disponible' || normalizedStatus === 'Available') {
@@ -129,12 +144,12 @@ export function adaptProperty(p: any): Property {
   const images = Array.isArray(p.images)
     ? p.images.map((img: any, index: number) => {
         if (typeof img === 'string') {
-          return { id: index + 1, propertyId: p.id, imageUrl: img, isMain: index === 0 };
+          return { id: index + 1, propertyId: resolvedId, imageUrl: img, isMain: index === 0 };
         }
         if (img && typeof img === 'object') {
           return {
             id: img.id ?? index + 1,
-            propertyId: img.propertyId ?? p.id,
+            propertyId: resolveOpaqueId(img.propertyPublicId, img.propertyId ?? resolvedId),
             imageUrl: img.imageUrl || img.url || '',
             isMain: img.isMain ?? index === 0,
           };
@@ -154,6 +169,8 @@ export function adaptProperty(p: any): Property {
 
   return {
     ...p,
+    id: resolvedId,
+    publicId: p.publicId ?? (resolvedId || undefined),
     status: normalizedStatus,
     bedrooms: p.bedrooms ?? p.rooms ?? 0,
     rooms: p.rooms ?? p.bedrooms ?? 0,
@@ -221,11 +238,131 @@ export function adaptPagedProperties(payload: unknown): PagedResult<Property> {
 
 export function adaptVerification(v: any): any {
   if (!v) return v;
+  const resolvedId = resolveOpaqueId(v.publicId, v.id);
   let status = v.status;
   if (status === 'Pendiente' || status === 'Pending') status = 'Pending';
   else if (status === 'Aprobado' || status === 'Approved') status = 'Approved';
   else if (status === 'Rechazado' || status === 'Rejected') status = 'Rejected';
-  return { ...v, status };
+  return { ...v, id: resolvedId, publicId: v.publicId ?? (resolvedId || undefined), status };
+}
+
+function adaptOffer(o: any): Offer {
+  if (!o) return o;
+  const id = resolveOpaqueId(o.publicId, o.id);
+  const propertyId = resolveOpaqueId(o.propertyPublicId, o.propertyId);
+  return {
+    ...o,
+    id,
+    publicId: o.publicId ?? (id || undefined),
+    propertyId,
+    propertyPublicId: o.propertyPublicId ?? (propertyId || undefined),
+    clientId: o.clientId ?? o.clienteId ?? '',
+    clientName: o.clientName ?? o.clienteName,
+    amount: o.amount ?? o.montoOfertado ?? 0,
+    created: o.created ?? o.fechaOferta,
+  };
+}
+
+function adaptAppointment(a: any): Appointment {
+  if (!a) return a;
+  const id = resolveOpaqueId(a.publicId, a.id);
+  const propertyId = resolveOpaqueId(a.propertyPublicId, a.propertyId);
+  return {
+    ...a,
+    id,
+    publicId: a.publicId ?? (id || undefined),
+    propertyId,
+    propertyPublicId: a.propertyPublicId ?? (propertyId || undefined),
+    clientId: a.clientId ?? a.clienteId ?? '',
+    clientName: a.clientName ?? a.clienteName,
+    date: a.date ?? a.appointmentDate ?? '',
+    clientNotes: a.clientNotes ?? a.notes,
+  };
+}
+
+function adaptDocument(d: any): PropertyDocument {
+  if (!d) return d;
+  const id = resolveOpaqueId(d.publicId, d.id);
+  const propertyId = resolveOpaqueId(d.propertyPublicId, d.propertyId);
+  return {
+    ...d,
+    id,
+    publicId: d.publicId ?? (id || undefined),
+    propertyId,
+    propertyPublicId: d.propertyPublicId ?? (propertyId || undefined),
+  };
+}
+
+function adaptCommission(c: any): Commission {
+  if (!c) return c;
+  const id = resolveOpaqueId(c.publicId, c.id);
+  const propertyId = resolveOpaqueId(c.propertyPublicId, c.propertyId);
+  const offerId = resolveOpaqueId(c.offerPublicId, c.offerId);
+  return {
+    ...c,
+    id,
+    publicId: c.publicId ?? (id || undefined),
+    propertyId,
+    propertyPublicId: c.propertyPublicId ?? (propertyId || undefined),
+    offerId,
+    offerPublicId: c.offerPublicId ?? (offerId || undefined),
+  };
+}
+
+function adaptLead(l: any): Lead {
+  if (!l) return l;
+  const id = resolveOpaqueId(l.publicId, l.id);
+  const propertyId = resolveOpaqueId(l.propertyPublicId, l.propertyId) || undefined;
+  return {
+    ...l,
+    id,
+    publicId: l.publicId ?? (id || undefined),
+    propertyId,
+    propertyPublicId: l.propertyPublicId ?? propertyId,
+  };
+}
+
+function adaptSubscriptionPlan(p: any): SubscriptionPlan {
+  if (!p) return p;
+  const id = resolveOpaqueId(p.publicId, p.id);
+  return {
+    ...p,
+    id,
+    publicId: p.publicId ?? (id || undefined),
+  };
+}
+
+function adaptFavorite(f: any): any {
+  if (!f) return f;
+  const id = resolveOpaqueId(f.publicId, f.id);
+  const propertyId = resolveOpaqueId(f.propertyPublicId, f.propertyId);
+  return {
+    ...f,
+    id: id || undefined,
+    publicId: f.publicId ?? (id || undefined),
+    propertyId,
+    propertyPublicId: f.propertyPublicId ?? (propertyId || undefined),
+  };
+}
+
+function adaptValuation(v: any): ValuationResult {
+  if (!v) return v;
+  const propertyId = resolveOpaqueId(v.propertyPublicId, v.propertyId);
+  return {
+    ...v,
+    propertyId,
+    propertyPublicId: v.propertyPublicId ?? (propertyId || undefined),
+    comparables: Array.isArray(v.comparables)
+      ? v.comparables.map((c: any) => {
+          const comparableId = resolveOpaqueId(c.propertyPublicId, c.propertyId);
+          return {
+            ...c,
+            propertyId: comparableId,
+            propertyPublicId: c.propertyPublicId ?? (comparableId || undefined),
+          };
+        })
+      : [],
+  };
 }
 
 // ==================== PROPERTIES SERVICE ====================
@@ -240,8 +377,8 @@ export const propertiesService = {
     return paged.items;
   },
 
-  getById: async (id: number): Promise<Property> => {
-    const res = await apiClient.get<any>(`/properties/${id}`);
+  getById: async (publicId: string): Promise<Property> => {
+    const res = await apiClient.get<any>(`/properties/${publicId}`);
     return adaptProperty(res.data);
   },
 
@@ -262,30 +399,30 @@ export const propertiesService = {
     return res.data;
   },
 
-  update: async (id: number, formData: FormData): Promise<any> => {
-    const res = await apiClient.put(`/properties/${id}`, formData, {
+  update: async (publicId: string, formData: FormData): Promise<any> => {
+    const res = await apiClient.put(`/properties/${publicId}`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' }
     });
     return res.data;
   },
 
-  delete: async (id: number): Promise<any> => {
-    const res = await apiClient.delete(`/properties/${id}`);
+  delete: async (publicId: string): Promise<any> => {
+    const res = await apiClient.delete(`/properties/${publicId}`);
     return res.data;
   },
 
-  toggleFeatured: async (id: number, durationDays: number = 30): Promise<any> => {
-    const res = await apiClient.post(`/properties/${id}/toggle-featured?durationDays=${durationDays}`);
+  toggleFeatured: async (publicId: string, durationDays: number = 30): Promise<any> => {
+    const res = await apiClient.post(`/properties/${publicId}/toggle-featured?durationDays=${durationDays}`);
     return res.data;
   },
 
-  reassign: async (id: number, newAgentId: string): Promise<any> => {
-    const res = await apiClient.post(`/properties/${id}/reassign`, { newAgentId });
+  reassign: async (publicId: string, newAgentId: string): Promise<any> => {
+    const res = await apiClient.post(`/properties/${publicId}/reassign`, { newAgentId });
     return res.data;
   },
 
-  getPriceHistory: async (propertyId: number): Promise<PriceHistory[]> => {
-    const res = await apiClient.get<PriceHistory[]>(`/properties/${propertyId}/price-history`);
+  getPriceHistory: async (propertyPublicId: string): Promise<PriceHistory[]> => {
+    const res = await apiClient.get<PriceHistory[]>(`/properties/${propertyPublicId}/price-history`);
     return res.data || [];
   }
 };
@@ -293,49 +430,49 @@ export const propertiesService = {
 // ==================== OFFERS SERVICE ====================
 export const offersService = {
   getMyOffers: async (): Promise<Offer[]> => {
-    const res = await apiClient.get<Offer[]>('/offers/my-offers');
-    return res.data || [];
+    const res = await apiClient.get<any[]>('/offers/my-offers');
+    return (res.data || []).map(adaptOffer);
   },
 
   getReceivedOffers: async (): Promise<Offer[]> => {
-    const res = await apiClient.get<Offer[]>('/offers/received');
-    return res.data || [];
+    const res = await apiClient.get<any[]>('/offers/received');
+    return (res.data || []).map(adaptOffer);
   },
 
-  makeOffer: async (data: { propertyId: number; amount: number; notes?: string }): Promise<any> => {
+  makeOffer: async (data: { propertyId: string; amount: number; notes?: string }): Promise<any> => {
     const res = await apiClient.post('/offers', {
-      propertyId: data.propertyId,
+      propertyPublicId: data.propertyId,
       montoOfertado: data.amount,
       notes: data.notes,
     });
     return res.data;
   },
 
-  acceptOffer: async (offerId: number): Promise<any> => {
-    const res = await apiClient.post(`/offers/${offerId}/accept`);
+  acceptOffer: async (offerPublicId: string): Promise<any> => {
+    const res = await apiClient.post(`/offers/${offerPublicId}/accept`);
     return res.data;
   },
 
-  rejectOffer: async (offerId: number): Promise<any> => {
-    const res = await apiClient.post(`/offers/${offerId}/reject`);
+  rejectOffer: async (offerPublicId: string): Promise<any> => {
+    const res = await apiClient.post(`/offers/${offerPublicId}/reject`);
     return res.data;
   },
 
-  counterOffer: async (offerId: number, data: { amount: number; message?: string }): Promise<any> => {
-    const res = await apiClient.post(`/offers/${offerId}/counter-offer`, {
+  counterOffer: async (offerPublicId: string, data: { amount: number; message?: string }): Promise<any> => {
+    const res = await apiClient.post(`/offers/${offerPublicId}/counter-offer`, {
       counterAmount: data.amount,
       counterMessage: data.message,
     });
     return res.data;
   },
 
-  acceptCounterOffer: async (offerId: number): Promise<any> => {
-    const res = await apiClient.post(`/offers/${offerId}/accept-counter`);
+  acceptCounterOffer: async (offerPublicId: string): Promise<any> => {
+    const res = await apiClient.post(`/offers/${offerPublicId}/accept-counter`);
     return res.data;
   },
 
-  rejectCounterOffer: async (offerId: number): Promise<any> => {
-    const res = await apiClient.post(`/offers/${offerId}/reject-counter`);
+  rejectCounterOffer: async (offerPublicId: string): Promise<any> => {
+    const res = await apiClient.post(`/offers/${offerPublicId}/reject-counter`);
     return res.data;
   }
 };
@@ -343,36 +480,36 @@ export const offersService = {
 // ==================== APPOINTMENTS SERVICE ====================
 export const appointmentsService = {
   getMyAppointments: async (): Promise<Appointment[]> => {
-    const res = await apiClient.get<Appointment[]>('/appointments/my-appointments');
-    return res.data || [];
+    const res = await apiClient.get<any[]>('/appointments/my-appointments');
+    return (res.data || []).map(adaptAppointment);
   },
 
-  requestAppointment: async (data: { propertyId: number; date: string; timeSlot: string; clientNotes?: string }): Promise<any> => {
+  requestAppointment: async (data: { propertyId: string; date: string; timeSlot: string; clientNotes?: string }): Promise<any> => {
     const appointmentDate = combineDateAndTime(data.date, data.timeSlot);
     const res = await apiClient.post('/appointments', {
-      propertyId: data.propertyId,
+      propertyPublicId: data.propertyId,
       appointmentDate,
       comments: data.clientNotes ?? '',
     });
-    return res.data;
+    return adaptAppointment(res.data);
   },
 
-  confirmAppointment: async (id: number, notes?: string): Promise<any> => {
-    const res = await apiClient.patch(`/appointments/${id}/confirm`, notes || null, {
+  confirmAppointment: async (publicId: string, notes?: string): Promise<any> => {
+    const res = await apiClient.patch(`/appointments/${publicId}/confirm`, notes || null, {
       headers: { 'Content-Type': 'application/json' }
     });
     return res.data;
   },
 
-  cancelAppointment: async (id: number, reason?: string): Promise<any> => {
-    const res = await apiClient.patch(`/appointments/${id}/cancel`, reason || null, {
+  cancelAppointment: async (publicId: string, reason?: string): Promise<any> => {
+    const res = await apiClient.patch(`/appointments/${publicId}/cancel`, reason || null, {
       headers: { 'Content-Type': 'application/json' }
     });
     return res.data;
   },
 
-  completeAppointment: async (id: number, notes?: string): Promise<any> => {
-    const res = await apiClient.patch(`/appointments/${id}/complete`, notes || null, {
+  completeAppointment: async (publicId: string, notes?: string): Promise<any> => {
+    const res = await apiClient.patch(`/appointments/${publicId}/complete`, notes || null, {
       headers: { 'Content-Type': 'application/json' }
     });
     return res.data;
@@ -383,21 +520,21 @@ export const appointmentsService = {
 export const favoritesService = {
   getAll: async (): Promise<any[]> => {
     const res = await apiClient.get<any[]>('/favorites');
-    return res.data || [];
+    return (res.data || []).map(adaptFavorite);
   },
 
-  checkIsFavorite: async (propertyId: number): Promise<boolean> => {
-    const res = await apiClient.get<boolean>(`/favorites/check/${propertyId}`);
+  checkIsFavorite: async (propertyPublicId: string): Promise<boolean> => {
+    const res = await apiClient.get<boolean>(`/favorites/check/${propertyPublicId}`);
     return res.data;
   },
 
-  add: async (propertyId: number): Promise<any> => {
-    const res = await apiClient.post(`/favorites/${propertyId}`);
+  add: async (propertyPublicId: string): Promise<any> => {
+    const res = await apiClient.post(`/favorites/${propertyPublicId}`);
     return res.data;
   },
 
-  remove: async (propertyId: number): Promise<any> => {
-    const res = await apiClient.delete(`/favorites/${propertyId}`);
+  remove: async (propertyPublicId: string): Promise<any> => {
+    const res = await apiClient.delete(`/favorites/${propertyPublicId}`);
     return res.data;
   }
 };
@@ -432,15 +569,19 @@ export const chatsService = {
     return res.data || [];
   },
 
-  getThread: async (clientId: string, agentId: string, propertyId?: number): Promise<ChatMessage[]> => {
-    const res = await apiClient.get<ChatMessage[]>('/chats/thread', {
-      params: { clientId, agentId, propertyId }
-    });
+  getThread: async (clientId: string, agentId: string, propertyId?: number | string): Promise<ChatMessage[]> => {
+    const params = isGuidString(propertyId)
+      ? { clientId, agentId, propertyPublicId: propertyId }
+      : { clientId, agentId, propertyId };
+    const res = await apiClient.get<ChatMessage[]>('/chats/thread', { params });
     return res.data || [];
   },
 
-  sendMessage: async (data: { propertyId?: number; recipientId: string; messageContent: string }): Promise<any> => {
-    const res = await apiClient.post('/chats/send', data);
+  sendMessage: async (data: { propertyId?: number | string; recipientId: string; messageContent: string }): Promise<any> => {
+    const payload = isGuidString(data.propertyId)
+      ? { propertyPublicId: data.propertyId, recipientId: data.recipientId, messageContent: data.messageContent }
+      : data;
+    const res = await apiClient.post('/chats/send', payload);
     return res.data;
   }
 };
@@ -464,13 +605,13 @@ export const verificationsService = {
     return res.data;
   },
 
-  approve: async (id: number): Promise<any> => {
-    const res = await apiClient.post(`/verifications/${id}/approve`);
+  approve: async (publicId: string): Promise<any> => {
+    const res = await apiClient.post(`/verifications/${publicId}/approve`);
     return res.data;
   },
 
-  reject: async (id: number, reason: string): Promise<any> => {
-    const res = await apiClient.post(`/verifications/${id}/reject`, { reason });
+  reject: async (publicId: string, reason: string): Promise<any> => {
+    const res = await apiClient.post(`/verifications/${publicId}/reject`, { reason });
     return res.data;
   }
 };
@@ -478,16 +619,23 @@ export const verificationsService = {
 // ==================== SUBSCRIPTIONS SERVICE ====================
 export const subscriptionsService = {
   getPlans: async (): Promise<SubscriptionPlan[]> => {
-    const res = await apiClient.get<SubscriptionPlan[]>('/subscriptions/plans');
-    return res.data || [];
+    const res = await apiClient.get<any[]>('/subscriptions/plans');
+    return (res.data || []).map(adaptSubscriptionPlan);
   },
 
   getMySubscription: async (): Promise<any> => {
     const res = await apiClient.get<any>('/subscriptions/my-subscription');
-    return res.data;
+    const sub = res.data;
+    if (!sub) return sub;
+    const resolvedPlanId = resolveOpaqueId(sub.planPublicId, sub.subscriptionPlanId);
+    return {
+      ...sub,
+      subscriptionPlanId: resolvedPlanId || sub.subscriptionPlanId,
+      planPublicId: sub.planPublicId ?? (isGuidString(resolvedPlanId) ? resolvedPlanId : undefined),
+    };
   },
 
-  upgrade: async (planId: number, paymentMethodId?: string, idempotencyKey?: string): Promise<any> => {
+  upgrade: async (planPublicId: string, paymentMethodId?: string, idempotencyKey?: string): Promise<any> => {
     const key =
       idempotencyKey ||
       (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
@@ -495,26 +643,26 @@ export const subscriptionsService = {
         : `sub-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`);
     const res = await apiClient.post(
       '/subscriptions/upgrade',
-      { planId, paymentMethodId },
+      { planPublicId, paymentMethodId },
       { headers: { 'Idempotency-Key': key } }
     );
     return res.data;
   },
 
-  updatePlanCommission: async (planId: number, percentage: number): Promise<any> => {
-    const res = await apiClient.patch(`/subscriptions/plans/${planId}/commission`, { percentage });
+  updatePlanCommission: async (planPublicId: string, percentage: number): Promise<any> => {
+    const res = await apiClient.patch(`/subscriptions/plans/${planPublicId}/commission`, { percentage });
     return res.data;
   },
 
   // ==================== Administración de planes (CRUD) ====================
   getAdminPlans: async (): Promise<SubscriptionPlan[]> => {
-    const res = await apiClient.get<SubscriptionPlan[]>('/subscriptions/admin/plans');
-    return res.data || [];
+    const res = await apiClient.get<any[]>('/subscriptions/admin/plans');
+    return (res.data || []).map(adaptSubscriptionPlan);
   },
 
-  getAdminPlan: async (planId: number): Promise<SubscriptionPlan> => {
-    const res = await apiClient.get<SubscriptionPlan>(`/subscriptions/admin/plans/${planId}`);
-    return res.data;
+  getAdminPlan: async (planPublicId: string): Promise<SubscriptionPlan> => {
+    const res = await apiClient.get<any>(`/subscriptions/admin/plans/${planPublicId}`);
+    return adaptSubscriptionPlan(res.data);
   },
 
   createPlan: async (model: SubscriptionPlanInput): Promise<any> => {
@@ -522,18 +670,18 @@ export const subscriptionsService = {
     return res.data;
   },
 
-  updatePlan: async (planId: number, model: SubscriptionPlanInput): Promise<any> => {
-    const res = await apiClient.put(`/subscriptions/admin/plans/${planId}`, model);
+  updatePlan: async (planPublicId: string, model: SubscriptionPlanInput): Promise<any> => {
+    const res = await apiClient.put(`/subscriptions/admin/plans/${planPublicId}`, model);
     return res.data;
   },
 
-  setPlanActive: async (planId: number, isActive: boolean): Promise<any> => {
-    const res = await apiClient.patch(`/subscriptions/admin/plans/${planId}/active`, { isActive });
+  setPlanActive: async (planPublicId: string, isActive: boolean): Promise<any> => {
+    const res = await apiClient.patch(`/subscriptions/admin/plans/${planPublicId}/active`, { isActive });
     return res.data;
   },
 
-  deletePlan: async (planId: number): Promise<any> => {
-    const res = await apiClient.delete(`/subscriptions/admin/plans/${planId}`);
+  deletePlan: async (planPublicId: string): Promise<any> => {
+    const res = await apiClient.delete(`/subscriptions/admin/plans/${planPublicId}`);
     return res.data;
   }
 };
@@ -558,20 +706,20 @@ export const ownersService = {
     return res.data;
   },
 
-  getProperty: async (id: number): Promise<any> => {
-    const res = await apiClient.get(`/owners/properties/${id}`);
+  getProperty: async (publicId: string): Promise<any> => {
+    const res = await apiClient.get(`/owners/properties/${publicId}`);
     return adaptProperty(res.data);
   },
 
-  updateProperty: async (id: number, formData: FormData): Promise<any> => {
-    const res = await apiClient.put(`/owners/properties/${id}`, formData, {
+  updateProperty: async (publicId: string, formData: FormData): Promise<any> => {
+    const res = await apiClient.put(`/owners/properties/${publicId}`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' }
     });
     return res.data;
   },
 
-  deleteProperty: async (id: number): Promise<any> => {
-    const res = await apiClient.delete(`/owners/properties/${id}`);
+  deleteProperty: async (publicId: string): Promise<any> => {
+    const res = await apiClient.delete(`/owners/properties/${publicId}`);
     return res.data;
   }
 };
@@ -759,54 +907,66 @@ export const simulatorService = {
 
 // ==================== AVM SERVICE (Valuación Automatizada - F-01) ====================
 export const avmService = {
-  calculate: async (propertyId: number, searchRadiusKm?: number): Promise<ValuationResult> => {
-    const res = await apiClient.get<ValuationResult>(`/valuation/properties/${propertyId}/valuation`, {
+  calculate: async (propertyPublicId: string, searchRadiusKm?: number): Promise<ValuationResult> => {
+    const res = await apiClient.get<any>(`/valuation/properties/${propertyPublicId}/valuation`, {
       params: { searchRadiusKm: searchRadiusKm ?? 5 },
     });
-    return res.data;
+    return adaptValuation(res.data);
   },
-  getLast: async (propertyId: number): Promise<ValuationResult | null> => {
-    const res = await apiClient.get<ValuationResult>(`/valuation/properties/${propertyId}/valuation/last`);
-    return res.data || null;
+  getLast: async (propertyPublicId: string): Promise<ValuationResult | null> => {
+    const res = await apiClient.get<any>(`/valuation/properties/${propertyPublicId}/valuation/last`);
+    return res.data ? adaptValuation(res.data) : null;
   }
 };
 
 // ==================== LEAD PIPELINE SERVICE (Kanban - F-04) ====================
 export const leadPipelineService = {
   getAll: async (): Promise<Lead[]> => {
-    const res = await apiClient.get<Lead[]>('/leads');
-    return res.data || [];
+    const res = await apiClient.get<any[]>('/leads');
+    return (res.data || []).map(adaptLead);
   },
   getByStage: async (stage: string): Promise<Lead[]> => {
-    const res = await apiClient.get<Lead[]>(`/leads/stage/${encodeURIComponent(stage)}`);
-    return res.data || [];
+    const res = await apiClient.get<any[]>(`/leads/stage/${encodeURIComponent(stage)}`);
+    return (res.data || []).map(adaptLead);
   },
   getStats: async (): Promise<LeadPipelineStats> => {
     const res = await apiClient.get<LeadPipelineStats>('/leads/stats');
-    return res.data;
+    const data = res.data;
+    if (data && Array.isArray(data.leadsNeedingFollowUp)) {
+      data.leadsNeedingFollowUp = data.leadsNeedingFollowUp.map(adaptLead);
+    }
+    return data;
   },
-  getById: async (id: number): Promise<Lead> => {
-    const res = await apiClient.get<Lead>(`/leads/${id}`);
-    return res.data;
+  getById: async (publicId: string): Promise<Lead> => {
+    const res = await apiClient.get<any>(`/leads/${publicId}`);
+    return adaptLead(res.data);
   },
   create: async (payload: CreateLeadPayload): Promise<Lead> => {
-    const res = await apiClient.post<Lead>('/leads', payload);
-    return res.data;
+    const body = {
+      ...payload,
+      propertyPublicId: payload.propertyPublicId ?? (isGuidString(payload.propertyId) ? payload.propertyId : undefined),
+    };
+    const res = await apiClient.post<any>('/leads', body);
+    return adaptLead(res.data);
   },
-  update: async (id: number, payload: UpdateLeadPayload): Promise<Lead> => {
-    const res = await apiClient.put<Lead>(`/leads/${id}`, payload);
-    return res.data;
+  update: async (publicId: string, payload: UpdateLeadPayload): Promise<Lead> => {
+    const body = {
+      ...payload,
+      propertyPublicId: payload.propertyPublicId ?? (isGuidString(payload.propertyId) ? payload.propertyId : undefined),
+    };
+    const res = await apiClient.put<any>(`/leads/${publicId}`, body);
+    return adaptLead(res.data);
   },
-  moveToStage: async (id: number, stage: string): Promise<Lead> => {
-    const res = await apiClient.patch<Lead>(`/leads/${id}/stage`, { stage });
-    return res.data;
+  moveToStage: async (publicId: string, stage: string): Promise<Lead> => {
+    const res = await apiClient.patch<any>(`/leads/${publicId}/stage`, { stage });
+    return adaptLead(res.data);
   },
-  updateSortOrder: async (id: number, sortOrder: number): Promise<Lead> => {
-    const res = await apiClient.patch<Lead>(`/leads/${id}/sort-order`, { sortOrder });
-    return res.data;
+  updateSortOrder: async (publicId: string, sortOrder: number): Promise<Lead> => {
+    const res = await apiClient.patch<any>(`/leads/${publicId}/sort-order`, { sortOrder });
+    return adaptLead(res.data);
   },
-  remove: async (id: number): Promise<void> => {
-    await apiClient.delete(`/leads/${id}`);
+  remove: async (publicId: string): Promise<void> => {
+    await apiClient.delete(`/leads/${publicId}`);
   }
 };
 
@@ -834,22 +994,27 @@ export const reviewsService = {
     return res.data;
   },
 
-  canReview: async (agentId: string, propertyId: number): Promise<boolean> => {
-    const res = await apiClient.get<boolean>('/reviews/can-review', {
-      params: { agentId, propertyId }
-    });
+  canReview: async (agentId: string, propertyPublicId: string): Promise<boolean> => {
+    const params = isGuidString(propertyPublicId)
+      ? { agentId, propertyPublicId }
+      : { agentId, propertyId: propertyPublicId };
+    const res = await apiClient.get<boolean>('/reviews/can-review', { params });
     return res.data;
   },
 
-  hasReviewed: async (agentId: string, propertyId: number): Promise<boolean> => {
-    const res = await apiClient.get<boolean>('/reviews/has-reviewed', {
-      params: { agentId, propertyId }
-    });
+  hasReviewed: async (agentId: string, propertyPublicId: string): Promise<boolean> => {
+    const params = isGuidString(propertyPublicId)
+      ? { agentId, propertyPublicId }
+      : { agentId, propertyId: propertyPublicId };
+    const res = await apiClient.get<boolean>('/reviews/has-reviewed', { params });
     return res.data;
   },
 
-  create: async (data: { agentId: string; propertyId: number; rating: number; comment?: string }): Promise<any> => {
-    const res = await apiClient.post('/reviews', data);
+  create: async (data: { agentId: string; propertyId: string; rating: number; comment?: string }): Promise<any> => {
+    const payload = isGuidString(data.propertyId)
+      ? { agentId: data.agentId, propertyPublicId: data.propertyId, rating: data.rating, comment: data.comment }
+      : data;
+    const res = await apiClient.post('/reviews', payload);
     return res.data;
   },
 
@@ -862,8 +1027,8 @@ export const reviewsService = {
 // ==================== COMMISSIONS SERVICE (Comisiones - Ítem 2.3) ====================
 export const commissionsService = {
   getMyCommissions: async (): Promise<Commission[]> => {
-    const res = await apiClient.get<Commission[]>('/commissions/my-commissions');
-    return res.data || [];
+    const res = await apiClient.get<any[]>('/commissions/my-commissions');
+    return (res.data || []).map(adaptCommission);
   },
 
   getMySummary: async (): Promise<CommissionSummary> => {
@@ -872,21 +1037,21 @@ export const commissionsService = {
   },
 
   getAll: async (): Promise<Commission[]> => {
-    const res = await apiClient.get<Commission[]>('/commissions');
-    return res.data || [];
+    const res = await apiClient.get<any[]>('/commissions');
+    return (res.data || []).map(adaptCommission);
   },
 
-  markAsPaid: async (commissionId: number): Promise<any> => {
-    const res = await apiClient.patch(`/commissions/${commissionId}/pay`);
+  markAsPaid: async (commissionPublicId: string): Promise<any> => {
+    const res = await apiClient.patch(`/commissions/${commissionPublicId}/pay`);
     return res.data;
   }
 };
 
 // ==================== PROPERTY DOCUMENTS SERVICE (Documentos - Ítem 2.6) ====================
 export const documentsService = {
-  upload: async (propertyId: number, documentType: string, file: File): Promise<any> => {
+  upload: async (propertyPublicId: string, documentType: string, file: File): Promise<any> => {
     const formData = new FormData();
-    formData.append('propertyId', String(propertyId));
+    formData.append('propertyPublicId', propertyPublicId);
     formData.append('documentType', documentType);
     formData.append('file', file);
     const res = await apiClient.post('/documents', formData, {
@@ -895,18 +1060,23 @@ export const documentsService = {
     return res.data;
   },
 
-  getByProperty: async (propertyId: number): Promise<PropertyDocument[]> => {
-    const res = await apiClient.get<PropertyDocument[]>(`/documents/property/${propertyId}`);
-    return res.data || [];
+  getByProperty: async (propertyPublicId: string): Promise<PropertyDocument[]> => {
+    const res = await apiClient.get<any[]>(`/documents/property/${propertyPublicId}`);
+    return (res.data || []).map(adaptDocument);
   },
 
   getAll: async (): Promise<PropertyDocument[]> => {
-    const res = await apiClient.get<PropertyDocument[]>('/documents');
-    return res.data || [];
+    const res = await apiClient.get<any[]>('/documents');
+    return (res.data || []).map(adaptDocument);
   },
 
-  remove: async (documentId: number): Promise<any> => {
-    const res = await apiClient.delete(`/documents/${documentId}`);
+  getDownloadUrl: async (documentPublicId: string): Promise<string> => {
+    const res = await apiClient.get<{ url: string }>(`/documents/${documentPublicId}/download-url`);
+    return res.data.url;
+  },
+
+  remove: async (documentPublicId: string): Promise<any> => {
+    const res = await apiClient.delete(`/documents/${documentPublicId}`);
     return res.data;
   }
 };

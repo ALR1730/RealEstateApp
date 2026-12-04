@@ -321,26 +321,32 @@ namespace RealEstateApp.UnitTests.Services
             method.Should().NotBeNull();
             var httpGetAttr = method!.GetCustomAttribute<HttpGetAttribute>();
             httpGetAttr.Should().NotBeNull();
-            httpGetAttr!.Template.Should().Be("{documentId:int}/download-url");
+            httpGetAttr!.Template.Should().Be("{publicId:guid}/download-url");
         }
 
         [Fact]
         public async Task DocumentsController_GetDownloadUrl_DebeRetornar200ConUrlYExpiresInSeconds900_CuandoAutorizado()
         {
             // Arrange
+            var documentPublicId = Guid.CreateVersion7();
             const string signedUrl = "https://r2.test/priv-bucket/doc.pdf?X-Amz-Expires=900";
+            var resolverMock = new Mock<IPublicIdResolver>();
+            resolverMock
+                .Setup(r => r.ResolveIdAsync<PropertyDocument>(documentPublicId, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(42);
+
             var docServiceMock = new Mock<IPropertyDocumentService>();
             docServiceMock
                 .Setup(s => s.GetDownloadUrlAsync(42, "agent-1", false))
                 .ReturnsAsync(signedUrl);
 
-            var controller = new DocumentsController(docServiceMock.Object)
+            var controller = new DocumentsController(docServiceMock.Object, resolverMock.Object)
             {
                 ControllerContext = CreateControllerContext("agent-1", "Agent")
             };
 
             // Act
-            var actionResult = await controller.GetDownloadUrl(42);
+            var actionResult = await controller.GetDownloadUrl(documentPublicId);
 
             // Assert
             var okResult = actionResult.Should().BeOfType<OkObjectResult>().Subject;
@@ -359,18 +365,24 @@ namespace RealEstateApp.UnitTests.Services
         public async Task DocumentsController_GetDownloadUrl_DebeRetornar403_CuandoServicioLanzaValidationException()
         {
             // Arrange
+            var documentPublicId = Guid.CreateVersion7();
+            var resolverMock = new Mock<IPublicIdResolver>();
+            resolverMock
+                .Setup(r => r.ResolveIdAsync<PropertyDocument>(documentPublicId, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(42);
+
             var docServiceMock = new Mock<IPropertyDocumentService>();
             docServiceMock
                 .Setup(s => s.GetDownloadUrlAsync(42, "agent-attacker", false))
                 .ThrowsAsync(new ValidationException("No tiene permisos para acceder a este documento."));
 
-            var controller = new DocumentsController(docServiceMock.Object)
+            var controller = new DocumentsController(docServiceMock.Object, resolverMock.Object)
             {
                 ControllerContext = CreateControllerContext("agent-attacker", "Agent")
             };
 
             // Act
-            var actionResult = await controller.GetDownloadUrl(42);
+            var actionResult = await controller.GetDownloadUrl(documentPublicId);
 
             // Assert
             var statusCode = actionResult switch
@@ -387,18 +399,24 @@ namespace RealEstateApp.UnitTests.Services
         public async Task DocumentsController_GetDownloadUrl_DebeRetornar404_CuandoServicioLanzaNotFoundException()
         {
             // Arrange
+            var documentPublicId = Guid.CreateVersion7();
+            var resolverMock = new Mock<IPublicIdResolver>();
+            resolverMock
+                .Setup(r => r.ResolveIdAsync<PropertyDocument>(documentPublicId, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(999);
+
             var docServiceMock = new Mock<IPropertyDocumentService>();
             docServiceMock
                 .Setup(s => s.GetDownloadUrlAsync(999, "admin-1", true))
                 .ThrowsAsync(new NotFoundException("Documento no encontrado."));
 
-            var controller = new DocumentsController(docServiceMock.Object)
+            var controller = new DocumentsController(docServiceMock.Object, resolverMock.Object)
             {
                 ControllerContext = CreateControllerContext("admin-1", "Admin")
             };
 
             // Act
-            var actionResult = await controller.GetDownloadUrl(999);
+            var actionResult = await controller.GetDownloadUrl(documentPublicId);
 
             // Assert
             actionResult.Should().Match<IActionResult>(

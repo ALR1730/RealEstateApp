@@ -11,7 +11,7 @@ export const AdminCommissionsPage: React.FC = () => {
   const { t, language } = useLanguage();
   const [commissions, setCommissions] = useState<Commission[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isUpdating, setIsUpdating] = useState<number | null>(null);
+  const [isUpdating, setIsUpdating] = useState<string | null>(null);
 
   const loadAll = async () => {
     try {
@@ -38,7 +38,7 @@ export const AdminCommissionsPage: React.FC = () => {
     load();
   }, []);
 
-  const handleMarkAsPaid = async (id: number) => {
+  const handleMarkAsPaid = async (id: string) => {
     if (!window.confirm(t('admin.commissions.confirmMarkPaid', "¿Marcar esta comisión como PAGADA?"))) return;
     try {
       setIsUpdating(id);

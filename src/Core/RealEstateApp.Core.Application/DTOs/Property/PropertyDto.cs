@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace RealEstateApp.Core.Application.DTOs.Property
 {
@@ -9,7 +11,10 @@ namespace RealEstateApp.Core.Application.DTOs.Property
     /// </summary>
     public class PropertyDto
     {
+        [JsonIgnore]
         public int Id { get; set; }
+
+        public Guid PublicId { get; set; }
 
         public string Name { get; set; } = string.Empty;
 

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -6,6 +7,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RealEstateApp.Core.Application.Interfaces.Services;
 using RealEstateApp.Core.Application.ViewModels.Chat;
+using RealEstateApp.Core.Domain.Entities;
 
 namespace RealEstateApp.Presentation.WebApi.Controllers.v1
 {
@@ -13,10 +15,14 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
     public class ChatsController : BaseApiController
     {
         private readonly IChatService _chatService;
+        private readonly IPublicIdResolver? _publicIdResolver;
 
-        public ChatsController(IChatService chatService)
+        public ChatsController(
+            IChatService chatService,
+            IPublicIdResolver? publicIdResolver = null)
         {
             _chatService = chatService;
+            _publicIdResolver = publicIdResolver;
         }
 
         /// <summary>
@@ -39,7 +45,12 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         [HttpGet("thread")]
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(List<ChatViewModel>))]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
-        public async Task<IActionResult> GetThreadAsync([FromQuery] string clientId, [FromQuery] string agentId, [FromQuery] int? propertyId)
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> GetThreadAsync(
+            [FromQuery] string clientId,
+            [FromQuery] string agentId,
+            [FromQuery] int? propertyId,
+            [FromQuery] Guid? propertyPublicId = null)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(userId)) return Unauthorized();
@@ -53,7 +64,19 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
                 return Forbid();
             }
 
-            var messages = await _chatService.GetChatThread(clientId, agentId, propertyId, userId);
+            var resolvedPropertyId = propertyId;
+            if (propertyPublicId.HasValue && propertyPublicId.Value != Guid.Empty)
+            {
+                var resolved = await ResolvePublicIdAsync<Property>(_publicIdResolver, propertyPublicId.Value);
+                if (!resolved.HasValue)
+                {
+                    return NotFound(new { hasError = true, error = "La propiedad especificada no existe." });
+                }
+
+                resolvedPropertyId = resolved.Value;
+            }
+
+            var messages = await _chatService.GetChatThread(clientId, agentId, resolvedPropertyId, userId);
             return Ok(messages);
         }
 
@@ -63,6 +86,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         [HttpPost("send")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> SendMessageAsync([FromBody] SaveChatViewModel model)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -71,6 +95,17 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
+            }
+
+            if (model.PropertyPublicId.HasValue && model.PropertyPublicId.Value != Guid.Empty)
+            {
+                var resolved = await ResolvePublicIdAsync<Property>(_publicIdResolver, model.PropertyPublicId.Value);
+                if (!resolved.HasValue)
+                {
+                    return NotFound(new { hasError = true, error = "La propiedad especificada no existe." });
+                }
+
+                model.PropertyId = resolved.Value;
             }
 
             await _chatService.SendMessage(model, userId);

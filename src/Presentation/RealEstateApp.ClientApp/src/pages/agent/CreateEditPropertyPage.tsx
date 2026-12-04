@@ -87,7 +87,7 @@ export const CreateEditPropertyPage: React.FC = () => {
         setProvinces(provs);
 
         if (isEditing && id) {
-          const prop = await propertiesService.getById(Number(id));
+          const prop = await propertiesService.getById(id);
           if (prop) {
             const matchedProvince = provs.find((p: { id: number; name: string }) => p.name === prop.provinceName);
             const provinceId = matchedProvince ? String(matchedProvince.id) : '';
@@ -212,8 +212,8 @@ export const CreateEditPropertyPage: React.FC = () => {
       });
 
       if (isEditing && id) {
-        formData.append('Id', id);
-        await propertiesService.update(Number(id), formData);
+        formData.append('PublicId', id);
+        await propertiesService.update(id, formData);
       } else {
         await propertiesService.create(formData);
       }

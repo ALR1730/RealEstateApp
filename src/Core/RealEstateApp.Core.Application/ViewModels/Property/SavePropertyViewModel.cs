@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
@@ -11,7 +12,10 @@ namespace RealEstateApp.Core.Application.ViewModels.Property
     /// </summary>
     public class SavePropertyViewModel
     {
+        [JsonIgnore]
         public int Id { get; set; }
+
+        public Guid PublicId { get; set; }
 
         /// <summary>
         /// Código único de 6 dígitos. Se autogenera al crear, no editable por el usuario.

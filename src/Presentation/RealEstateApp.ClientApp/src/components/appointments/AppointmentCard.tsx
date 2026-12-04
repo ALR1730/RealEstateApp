@@ -7,9 +7,9 @@ import { Calendar, Clock, Check, X, User, Phone, Mail } from 'lucide-react';
 
 interface AppointmentCardProps {
   appointment: Appointment;
-  onConfirm?: (id: number) => void;
-  onCancel?: (id: number) => void;
-  onComplete?: (id: number) => void;
+  onConfirm?: (id: string) => void;
+  onCancel?: (id: string) => void;
+  onComplete?: (id: string) => void;
 }
 
 export const AppointmentCard: React.FC<AppointmentCardProps> = ({

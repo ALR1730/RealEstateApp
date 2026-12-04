@@ -11,6 +11,12 @@ namespace RealEstateApp.Infrastructure.Persistence.Configurations
             builder.ToTable("PropertyAppointments");
             builder.HasKey(pa => pa.Id);
 
+            builder.Property(pa => pa.PublicId)
+                .IsRequired();
+
+            builder.HasIndex(pa => pa.PublicId)
+                .IsUnique();
+
             builder.Property(pa => pa.ClienteId)
                 .IsRequired()
                 .HasMaxLength(450);

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -6,6 +7,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RealEstateApp.Core.Application.Interfaces.Services;
 using RealEstateApp.Core.Application.ViewModels.Favorite;
+using RealEstateApp.Core.Domain.Entities;
 
 namespace RealEstateApp.Presentation.WebApi.Controllers.v1
 {
@@ -13,10 +15,14 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
     public class FavoritesController : BaseApiController
     {
         private readonly IFavoriteService _favoriteService;
+        private readonly IPublicIdResolver? _publicIdResolver;
 
-        public FavoritesController(IFavoriteService favoriteService)
+        public FavoritesController(
+            IFavoriteService favoriteService,
+            IPublicIdResolver? publicIdResolver = null)
         {
             _favoriteService = favoriteService;
+            _publicIdResolver = publicIdResolver;
         }
 
         /// <summary>
@@ -36,42 +42,63 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// <summary>
         /// Comprueba si una propiedad está marcada como favorita.
         /// </summary>
-        [HttpGet("check/{propertyId:int}")]
+        [HttpGet("check/{propertyPublicId:guid}")]
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(bool))]
-        public async Task<IActionResult> IsFavoriteAsync(int propertyId)
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> IsFavoriteAsync(Guid propertyPublicId)
         {
             var clientId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(clientId)) return Unauthorized();
 
-            var isFav = await _favoriteService.IsFavorite(clientId, propertyId);
+            var propertyId = await ResolvePublicIdAsync<Property>(_publicIdResolver, propertyPublicId);
+            if (!propertyId.HasValue)
+            {
+                return NotFound(new { hasError = true, error = "La propiedad no existe." });
+            }
+
+            var isFav = await _favoriteService.IsFavorite(clientId, propertyId.Value);
             return Ok(isFav);
         }
 
         /// <summary>
         /// Agrega una propiedad al catálogo de favoritos del cliente.
         /// </summary>
-        [HttpPost("{propertyId:int}")]
+        [HttpPost("{propertyPublicId:guid}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        public async Task<IActionResult> AddFavoriteAsync(int propertyId)
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> AddFavoriteAsync(Guid propertyPublicId)
         {
             var clientId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(clientId)) return Unauthorized();
 
-            await _favoriteService.AddFavorite(clientId, propertyId);
+            var propertyId = await ResolvePublicIdAsync<Property>(_publicIdResolver, propertyPublicId);
+            if (!propertyId.HasValue)
+            {
+                return NotFound(new { hasError = true, error = "La propiedad no existe." });
+            }
+
+            await _favoriteService.AddFavorite(clientId, propertyId.Value);
             return Ok(new { success = true, message = "Propiedad agregada a favoritos." });
         }
 
         /// <summary>
         /// Remueve una propiedad de los favoritos del cliente.
         /// </summary>
-        [HttpDelete("{propertyId:int}")]
+        [HttpDelete("{propertyPublicId:guid}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        public async Task<IActionResult> RemoveFavoriteAsync(int propertyId)
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> RemoveFavoriteAsync(Guid propertyPublicId)
         {
             var clientId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(clientId)) return Unauthorized();
 
-            await _favoriteService.RemoveFavorite(clientId, propertyId);
+            var propertyId = await ResolvePublicIdAsync<Property>(_publicIdResolver, propertyPublicId);
+            if (!propertyId.HasValue)
+            {
+                return NotFound(new { hasError = true, error = "La propiedad no existe." });
+            }
+
+            await _favoriteService.RemoveFavorite(clientId, propertyId.Value);
             return Ok(new { success = true, message = "Propiedad removida de favoritos." });
         }
     }

@@ -7,7 +7,7 @@ import { getApiErrorMessage } from '../../utils/formatters';
 import { Send, MessageSquare, Loader2 } from 'lucide-react';
 
 interface ChatBoxProps {
-  propertyId?: number;
+  propertyId?: number | string;
   recipientId: string;
   recipientName?: string;
   propertyCode?: string;
@@ -56,7 +56,7 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
   }, [loadMessages]);
 
   useEffect(() => {
-    if (chatHubConnection && propertyId) {
+    if (chatHubConnection && typeof propertyId === 'number') {
       chatHubConnection.invoke('JoinThread', propertyId, recipientId).catch(console.error);
 
       const handleReceive = (payload: { propertyId?: number; senderId?: string; recipientId?: string; messageContent?: string; sentAt?: string; sentAtFormatted?: string }) => {
@@ -64,9 +64,9 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
           const newMsg: ChatMessage = {
             id: Date.now(),
             propertyId: payload.propertyId,
-            senderId: payload.senderId,
-            recipientId: payload.recipientId,
-            messageContent: payload.messageContent,
+            senderId: payload.senderId ?? '',
+            recipientId: payload.recipientId ?? '',
+            messageContent: payload.messageContent ?? '',
             sentAt: new Date().toISOString(),
             sentAtFormatted: payload.sentAtFormatted || 'Ahora',
           };
@@ -96,7 +96,7 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
     setIsSending(true);
 
     try {
-      if (chatHubConnection && chatHubConnection.state === 'Connected' && propertyId) {
+      if (chatHubConnection && chatHubConnection.state === 'Connected' && typeof propertyId === 'number') {
         await chatHubConnection.invoke('SendMessage', propertyId, recipientId, content);
       } else {
         await chatsService.sendMessage({

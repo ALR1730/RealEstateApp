@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -6,6 +7,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RealEstateApp.Core.Application.Interfaces.Services;
 using RealEstateApp.Core.Application.ViewModels.Appointment;
+using RealEstateApp.Core.Domain.Entities;
 
 namespace RealEstateApp.Presentation.WebApi.Controllers.v1
 {
@@ -13,10 +15,14 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
     public class AppointmentsController : BaseApiController
     {
         private readonly IAppointmentService _appointmentService;
+        private readonly IPublicIdResolver? _publicIdResolver;
 
-        public AppointmentsController(IAppointmentService appointmentService)
+        public AppointmentsController(
+            IAppointmentService appointmentService,
+            IPublicIdResolver? publicIdResolver = null)
         {
             _appointmentService = appointmentService;
+            _publicIdResolver = publicIdResolver;
         }
 
         /// <summary>
@@ -48,6 +54,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(AppointmentViewModel))]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> RequestAppointmentAsync([FromBody] SaveAppointmentViewModel model)
         {
             var clientId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -58,6 +65,22 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
                 return BadRequest(ModelState);
             }
 
+            if (model.PropertyPublicId.HasValue && model.PropertyPublicId.Value != Guid.Empty)
+            {
+                var propertyId = await ResolvePublicIdAsync<Property>(_publicIdResolver, model.PropertyPublicId.Value);
+                if (!propertyId.HasValue)
+                {
+                    return NotFound(new { hasError = true, error = "La propiedad especificada no existe." });
+                }
+
+                model.PropertyId = propertyId.Value;
+            }
+
+            if (model.PropertyId <= 0)
+            {
+                return BadRequest(new { hasError = true, error = "La propiedad es requerida." });
+            }
+
             var created = await _appointmentService.RequestAppointmentAsync(model, clientId);
             return Ok(created);
         }
@@ -66,28 +89,42 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// Confirma una cita programada (Agente).
         /// </summary>
         [Authorize(Roles = "Agent")]
-        [HttpPatch("{id:int}/confirm")]
+        [HttpPatch("{publicId:guid}/confirm")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        public async Task<IActionResult> ConfirmAppointmentAsync(int id, [FromBody] string? notes)
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> ConfirmAppointmentAsync(Guid publicId, [FromBody] string? notes)
         {
             var agentId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(agentId)) return Unauthorized();
 
-            await _appointmentService.ConfirmAppointmentAsync(id, agentId, notes);
+            var id = await ResolvePublicIdAsync<PropertyAppointment>(_publicIdResolver, publicId);
+            if (!id.HasValue)
+            {
+                return NotFound(new { hasError = true, error = "La cita no existe." });
+            }
+
+            await _appointmentService.ConfirmAppointmentAsync(id.Value, agentId, notes);
             return Ok(new { success = true, message = "Cita confirmada exitosamente." });
         }
 
         /// <summary>
         /// Cancela una cita (Cliente o Agente).
         /// </summary>
-        [HttpPatch("{id:int}/cancel")]
+        [HttpPatch("{publicId:guid}/cancel")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        public async Task<IActionResult> CancelAppointmentAsync(int id, [FromBody] string? reason)
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> CancelAppointmentAsync(Guid publicId, [FromBody] string? reason)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(userId)) return Unauthorized();
 
-            await _appointmentService.CancelAppointmentAsync(id, userId, reason);
+            var id = await ResolvePublicIdAsync<PropertyAppointment>(_publicIdResolver, publicId);
+            if (!id.HasValue)
+            {
+                return NotFound(new { hasError = true, error = "La cita no existe." });
+            }
+
+            await _appointmentService.CancelAppointmentAsync(id.Value, userId, reason);
             return Ok(new { success = true, message = "Cita cancelada." });
         }
 
@@ -95,14 +132,21 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// Marca una cita como realizada / completada (Agente).
         /// </summary>
         [Authorize(Roles = "Agent")]
-        [HttpPatch("{id:int}/complete")]
+        [HttpPatch("{publicId:guid}/complete")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        public async Task<IActionResult> CompleteAppointmentAsync(int id, [FromBody] string? notes)
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> CompleteAppointmentAsync(Guid publicId, [FromBody] string? notes)
         {
             var agentId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(agentId)) return Unauthorized();
 
-            await _appointmentService.CompleteAppointmentAsync(id, agentId, notes);
+            var id = await ResolvePublicIdAsync<PropertyAppointment>(_publicIdResolver, publicId);
+            if (!id.HasValue)
+            {
+                return NotFound(new { hasError = true, error = "La cita no existe." });
+            }
+
+            await _appointmentService.CompleteAppointmentAsync(id.Value, agentId, notes);
             return Ok(new { success = true, message = "Cita marcada como completada exitosamente." });
         }
     }

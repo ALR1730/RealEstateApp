@@ -1,6 +1,9 @@
+using System;
 using System.Security.Claims;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using RealEstateApp.Core.Application.Interfaces.Services;
 using RealEstateApp.Core.Domain.Common;
 
 namespace RealEstateApp.Presentation.WebApi.Controllers
@@ -14,6 +17,19 @@ namespace RealEstateApp.Presentation.WebApi.Controllers
     public abstract class BaseApiController : ControllerBase
     {
         protected string? CurrentUserId => User?.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        protected async Task<int?> ResolvePublicIdAsync<TEntity>(
+            IPublicIdResolver? resolver,
+            Guid publicId)
+            where TEntity : AuditableBaseEntity, IHasPublicId
+        {
+            if (resolver == null || publicId == Guid.Empty)
+            {
+                return null;
+            }
+
+            return await resolver.ResolveIdAsync<TEntity>(publicId);
+        }
 
         protected IActionResult ToActionResult(Result result)
         {

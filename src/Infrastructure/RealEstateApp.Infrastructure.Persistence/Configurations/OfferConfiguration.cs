@@ -11,6 +11,12 @@ namespace RealEstateApp.Infrastructure.Persistence.Configurations
             builder.ToTable("Offers");
             builder.HasKey(o => o.Id);
 
+            builder.Property(o => o.PublicId)
+                .IsRequired();
+
+            builder.HasIndex(o => o.PublicId)
+                .IsUnique();
+
             builder.Property(o => o.MontoOfertado)
                 .HasColumnType("decimal(18,2)");
 

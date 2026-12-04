@@ -5,8 +5,9 @@ using RealEstateApp.Core.Domain.Exceptions;
 
 namespace RealEstateApp.Core.Domain.Entities
 {
-    public class Offer : AuditableBaseEntity, IHasConcurrencyToken
+    public class Offer : AuditableBaseEntity, IHasConcurrencyToken, IHasPublicId
     {
+        public Guid PublicId { get; set; } = Guid.CreateVersion7();
         public decimal MontoOfertado { get; set; }
         public OfferStatus Status { get; private set; } = OfferStatus.Pending;
         public string ClienteId { get; set; } = string.Empty;

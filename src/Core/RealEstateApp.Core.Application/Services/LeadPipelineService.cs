@@ -68,7 +68,8 @@ namespace RealEstateApp.Core.Application.Services
 
             await _leadRepository.AddAsync(lead);
 
-            return _mapper.Map<LeadPipelineDto>(lead);
+            var hydratedLead = await _leadRepository.GetByIdWithPropertyAsync(lead.Id) ?? lead;
+            return _mapper.Map<LeadPipelineDto>(hydratedLead);
         }
 
         public async Task<LeadPipelineDto> UpdateAsync(int id, UpdateLeadRequest request)

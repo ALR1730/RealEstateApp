@@ -26,7 +26,7 @@ export const MyAppointmentsPage: React.FC = () => {
     Promise.resolve().then(() => loadAppointments()).catch(console.error);
   }, []);
 
-  const handleCancel = async (id: number) => {
+  const handleCancel = async (id: string) => {
     if (!window.confirm("¿Seguro que deseas cancelar esta cita?")) return;
     try {
       await appointmentsService.cancelAppointment(id, "Cancelado por el cliente");

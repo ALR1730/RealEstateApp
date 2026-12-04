@@ -11,6 +11,12 @@ namespace RealEstateApp.Infrastructure.Persistence.Configurations
             builder.ToTable("LeadPipelines");
             builder.HasKey(lp => lp.Id);
 
+            builder.Property(lp => lp.PublicId)
+                .IsRequired();
+
+            builder.HasIndex(lp => lp.PublicId)
+                .IsUnique();
+
             builder.Property(lp => lp.LeadName)
                 .IsRequired()
                 .HasMaxLength(200);

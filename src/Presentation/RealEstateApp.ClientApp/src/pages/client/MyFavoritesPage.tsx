@@ -43,7 +43,7 @@ export const MyFavoritesPage: React.FC = () => {
     };
   }, []);
 
-  const handleFavoriteToggle = (propId: number, isFav: boolean) => {
+  const handleFavoriteToggle = (propId: string, isFav: boolean) => {
     if (!isFav) {
       setFavoriteProperties((prev) => prev.filter((p) => p.id !== propId));
     }

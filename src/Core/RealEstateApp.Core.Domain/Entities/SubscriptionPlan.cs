@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using RealEstateApp.Core.Domain.Common;
 
 namespace RealEstateApp.Core.Domain.Entities
@@ -5,8 +7,9 @@ namespace RealEstateApp.Core.Domain.Entities
     /// <summary>
     /// Plan de suscripción para agentes inmobiliarios (Gratuito, Pro, Premium).
     /// </summary>
-    public class SubscriptionPlan : AuditableBaseEntity
+    public class SubscriptionPlan : AuditableBaseEntity, IHasPublicId
     {
+        public Guid PublicId { get; set; } = Guid.CreateVersion7();
         public string Name { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public decimal MonthlyPrice { get; set; }

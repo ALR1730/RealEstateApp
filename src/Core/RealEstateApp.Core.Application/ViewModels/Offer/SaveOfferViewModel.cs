@@ -1,3 +1,4 @@
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 using RealEstateApp.Core.Application.DTOs.Common;
@@ -10,7 +11,9 @@ namespace RealEstateApp.Core.Application.ViewModels.Offer
     /// </summary>
     public class SaveOfferViewModel
     {
+        [JsonIgnore]
         public int Id { get; set; }
+        public Guid PublicId { get; set; }
 
         [Required(ErrorMessage = "El monto ofertado es requerido")]
         [Range(0.01, double.MaxValue, ErrorMessage = "El monto debe ser mayor a cero")]
@@ -18,10 +21,10 @@ namespace RealEstateApp.Core.Application.ViewModels.Offer
         [Display(Name = "Monto Ofertado")]
         public decimal MontoOfertado { get; set; }
 
-        [Required(ErrorMessage = "La propiedad es requerida")]
-        [Range(1, int.MaxValue, ErrorMessage = "Seleccione una propiedad válida")]
         [Display(Name = "Propiedad")]
         public int PropertyId { get; set; }
+
+        public Guid? PropertyPublicId { get; set; }
 
         /// <summary>
         /// Archivo de carta de pre-aprobación bancaria (PDF o imagen).

@@ -1,3 +1,6 @@
+using System;
+using System.Text.Json.Serialization;
+
 namespace RealEstateApp.Core.Application.ViewModels.Favorite
 {
     /// <summary>
@@ -6,11 +9,15 @@ namespace RealEstateApp.Core.Application.ViewModels.Favorite
     /// </summary>
     public class FavoriteViewModel
     {
+        [JsonIgnore]
         public int Id { get; set; }
+        public Guid PublicId { get; set; }
         public string ClienteId { get; set; } = string.Empty;
 
         // Datos de la propiedad
+        [JsonIgnore]
         public int PropertyId { get; set; }
+        public Guid PropertyPublicId { get; set; }
         public string PropertyCode { get; set; } = string.Empty;
         public decimal PropertyPrice { get; set; }
         public string PropertyTypeName { get; set; } = string.Empty;

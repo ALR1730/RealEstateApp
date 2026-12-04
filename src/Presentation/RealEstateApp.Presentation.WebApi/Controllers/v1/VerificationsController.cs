@@ -1,8 +1,10 @@
+using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RealEstateApp.Core.Application.Interfaces.Services;
+using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.Presentation.WebApi.Models.Requests;
 
 namespace RealEstateApp.Presentation.WebApi.Controllers.v1
@@ -11,10 +13,14 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
     public class VerificationsController : BaseApiController
     {
         private readonly IAgentVerificationService _verificationService;
+        private readonly IPublicIdResolver? _publicIdResolver;
 
-        public VerificationsController(IAgentVerificationService verificationService)
+        public VerificationsController(
+            IAgentVerificationService verificationService,
+            IPublicIdResolver? publicIdResolver = null)
         {
             _verificationService = verificationService;
+            _publicIdResolver = publicIdResolver;
         }
 
         /// <summary>
@@ -70,14 +76,21 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// <summary>
         /// Aprueba la verificación de un agente (Solo Administrador).
         /// </summary>
-        [HttpPost("{id}/approve")]
+        [HttpPost("{publicId:guid}/approve")]
         [Authorize(Roles = "Admin")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<IActionResult> Approve(int id)
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> Approve(Guid publicId)
         {
+            var id = await ResolvePublicIdAsync<AgentVerification>(_publicIdResolver, publicId);
+            if (!id.HasValue)
+            {
+                return NotFound(new { hasError = true, error = "Solicitud de verificación no encontrada." });
+            }
+
             var adminId = CurrentUserId ?? "Admin";
-            var success = await _verificationService.ReviewVerificationAsync(id, true, null, adminId);
+            var success = await _verificationService.ReviewVerificationAsync(id.Value, true, null, adminId);
             if (!success)
             {
                 return BadRequest(new { hasError = true, error = "No se pudo aprobar la verificación." });
@@ -89,19 +102,26 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// <summary>
         /// Rechaza la verificación de un agente indicando motivo (Solo Administrador).
         /// </summary>
-        [HttpPost("{id}/reject")]
+        [HttpPost("{publicId:guid}/reject")]
         [Authorize(Roles = "Admin")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<IActionResult> Reject(int id, [FromBody] RejectVerificationRequest request)
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> Reject(Guid publicId, [FromBody] RejectVerificationRequest request)
         {
             if (string.IsNullOrWhiteSpace(request?.Reason))
             {
                 return BadRequest(new { hasError = true, error = "Debe indicar el motivo del rechazo." });
             }
 
+            var id = await ResolvePublicIdAsync<AgentVerification>(_publicIdResolver, publicId);
+            if (!id.HasValue)
+            {
+                return NotFound(new { hasError = true, error = "Solicitud de verificación no encontrada." });
+            }
+
             var adminId = CurrentUserId ?? "Admin";
-            var success = await _verificationService.ReviewVerificationAsync(id, false, request.Reason, adminId);
+            var success = await _verificationService.ReviewVerificationAsync(id.Value, false, request.Reason, adminId);
             if (!success)
             {
                 return BadRequest(new { hasError = true, error = "No se pudo rechazar la verificación." });

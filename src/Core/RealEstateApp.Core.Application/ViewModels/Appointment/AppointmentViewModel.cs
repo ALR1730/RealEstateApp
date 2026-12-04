@@ -6,8 +6,13 @@ namespace RealEstateApp.Core.Application.ViewModels.Appointment
 {
     public class AppointmentViewModel
     {
+        [JsonIgnore]
         public int Id { get; set; }
+        public Guid PublicId { get; set; }
+
+        [JsonIgnore]
         public int PropertyId { get; set; }
+        public Guid PropertyPublicId { get; set; }
         public string PropertyCode { get; set; } = string.Empty;
         public string PropertyName { get; set; } = string.Empty;
         public string PropertyMainImage { get; set; } = string.Empty;

@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
@@ -5,6 +6,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RealEstateApp.Core.Application.DTOs.Property;
 using RealEstateApp.Core.Application.Interfaces.Services;
+using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.Presentation.WebApi.Models.Requests;
 
 namespace RealEstateApp.Presentation.WebApi.Controllers.v1
@@ -14,13 +16,16 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
     {
         private readonly IPropertyService _propertyService;
         private readonly IMapper _mapper;
+        private readonly IPublicIdResolver? _publicIdResolver;
 
         public OwnersController(
             IPropertyService propertyService,
-            IMapper mapper)
+            IMapper mapper,
+            IPublicIdResolver? publicIdResolver = null)
         {
             _propertyService = propertyService;
             _mapper = mapper;
+            _publicIdResolver = publicIdResolver;
         }
 
         /// <summary>
@@ -62,35 +67,48 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// <summary>
         /// Elimina un inmueble publicado por el propietario.
         /// </summary>
-        [HttpDelete("properties/{id}")]
+        [HttpDelete("properties/{publicId:guid}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
-        public async Task<IActionResult> DeleteProperty(int id)
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> DeleteProperty(Guid publicId)
         {
             var userId = CurrentUserId;
             if (string.IsNullOrEmpty(userId)) return Unauthorized();
 
-            var property = await _propertyService.GetByIdViewModel(id);
+            var id = await ResolvePublicIdAsync<Property>(_publicIdResolver, publicId);
+            if (!id.HasValue)
+            {
+                return NotFound(new { hasError = true, error = "Propiedad no encontrada o no autorizada." });
+            }
+
+            var property = await _propertyService.GetByIdViewModel(id.Value);
             if (property == null || property.AgentId != userId)
             {
                 return NotFound(new { hasError = true, error = "Propiedad no encontrada o no autorizada." });
             }
 
-            await _propertyService.Delete(id);
+            await _propertyService.Delete(id.Value);
             return NoContent();
         }
 
         /// <summary>
         /// Obtiene un inmueble publicado por el propietario para su edición.
         /// </summary>
-        [HttpGet("properties/{id}")]
+        [HttpGet("properties/{publicId:guid}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> GetProperty(int id)
+        public async Task<IActionResult> GetProperty(Guid publicId)
         {
             var userId = CurrentUserId;
             if (string.IsNullOrEmpty(userId)) return Unauthorized();
 
-            var property = await _propertyService.GetByIdViewModel(id);
+            var id = await ResolvePublicIdAsync<Property>(_publicIdResolver, publicId);
+            if (!id.HasValue)
+            {
+                return NotFound(new { hasError = true, error = "Propiedad no encontrada o no autorizada." });
+            }
+
+            var property = await _propertyService.GetByIdViewModel(id.Value);
             if (property == null || property.AgentId != userId)
             {
                 return NotFound(new { hasError = true, error = "Propiedad no encontrada o no autorizada." });
@@ -103,22 +121,28 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// <summary>
         /// Actualiza un inmueble publicado por el propietario directo.
         /// </summary>
-        [HttpPut("properties/{id}")]
+        [HttpPut("properties/{publicId:guid}")]
         [Consumes("multipart/form-data")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> UpdateProperty(int id, [FromForm] SavePropertyFormRequest request)
+        public async Task<IActionResult> UpdateProperty(Guid publicId, [FromForm] SavePropertyFormRequest request)
         {
             var userId = CurrentUserId;
             if (string.IsNullOrEmpty(userId)) return Unauthorized();
 
-            if (id != request.Id)
+            if (request.PublicId != Guid.Empty && request.PublicId != publicId)
             {
-                return BadRequest(new { hasError = true, error = "El ID de la ruta no coincide con el modelo." });
+                return BadRequest(new { hasError = true, error = "El identificador público de la ruta no coincide con el modelo." });
             }
 
-            var property = await _propertyService.GetByIdViewModel(id);
+            var id = await ResolvePublicIdAsync<Property>(_publicIdResolver, publicId);
+            if (!id.HasValue)
+            {
+                return NotFound(new { hasError = true, error = "Propiedad no encontrada o no autorizada." });
+            }
+
+            var property = await _propertyService.GetByIdViewModel(id.Value);
             if (property == null || property.AgentId != userId)
             {
                 return NotFound(new { hasError = true, error = "Propiedad no encontrada o no autorizada." });
@@ -126,7 +150,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
 
             var vm = request.ToViewModel();
             vm.AgentId = userId;
-            await _propertyService.Update(vm, id);
+            await _propertyService.Update(vm, id.Value);
             return Ok(new { success = true, message = "Inmueble directo actualizado exitosamente." });
         }
     }

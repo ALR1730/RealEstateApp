@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using RealEstateApp.Core.Application.DTOs.Payment;
 using RealEstateApp.Core.Application.Interfaces.Services;
 using RealEstateApp.Core.Application.ViewModels.Subscription;
+using RealEstateApp.Core.Domain.Entities;
 
 namespace RealEstateApp.Presentation.WebApi.Controllers.v1
 {
@@ -26,15 +27,18 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         private readonly ISubscriptionService _subscriptionService;
         private readonly IIdempotencyService? _idempotencyService;
         private readonly IPaymentService? _paymentService;
+        private readonly IPublicIdResolver? _publicIdResolver;
 
         public SubscriptionsController(
             ISubscriptionService subscriptionService,
             IIdempotencyService? idempotencyService = null,
-            IPaymentService? paymentService = null)
+            IPaymentService? paymentService = null,
+            IPublicIdResolver? publicIdResolver = null)
         {
             _subscriptionService = subscriptionService;
             _idempotencyService = idempotencyService;
             _paymentService = paymentService;
+            _publicIdResolver = publicIdResolver;
         }
 
         /// <summary>
@@ -87,7 +91,19 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
                 });
             }
 
-            if (request.PlanId <= 0)
+            var resolvedPlanId = request.PlanId;
+            if (request.PlanPublicId.HasValue && request.PlanPublicId.Value != Guid.Empty)
+            {
+                var planInternalId = await ResolvePublicIdAsync<SubscriptionPlan>(_publicIdResolver, request.PlanPublicId.Value);
+                if (!planInternalId.HasValue)
+                {
+                    return BadRequest(new { hasError = true, error = "Plan seleccionado inválido." });
+                }
+
+                resolvedPlanId = planInternalId.Value;
+            }
+
+            if (resolvedPlanId <= 0)
             {
                 return BadRequest(new { hasError = true, error = "Plan seleccionado inválido." });
             }
@@ -98,7 +114,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
                 var canonicalRequest = JsonSerializer.Serialize(new
                 {
                     userId,
-                    request.PlanId,
+                    planId = resolvedPlanId,
                     paymentMethodId = request.PaymentMethodId ?? string.Empty
                 }, JsonOptions);
 
@@ -125,7 +141,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
                 }
             }
 
-            var plan = await _subscriptionService.GetPlanByIdAsync(request.PlanId);
+            var plan = await _subscriptionService.GetPlanByIdAsync(resolvedPlanId);
             if (plan == null || !plan.IsActive)
             {
                 return BadRequest(new { hasError = true, error = "Plan seleccionado inválido o inactivo." });
@@ -153,7 +169,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
                 }
             }
 
-            var success = await _subscriptionService.SubscribeAgentAsync(userId, request.PlanId);
+            var success = await _subscriptionService.SubscribeAgentAsync(userId, resolvedPlanId);
             if (!success)
             {
                 return BadRequest(new { hasError = true, error = "No se pudo procesar la suscripción al plan." });
@@ -204,24 +220,32 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         public class UpgradeSubscriptionRequest
         {
             public int PlanId { get; set; }
+            public Guid? PlanPublicId { get; set; }
             public string? PaymentMethodId { get; set; }
         }
 
         /// <summary>
         /// Configura el porcentaje de comisión (%) del plan (administrador).
         /// </summary>
-        [HttpPatch("plans/{planId:int}/commission")]
+        [HttpPatch("plans/{publicId:guid}/commission")]
         [Authorize(Roles = "Admin")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<IActionResult> UpdatePlanCommission(int planId, [FromBody] UpdateCommissionRequest request)
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> UpdatePlanCommission(Guid publicId, [FromBody] UpdateCommissionRequest request)
         {
             if (request.Percentage < 0 || request.Percentage > 100)
             {
                 return BadRequest(new { hasError = true, error = "El porcentaje de comisión debe estar entre 0 y 100." });
             }
 
-            var updated = await _subscriptionService.UpdatePlanCommissionPercentageAsync(planId, request.Percentage);
+            var planId = await ResolvePublicIdAsync<SubscriptionPlan>(_publicIdResolver, publicId);
+            if (!planId.HasValue)
+            {
+                return NotFound(new { hasError = true, error = "Plan no encontrado." });
+            }
+
+            var updated = await _subscriptionService.UpdatePlanCommissionPercentageAsync(planId.Value, request.Percentage);
             if (!updated)
             {
                 return BadRequest(new { hasError = true, error = "Plan no encontrado." });
@@ -249,15 +273,21 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         }
 
         /// <summary>
-        /// Obtiene un plan de suscripción por id (administrador).
+        /// Obtiene un plan de suscripción por su identificador público opaco (administrador).
         /// </summary>
-        [HttpGet("admin/plans/{planId:int}")]
+        [HttpGet("admin/plans/{publicId:guid}")]
         [Authorize(Roles = "Admin")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> GetPlan(int planId)
+        public async Task<IActionResult> GetPlan(Guid publicId)
         {
-            var plan = await _subscriptionService.GetPlanByIdAsync(planId);
+            var planId = await ResolvePublicIdAsync<SubscriptionPlan>(_publicIdResolver, publicId);
+            if (!planId.HasValue)
+            {
+                return NotFound(new { hasError = true, error = "Plan no encontrado." });
+            }
+
+            var plan = await _subscriptionService.GetPlanByIdAsync(planId.Value);
             if (plan == null)
             {
                 return NotFound(new { hasError = true, error = "Plan no encontrado." });
@@ -291,19 +321,25 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// <summary>
         /// Actualiza un plan de suscripción existente (administrador).
         /// </summary>
-        [HttpPut("admin/plans/{planId:int}")]
+        [HttpPut("admin/plans/{publicId:guid}")]
         [Authorize(Roles = "Admin")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> UpdatePlan(int planId, [FromBody] SaveSubscriptionPlanViewModel model)
+        public async Task<IActionResult> UpdatePlan(Guid publicId, [FromBody] SaveSubscriptionPlanViewModel model)
         {
             if (string.IsNullOrWhiteSpace(model.Name) || model.MonthlyPrice < 0)
             {
                 return BadRequest(new { hasError = true, error = "El plan debe incluir un nombre y un precio mensual válido." });
             }
 
-            var updated = await _subscriptionService.UpdatePlanAsync(planId, model);
+            var planId = await ResolvePublicIdAsync<SubscriptionPlan>(_publicIdResolver, publicId);
+            if (!planId.HasValue)
+            {
+                return NotFound(new { hasError = true, error = "Plan no encontrado." });
+            }
+
+            var updated = await _subscriptionService.UpdatePlanAsync(planId.Value, model);
             if (updated == null)
             {
                 return NotFound(new { hasError = true, error = "Plan no encontrado." });
@@ -315,13 +351,19 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// <summary>
         /// Activa o desactiva un plan de suscripción (administrador).
         /// </summary>
-        [HttpPatch("admin/plans/{planId:int}/active")]
+        [HttpPatch("admin/plans/{publicId:guid}/active")]
         [Authorize(Roles = "Admin")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> SetPlanActive(int planId, [FromBody] SetPlanActiveRequest request)
+        public async Task<IActionResult> SetPlanActive(Guid publicId, [FromBody] SetPlanActiveRequest request)
         {
-            var updated = await _subscriptionService.SetPlanActiveAsync(planId, request.IsActive);
+            var planId = await ResolvePublicIdAsync<SubscriptionPlan>(_publicIdResolver, publicId);
+            if (!planId.HasValue)
+            {
+                return NotFound(new { hasError = true, error = "Plan no encontrado." });
+            }
+
+            var updated = await _subscriptionService.SetPlanActiveAsync(planId.Value, request.IsActive);
             if (!updated)
             {
                 return NotFound(new { hasError = true, error = "Plan no encontrado." });
@@ -338,20 +380,26 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// <summary>
         /// Elimina un plan de suscripción sin agentes suscritos (administrador).
         /// </summary>
-        [HttpDelete("admin/plans/{planId:int}")]
+        [HttpDelete("admin/plans/{publicId:guid}")]
         [Authorize(Roles = "Admin")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
-        public async Task<IActionResult> DeletePlan(int planId)
+        public async Task<IActionResult> DeletePlan(Guid publicId)
         {
-            var plan = await _subscriptionService.GetPlanByIdAsync(planId);
+            var planId = await ResolvePublicIdAsync<SubscriptionPlan>(_publicIdResolver, publicId);
+            if (!planId.HasValue)
+            {
+                return NotFound(new { hasError = true, error = "Plan no encontrado." });
+            }
+
+            var plan = await _subscriptionService.GetPlanByIdAsync(planId.Value);
             if (plan == null)
             {
                 return NotFound(new { hasError = true, error = "Plan no encontrado." });
             }
 
-            var deleted = await _subscriptionService.DeletePlanAsync(planId);
+            var deleted = await _subscriptionService.DeletePlanAsync(planId.Value);
             if (!deleted)
             {
                 return Conflict(new { hasError = true, error = "No se puede eliminar un plan con agentes suscritos. Desactívalo en su lugar." });

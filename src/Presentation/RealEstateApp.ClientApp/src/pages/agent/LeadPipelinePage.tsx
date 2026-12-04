@@ -53,7 +53,7 @@ export const LeadPipelinePage: React.FC = () => {
   const [stats, setStats] = useState<LeadPipelineStats | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isCreating, setIsCreating] = useState<boolean>(false);
-  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<CreateLeadPayload>(emptyForm);
   const [error, setError] = useState<string>('');
 

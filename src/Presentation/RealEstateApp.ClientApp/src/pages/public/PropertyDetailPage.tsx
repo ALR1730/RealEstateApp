@@ -55,13 +55,13 @@ export const PropertyDetailPage: React.FC = () => {
     const fetchPropertyDetails = async () => {
       if (!id) return;
       try {
-        const data = await propertiesService.getById(Number(id));
+        const data = await propertiesService.getById(id);
         if (!isMounted) return;
         setProperty(data);
 
         if (isAuthenticated && isClient) {
           try {
-            const isFav = await favoritesService.checkIsFavorite(Number(id));
+            const isFav = await favoritesService.checkIsFavorite(data.id);
             if (isMounted) setIsFavorite(isFav);
           } catch {
             // ignore
@@ -69,7 +69,7 @@ export const PropertyDetailPage: React.FC = () => {
         }
 
         try {
-          const history = await propertiesService.getPriceHistory(Number(id));
+          const history = await propertiesService.getPriceHistory(data.id);
           if (isMounted) setPriceHistory(history);
         } catch {
           // ignore

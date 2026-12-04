@@ -66,7 +66,7 @@ export interface AuthResponse {
 
 export interface PropertyImage {
   id: number;
-  propertyId: number;
+  propertyId: string;
   imageUrl: string;
   isMain?: boolean;
 }
@@ -92,7 +92,8 @@ export interface SaleType {
 }
 
 export interface Property {
-  id: number;
+  id: string;
+  publicId?: string;
   code: string;
   name?: string;
   fullAddress?: string;
@@ -132,16 +133,20 @@ export interface Property {
 }
 
 export interface Favorite {
-  id?: number;
+  id?: string;
+  publicId?: string;
   clientId?: string;
-  propertyId: number;
+  propertyId: string;
+  propertyPublicId?: string;
   created?: string;
   property?: Property;
 }
 
 export interface Offer {
-  id: number;
-  propertyId: number;
+  id: string;
+  publicId?: string;
+  propertyId: string;
+  propertyPublicId?: string;
   propertyCode?: string;
   propertyDescription?: string;
   propertyPrice?: number;
@@ -160,8 +165,10 @@ export interface Offer {
 }
 
 export interface Appointment {
-  id: number;
-  propertyId: number;
+  id: string;
+  publicId?: string;
+  propertyId: string;
+  propertyPublicId?: string;
   propertyCode?: string;
   propertyDescription?: string;
   propertyMainImageUrl?: string;
@@ -180,7 +187,8 @@ export interface Appointment {
 
 export interface ChatMessage {
   id: number;
-  propertyId: number;
+  propertyId: number | string;
+  propertyPublicId?: string;
   propertyCode?: string;
   senderId: string;
   senderName?: string;
@@ -251,7 +259,7 @@ export interface DashboardKPIs {
 
 export interface PriceHistory {
   id: number;
-  propertyId: number;
+  propertyId: number | string;
   oldPrice: number;
   newPrice: number;
   percentageChange: number;
@@ -262,7 +270,8 @@ export interface PriceHistory {
 }
 
 export interface AgentVerification {
-  id: number;
+  id: string;
+  publicId?: string;
   agentId: string;
   agentName?: string;
   agentEmail?: string;
@@ -278,7 +287,8 @@ export interface AgentVerification {
 }
 
 export interface SubscriptionPlan {
-  id: number;
+  id: string;
+  publicId?: string;
   name: string;
   description?: string;
   monthlyPrice: number;
@@ -305,7 +315,8 @@ export interface SubscriptionPlanInput {
 export interface AgentSubscription {
   id: number;
   agentId: string;
-  subscriptionPlanId: number;
+  subscriptionPlanId: string | number;
+  planPublicId?: string;
   planName?: string;
   monthlyPrice?: number;
   startDate: string;
@@ -337,7 +348,8 @@ export interface OwnerPropertySummary {
 
 // ============ AVM (Valuación Automatizada - F-01) ============
 export interface ComparableProperty {
-  propertyId: number;
+  propertyId: string;
+  propertyPublicId?: string;
   name: string;
   code: string;
   price: number;
@@ -353,7 +365,8 @@ export interface ComparableProperty {
 }
 
 export interface ValuationResult {
-  propertyId: number;
+  propertyId: string;
+  propertyPublicId?: string;
   propertyName: string;
   propertyCode: string;
   currentPrice: number;
@@ -377,7 +390,8 @@ export interface ValuationResult {
 
 // ============ Lead Pipeline / Kanban (F-04) ============
 export interface Lead {
-  id: number;
+  id: string;
+  publicId?: string;
   leadName: string;
   leadEmail?: string;
   leadPhone?: string;
@@ -388,7 +402,8 @@ export interface Lead {
   source?: string;
   estimatedBudget?: number;
   budgetCurrency?: string;
-  propertyId?: number;
+  propertyId?: string;
+  propertyPublicId?: string;
   propertyName?: string;
   lastContactDate?: string;
   nextFollowUpDate?: string;
@@ -405,7 +420,8 @@ export interface CreateLeadPayload {
   source?: string;
   estimatedBudget?: number;
   budgetCurrency?: string;
-  propertyId?: number;
+  propertyId?: string;
+  propertyPublicId?: string;
 }
 
 export interface UpdateLeadPayload {
@@ -417,7 +433,8 @@ export interface UpdateLeadPayload {
   source?: string;
   estimatedBudget?: number;
   budgetCurrency?: string;
-  propertyId?: number;
+  propertyId?: string;
+  propertyPublicId?: string;
   nextFollowUpDate?: string;
 }
 
@@ -491,13 +508,16 @@ export interface ReviewSummary {
 
 // ============ Commissions / Comisiones (Ítem 2.3) ============
 export interface Commission {
-  id: number;
+  id: string;
+  publicId?: string;
   agentId: string;
   agentName?: string;
-  propertyId: number;
+  propertyId: string;
+  propertyPublicId?: string;
   propertyCode?: string;
   propertyName?: string;
-  offerId: number;
+  offerId: string;
+  offerPublicId?: string;
   salePrice: number;
   rate: number; // porcentaje, ej: 5.00
   amount: number;
@@ -517,8 +537,10 @@ export interface CommissionSummary {
 
 // ============ Property Documents / Documentos (Ítem 2.6) ============
 export interface PropertyDocument {
-  id: number;
-  propertyId: number;
+  id: string;
+  publicId?: string;
+  propertyId: string;
+  propertyPublicId?: string;
   propertyCode?: string;
   propertyName?: string;
   documentType: string;

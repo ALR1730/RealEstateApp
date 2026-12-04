@@ -118,6 +118,7 @@ namespace RealEstateApp.Core.Application.Services
                 {
                     var dto = _mapper.Map<ComparablePropertyDto>(p);
                     dto.PropertyId = p.Id;
+                    dto.PropertyPublicId = p.PublicId;
                     dto.PricePerSqm = p.SizeInMeters > 0 && p.PriceInDOP > 0
                         ? Math.Round(p.PriceInDOP / p.SizeInMeters, 2)
                         : 0;
@@ -149,6 +150,7 @@ namespace RealEstateApp.Core.Application.Services
             return new ValuationResultDto
             {
                 PropertyId = property.Id,
+                PropertyPublicId = property.PublicId,
                 PropertyName = property.Name,
                 PropertyCode = property.Code,
                 CurrentPrice = property.Price,
@@ -202,6 +204,7 @@ namespace RealEstateApp.Core.Application.Services
                 {
                     var dto = _mapper.Map<ComparablePropertyDto>(p);
                     dto.PropertyId = p.Id;
+                    dto.PropertyPublicId = p.PublicId;
                     dto.PricePerSqm = p.SizeInMeters > 0 && p.PriceInDOP > 0
                         ? Math.Round(p.PriceInDOP / p.SizeInMeters, 2)
                         : 0;
@@ -216,6 +219,7 @@ namespace RealEstateApp.Core.Application.Services
             return new ValuationResultDto
             {
                 PropertyId = property.Id,
+                PropertyPublicId = property.PublicId,
                 PropertyName = property.Name,
                 PropertyCode = property.Code,
                 CurrentPrice = property.Price,

@@ -16,7 +16,7 @@ function formatSize(bytes: number): string {
 export const AgentDocumentsPage: React.FC = () => {
   const { t } = useLanguage();
   const { propertyId } = useParams<{ propertyId: string }>();
-  const pid = Number(propertyId);
+  const pid = propertyId || '';
 
   const [documents, setDocuments] = useState<PropertyDocument[]>([]);
   const [property, setProperty] = useState<Property | null>(null);

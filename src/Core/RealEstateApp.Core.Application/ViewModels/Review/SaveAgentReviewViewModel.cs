@@ -1,3 +1,4 @@
+using System;
 using System.ComponentModel.DataAnnotations;
 
 namespace RealEstateApp.Core.Application.ViewModels.Review
@@ -6,6 +7,7 @@ namespace RealEstateApp.Core.Application.ViewModels.Review
     {
         public string AgentId { get; set; } = string.Empty;
         public int PropertyId { get; set; }
+        public Guid? PropertyPublicId { get; set; }
 
         [Range(1, 5, ErrorMessage = "La calificación debe estar entre 1 y 5 estrellas")]
         [Required(ErrorMessage = "La calificación es requerida")]

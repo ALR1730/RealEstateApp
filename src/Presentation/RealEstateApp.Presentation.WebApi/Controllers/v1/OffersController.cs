@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -6,6 +7,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RealEstateApp.Core.Application.Interfaces.Services;
 using RealEstateApp.Core.Application.ViewModels.Offer;
+using RealEstateApp.Core.Domain.Entities;
 
 namespace RealEstateApp.Presentation.WebApi.Controllers.v1
 {
@@ -14,11 +16,16 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
     {
         private readonly IOfferService _offerService;
         private readonly IPropertyService _propertyService;
+        private readonly IPublicIdResolver? _publicIdResolver;
 
-        public OffersController(IOfferService offerService, IPropertyService propertyService)
+        public OffersController(
+            IOfferService offerService,
+            IPropertyService propertyService,
+            IPublicIdResolver? publicIdResolver = null)
         {
             _offerService = offerService;
             _propertyService = propertyService;
+            _publicIdResolver = publicIdResolver;
         }
 
         /// <summary>
@@ -60,6 +67,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(SaveOfferViewModel))]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> MakeOfferAsync([FromBody] SaveOfferViewModel model)
         {
             var clientId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -68,6 +76,22 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
             if (!ModelState.IsValid)
             {
                 return BadRequest(ModelState);
+            }
+
+            if (model.PropertyPublicId.HasValue && model.PropertyPublicId.Value != Guid.Empty)
+            {
+                var propertyId = await ResolvePublicIdAsync<Property>(_publicIdResolver, model.PropertyPublicId.Value);
+                if (!propertyId.HasValue)
+                {
+                    return NotFound(new { hasError = true, error = "La propiedad no existe." });
+                }
+
+                model.PropertyId = propertyId.Value;
+            }
+
+            if (model.PropertyId <= 0)
+            {
+                return BadRequest(new { hasError = true, error = "Debe indicar una propiedad válida." });
             }
 
             var created = await _offerService.Add(model, clientId);
@@ -79,15 +103,22 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// Marca la propiedad como "Vendida" y rechaza automáticamente las demás ofertas pendientes.
         /// </summary>
         [Authorize(Roles = "Agent,Owner")]
-        [HttpPost("{id:int}/accept")]
+        [HttpPost("{publicId:guid}/accept")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<IActionResult> AcceptOfferAsync(int id)
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> AcceptOfferAsync(Guid publicId)
         {
             var agentId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(agentId)) return Unauthorized();
 
-            await _offerService.AcceptOffer(id, agentId);
+            var id = await ResolvePublicIdAsync<Offer>(_publicIdResolver, publicId);
+            if (!id.HasValue)
+            {
+                return NotFound(new { hasError = true, error = "La oferta no existe." });
+            }
+
+            await _offerService.AcceptOffer(id.Value, agentId);
             return Ok(new { success = true, message = "Oferta aceptada. La propiedad ha sido marcada como Vendida y las demás ofertas fueron rechazadas automáticamente." });
         }
 
@@ -95,14 +126,21 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// Rechaza una oferta económica individual (Agente).
         /// </summary>
         [Authorize(Roles = "Agent,Owner")]
-        [HttpPost("{id:int}/reject")]
+        [HttpPost("{publicId:guid}/reject")]
         [ProducesResponseType(StatusCodes.Status200OK)]
-        public async Task<IActionResult> RejectOfferAsync(int id)
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> RejectOfferAsync(Guid publicId)
         {
             var agentId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(agentId)) return Unauthorized();
 
-            await _offerService.RejectOffer(id, agentId);
+            var id = await ResolvePublicIdAsync<Offer>(_publicIdResolver, publicId);
+            if (!id.HasValue)
+            {
+                return NotFound(new { hasError = true, error = "La oferta no existe." });
+            }
+
+            await _offerService.RejectOffer(id.Value, agentId);
             return Ok(new { success = true, message = "Oferta rechazada exitosamente." });
         }
 
@@ -110,10 +148,11 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// Envía una contra-oferta al cliente con un monto y mensaje alternativo (Agente).
         /// </summary>
         [Authorize(Roles = "Agent,Owner")]
-        [HttpPost("{id:int}/counter-offer")]
+        [HttpPost("{publicId:guid}/counter-offer")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<IActionResult> CounterOfferAsync(int id, [FromBody] CounterOfferRequest model)
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> CounterOfferAsync(Guid publicId, [FromBody] CounterOfferRequest model)
         {
             var agentId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(agentId)) return Unauthorized();
@@ -123,7 +162,13 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
                 return BadRequest(new { hasError = true, error = "El monto de la contra-oferta debe ser mayor a cero." });
             }
 
-            await _offerService.CounterOffer(id, model.CounterAmount, model.CounterMessage, agentId);
+            var id = await ResolvePublicIdAsync<Offer>(_publicIdResolver, publicId);
+            if (!id.HasValue)
+            {
+                return NotFound(new { hasError = true, error = "La oferta no existe." });
+            }
+
+            await _offerService.CounterOffer(id.Value, model.CounterAmount, model.CounterMessage, agentId);
             return Ok(new { success = true, message = "Contra-oferta enviada exitosamente al cliente." });
         }
 
@@ -132,15 +177,22 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// Ejecuta la regla atómica de venta.
         /// </summary>
         [Authorize(Roles = "Client")]
-        [HttpPost("{id:int}/accept-counter")]
+        [HttpPost("{publicId:guid}/accept-counter")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<IActionResult> AcceptCounterOfferAsync(int id)
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> AcceptCounterOfferAsync(Guid publicId)
         {
             var clientId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(clientId)) return Unauthorized();
 
-            await _offerService.AcceptCounterOffer(id, clientId);
+            var id = await ResolvePublicIdAsync<Offer>(_publicIdResolver, publicId);
+            if (!id.HasValue)
+            {
+                return NotFound(new { hasError = true, error = "La oferta no existe." });
+            }
+
+            await _offerService.AcceptCounterOffer(id.Value, clientId);
             return Ok(new { success = true, message = "Contra-oferta aceptada. La propiedad ha sido marcada como Vendida." });
         }
 
@@ -148,15 +200,22 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// Permite al cliente rechazar la contra-oferta del agente (Cliente).
         /// </summary>
         [Authorize(Roles = "Client")]
-        [HttpPost("{id:int}/reject-counter")]
+        [HttpPost("{publicId:guid}/reject-counter")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<IActionResult> RejectCounterOfferAsync(int id)
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> RejectCounterOfferAsync(Guid publicId)
         {
             var clientId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(clientId)) return Unauthorized();
 
-            await _offerService.RejectCounterOffer(id, clientId);
+            var id = await ResolvePublicIdAsync<Offer>(_publicIdResolver, publicId);
+            if (!id.HasValue)
+            {
+                return NotFound(new { hasError = true, error = "La oferta no existe." });
+            }
+
+            await _offerService.RejectCounterOffer(id.Value, clientId);
             return Ok(new { success = true, message = "Contra-oferta rechazada." });
         }
 

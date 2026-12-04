@@ -20,7 +20,7 @@ import {
 
 interface PropertyCardProps {
   property: Property;
-  onFavoriteToggle?: (propertyId: number, isFav: boolean) => void;
+  onFavoriteToggle?: (propertyId: string, isFav: boolean) => void;
   isFavoriteInitial?: boolean;
 }
 

@@ -54,7 +54,7 @@ export const ReceivedOffersPage: React.FC = () => {
     }
   };
 
-  const handleReject = async (offerId: number) => {
+  const handleReject = async (offerId: string) => {
     if (!confirm(t('agent.offers.rejectConfirm', "¿Estás seguro de que deseas rechazar esta oferta?"))) return;
     try {
       await offersService.rejectOffer(offerId);

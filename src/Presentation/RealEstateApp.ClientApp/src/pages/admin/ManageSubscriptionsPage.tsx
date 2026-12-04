@@ -39,7 +39,7 @@ export const ManageSubscriptionsPage: React.FC = () => {
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  const [editingPlanId, setEditingPlanId] = useState<number | null>(null);
+  const [editingPlanId, setEditingPlanId] = useState<string | null>(null);
   const [editingValue, setEditingValue] = useState<string>('');
   const [isSaving, setIsSaving] = useState(false);
 
@@ -181,7 +181,7 @@ export const ManageSubscriptionsPage: React.FC = () => {
     setEditingValue(plan.commissionPercentage?.toString() ?? '5');
   };
 
-  const saveCommission = async (planId: number) => {
+  const saveCommission = async (planId: string) => {
     const value = parseFloat(editingValue);
     if (isNaN(value) || value < 0 || value > 100) {
       alert(t('admin.subs.valCommission', "Ingresa un porcentaje entre 0 y 100."));

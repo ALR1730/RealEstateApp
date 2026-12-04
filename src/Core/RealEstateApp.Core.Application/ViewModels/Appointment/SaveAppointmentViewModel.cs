@@ -7,8 +7,9 @@ namespace RealEstateApp.Core.Application.ViewModels.Appointment
     {
         public int Id { get; set; }
 
-        [Required(ErrorMessage = "La propiedad es requerida.")]
         public int PropertyId { get; set; }
+
+        public Guid? PropertyPublicId { get; set; }
 
         public DateTime? AppointmentDate { get; set; }
 

@@ -5,8 +5,9 @@ using RealEstateApp.Core.Domain.Exceptions;
 
 namespace RealEstateApp.Core.Domain.Entities
 {
-    public class PropertyAppointment : AuditableBaseEntity
+    public class PropertyAppointment : AuditableBaseEntity, IHasPublicId
     {
+        public Guid PublicId { get; set; } = Guid.CreateVersion7();
         public int PropertyId { get; set; }
         public Property? Property { get; set; }
 

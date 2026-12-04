@@ -7,8 +7,9 @@ namespace RealEstateApp.Core.Domain.Entities
     /// Entidad para el sistema CRM Kanban de gestión de leads inmobiliarios.
     /// Representa un lead en el pipeline de ventas con su estado de avance.
     /// </summary>
-    public class LeadPipeline : AuditableBaseEntity
+    public class LeadPipeline : AuditableBaseEntity, IHasPublicId
     {
+        public Guid PublicId { get; set; } = Guid.CreateVersion7();
         /// <summary>
         /// Nombre completo del lead (cliente potencial).
         /// </summary>
