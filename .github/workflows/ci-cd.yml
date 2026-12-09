@@ -154,9 +154,47 @@ jobs:
         if: always()
         run: docker rm -f api-smoke || true
 
+  e2e-playwright:
+    name: E2E (Playwright ISTQB) - Desktop & Mobile
+    needs: [test-frontend]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/Presentation/RealEstateApp.ClientApp
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: src/Presentation/RealEstateApp.ClientApp/package-lock.json
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run ISTQB Playwright E2E Suite
+        run: npm run test:e2e
+
+      - name: Upload Playwright ISTQB Reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-istqb-reports
+          path: |
+            src/Presentation/RealEstateApp.ClientApp/playwright-report/
+            src/Presentation/RealEstateApp.ClientApp/test-results/junit-istqb.xml
+          retention-days: 7
+          if-no-files-found: ignore
+
   deploy-render:
     name: Deploy to Render
-    needs: [test-backend, test-frontend, docker-build]
+    needs: [test-backend, test-frontend, e2e-playwright, docker-build]
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     env:
