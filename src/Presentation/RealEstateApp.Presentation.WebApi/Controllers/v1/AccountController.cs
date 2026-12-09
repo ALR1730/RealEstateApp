@@ -9,7 +9,6 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Configuration;
 using RealEstateApp.Core.Application.DTOs.Account;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.Account;
 using RealEstateApp.Core.Domain.Enums;
 using RealEstateApp.Presentation.WebApi.Models.Requests;
 
@@ -206,7 +205,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// </summary>
         [Authorize]
         [HttpGet("profile")]
-        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(EditProfileViewModel))]
+        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(EditProfileRequest))]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetProfileAsync()
@@ -231,7 +230,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// </summary>
         [Authorize]
         [HttpPut("profile")]
-        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(EditProfileViewModel))]
+        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(EditProfileRequest))]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> UpdateProfileAsync([FromForm] EditProfileFormRequest request)
@@ -286,7 +285,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         [HttpPost("change-password")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<IActionResult> ChangePasswordAsync([FromBody] ChangePasswordViewModel model)
+        public async Task<IActionResult> ChangePasswordAsync([FromBody] ChangePasswordRequest model)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(userId)) return Unauthorized();

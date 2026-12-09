@@ -6,7 +6,7 @@ using AutoMapper;
 using RealEstateApp.Core.Application.Interfaces;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.BuyAbility;
+using RealEstateApp.Core.Application.DTOs.BuyAbility;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.Core.Domain.Exceptions;
 

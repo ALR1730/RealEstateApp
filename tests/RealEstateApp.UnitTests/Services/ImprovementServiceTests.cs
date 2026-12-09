@@ -5,7 +5,7 @@ using FluentAssertions;
 using Moq;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Services;
-using RealEstateApp.Core.Application.ViewModels.Improvement;
+using RealEstateApp.Core.Application.DTOs.Improvement;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.UnitTests.Common;
 using Xunit;
@@ -50,7 +50,7 @@ namespace RealEstateApp.UnitTests.Services
         public async Task Add_DebeGuardarYRetornarSaveViewModel()
         {
             // Arrange
-            var vm = new SaveImprovementViewModel { Name = "Planta Eléctrica", Description = "Energía continua" };
+            var vm = new SaveImprovementRequest { Name = "Planta Eléctrica", Description = "Energía continua" };
             _repoMock.Setup(r => r.AddAsync(It.IsAny<Improvement>()))
                 .ReturnsAsync((Improvement i) => { i.Id = 15; return i; });
 

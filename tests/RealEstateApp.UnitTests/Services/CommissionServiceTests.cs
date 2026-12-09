@@ -8,7 +8,7 @@ using RealEstateApp.Core.Application.DTOs.Account;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Interfaces.Services;
 using RealEstateApp.Core.Application.Services;
-using RealEstateApp.Core.Application.ViewModels.Subscription;
+using RealEstateApp.Core.Application.DTOs.Subscription;
 using RealEstateApp.Core.Domain.Constants;
 using RealEstateApp.Core.Domain.Entities;
 using Xunit;
@@ -56,7 +56,7 @@ namespace RealEstateApp.UnitTests.Services
             _commissionRepoMock.Setup(r => r.GetAllAsync()).ReturnsAsync(new List<Commission>());
             _subscriptionServiceMock
                 .Setup(s => s.GetCurrentSubscriptionByAgentIdAsync("agent-1"))
-                .ReturnsAsync((AgentSubscriptionViewModel?)null);
+                .ReturnsAsync((AgentSubscriptionResponse?)null);
             _commissionRepoMock
                 .Setup(r => r.AddAsync(It.IsAny<Commission>()))
                 .ReturnsAsync((Commission c) => c);
@@ -204,7 +204,7 @@ namespace RealEstateApp.UnitTests.Services
             _commissionRepoMock.Setup(r => r.GetAllAsync()).ReturnsAsync(new List<Commission>());
             _subscriptionServiceMock
                 .Setup(s => s.GetCurrentSubscriptionByAgentIdAsync("agent-A"))
-                .ReturnsAsync((AgentSubscriptionViewModel?)null); // Usará tasa default
+                .ReturnsAsync((AgentSubscriptionResponse?)null); // Usará tasa default
             _commissionRepoMock
                 .Setup(r => r.AddAsync(It.IsAny<Commission>()))
                 .ReturnsAsync((Commission c) => c);
@@ -242,7 +242,7 @@ namespace RealEstateApp.UnitTests.Services
             _commissionRepoMock.Setup(r => r.GetAllAsync()).ReturnsAsync(new List<Commission>());
             _subscriptionServiceMock
                 .Setup(s => s.GetCurrentSubscriptionByAgentIdAsync("agent-B"))
-                .ReturnsAsync((AgentSubscriptionViewModel?)null);
+                .ReturnsAsync((AgentSubscriptionResponse?)null);
             _commissionRepoMock
                 .Setup(r => r.AddAsync(It.IsAny<Commission>()))
                 .ReturnsAsync((Commission c) => c);

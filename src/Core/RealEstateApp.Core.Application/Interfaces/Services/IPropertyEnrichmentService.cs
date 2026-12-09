@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using RealEstateApp.Core.Application.ViewModels.Property;
+using RealEstateApp.Core.Application.DTOs.Property;
 
 namespace RealEstateApp.Core.Application.Interfaces.Services
 {
@@ -10,8 +10,8 @@ namespace RealEstateApp.Core.Application.Interfaces.Services
     /// </summary>
     public interface IPropertyEnrichmentService
     {
-        Task EnrichPropertiesWithCurrencyAsync(List<PropertyViewModel> viewModels);
-        Task EnrichAgentNamesAsync(List<PropertyViewModel> viewModels);
-        Task EnrichPriceDropAsync(PropertyViewModel viewModel);
+        Task EnrichPropertiesWithCurrencyAsync(List<PropertyResponse> viewModels);
+        Task EnrichAgentNamesAsync(List<PropertyResponse> viewModels);
+        Task EnrichPriceDropAsync(PropertyResponse viewModel);
     }
 }

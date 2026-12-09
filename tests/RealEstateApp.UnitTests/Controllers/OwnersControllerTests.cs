@@ -9,7 +9,6 @@ using Microsoft.AspNetCore.Mvc;
 using Moq;
 using RealEstateApp.Core.Application.DTOs.Property;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.Property;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.Presentation.WebApi.Controllers.v1;
 using RealEstateApp.Presentation.WebApi.Models.Requests;
@@ -53,7 +52,7 @@ namespace RealEstateApp.UnitTests.Controllers
         {
             // Arrange
             var publicId = Guid.CreateVersion7();
-            var vm = new PropertyViewModel { Id = 5, PublicId = publicId, AgentId = OwnerId, Name = "Casa Test", Price = 300000m };
+            var vm = new PropertyResponse { Id = 5, PublicId = publicId, AgentId = OwnerId, Name = "Casa Test", Price = 300000m };
             var dto = new PropertyDto { Id = 5, PublicId = publicId, Name = "Casa Test" };
 
             _publicIdResolverMock.Setup(r => r.ResolveIdAsync<Property>(publicId, It.IsAny<CancellationToken>())).ReturnsAsync(5);
@@ -81,7 +80,7 @@ namespace RealEstateApp.UnitTests.Controllers
         {
             // Arrange
             var publicId = Guid.CreateVersion7();
-            var vm = new PropertyViewModel { Id = 5, PublicId = publicId, AgentId = "another-owner", Name = "Otra Propiedad" };
+            var vm = new PropertyResponse { Id = 5, PublicId = publicId, AgentId = "another-owner", Name = "Otra Propiedad" };
             _publicIdResolverMock.Setup(r => r.ResolveIdAsync<Property>(publicId, It.IsAny<CancellationToken>())).ReturnsAsync(5);
             _propertyServiceMock.Setup(s => s.GetByIdViewModel(5)).ReturnsAsync(vm);
 
@@ -128,7 +127,7 @@ namespace RealEstateApp.UnitTests.Controllers
             // Arrange
             var publicId = Guid.CreateVersion7();
             var request = new SavePropertyFormRequest { Id = 7, PublicId = publicId, Name = "Casa Actualizada", Price = 350000m };
-            var existing = new PropertyViewModel { Id = 7, PublicId = publicId, AgentId = OwnerId, Name = "Casa" };
+            var existing = new PropertyResponse { Id = 7, PublicId = publicId, AgentId = OwnerId, Name = "Casa" };
 
             _publicIdResolverMock.Setup(r => r.ResolveIdAsync<Property>(publicId, It.IsAny<CancellationToken>())).ReturnsAsync(7);
             _propertyServiceMock.Setup(s => s.GetByIdViewModel(7)).ReturnsAsync(existing);
@@ -148,7 +147,7 @@ namespace RealEstateApp.UnitTests.Controllers
             result.Should().BeOfType<OkObjectResult>();
             _propertyServiceMock.Verify(
                 s => s.Update(
-                    It.Is<SavePropertyViewModel>(v => v.PublicId == publicId && v.AgentId == OwnerId && v.Name == "Casa Actualizada" && v.Price == 350000m),
+                    It.Is<SavePropertyRequest>(v => v.PublicId == publicId && v.AgentId == OwnerId && v.Name == "Casa Actualizada" && v.Price == 350000m),
                     7),
                 Times.Once);
         }
@@ -159,7 +158,7 @@ namespace RealEstateApp.UnitTests.Controllers
             // Arrange
             var publicId = Guid.CreateVersion7();
             var request = new SavePropertyFormRequest { Id = 7, PublicId = publicId, Name = "Casa" };
-            var existing = new PropertyViewModel { Id = 7, PublicId = publicId, AgentId = "another-owner", Name = "Otra" };
+            var existing = new PropertyResponse { Id = 7, PublicId = publicId, AgentId = "another-owner", Name = "Otra" };
 
             _publicIdResolverMock.Setup(r => r.ResolveIdAsync<Property>(publicId, It.IsAny<CancellationToken>())).ReturnsAsync(7);
             _propertyServiceMock.Setup(s => s.GetByIdViewModel(7)).ReturnsAsync(existing);
@@ -177,7 +176,7 @@ namespace RealEstateApp.UnitTests.Controllers
 
             // Assert
             result.Should().BeOfType<NotFoundObjectResult>();
-            _propertyServiceMock.Verify(s => s.Update(It.IsAny<SavePropertyViewModel>(), It.IsAny<int>()), Times.Never);
+            _propertyServiceMock.Verify(s => s.Update(It.IsAny<SavePropertyRequest>(), It.IsAny<int>()), Times.Never);
         }
 
         [Fact]
@@ -187,7 +186,7 @@ namespace RealEstateApp.UnitTests.Controllers
             var routePublicId = Guid.CreateVersion7();
             var bodyPublicId = Guid.CreateVersion7();
             var request = new SavePropertyFormRequest { Id = 8, PublicId = bodyPublicId, Name = "Casa" };
-            var existing = new PropertyViewModel { Id = 7, PublicId = routePublicId, AgentId = OwnerId, Name = "Otra" };
+            var existing = new PropertyResponse { Id = 7, PublicId = routePublicId, AgentId = OwnerId, Name = "Otra" };
 
             _publicIdResolverMock.Setup(r => r.ResolveIdAsync<Property>(routePublicId, It.IsAny<CancellationToken>())).ReturnsAsync(7);
             _propertyServiceMock.Setup(s => s.GetByIdViewModel(7)).ReturnsAsync(existing);
@@ -205,7 +204,7 @@ namespace RealEstateApp.UnitTests.Controllers
 
             // Assert
             result.Should().BeOfType<BadRequestObjectResult>();
-            _propertyServiceMock.Verify(s => s.Update(It.IsAny<SavePropertyViewModel>(), It.IsAny<int>()), Times.Never);
+            _propertyServiceMock.Verify(s => s.Update(It.IsAny<SavePropertyRequest>(), It.IsAny<int>()), Times.Never);
         }
     }
 }

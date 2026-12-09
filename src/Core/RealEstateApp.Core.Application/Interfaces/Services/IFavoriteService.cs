@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using RealEstateApp.Core.Application.ViewModels.Favorite;
+using RealEstateApp.Core.Application.DTOs.Favorite;
 
 namespace RealEstateApp.Core.Application.Interfaces.Services
 {
@@ -13,7 +13,7 @@ namespace RealEstateApp.Core.Application.Interfaces.Services
         /// <summary>
         /// Obtiene los favoritos del cliente (excluyendo propiedades vendidas).
         /// </summary>
-        Task<List<FavoriteViewModel>> GetByClienteId(string clienteId);
+        Task<List<FavoriteResponse>> GetByClienteId(string clienteId);
 
         /// <summary>
         /// Agrega una propiedad a favoritos. Si ya existe, no crea duplicado.

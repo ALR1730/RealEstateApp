@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using RealEstateApp.Core.Application.ViewModels.Review;
+using RealEstateApp.Core.Application.DTOs.Review;
 
 namespace RealEstateApp.Core.Application.Interfaces.Services
 {
@@ -10,7 +10,7 @@ namespace RealEstateApp.Core.Application.Interfaces.Services
         /// Envía una reseña del cliente hacia un agente, validando que exista
         /// una transacción completada (oferta aceptada) y que no se duplique.
         /// </summary>
-        Task SubmitReviewAsync(SaveAgentReviewViewModel vm, string clienteId);
+        Task SubmitReviewAsync(SaveAgentReviewRequest vm, string clienteId);
 
         /// <summary>
         /// Indica si el cliente puede reseñar (tiene transacción completada).
@@ -25,16 +25,16 @@ namespace RealEstateApp.Core.Application.Interfaces.Services
         /// <summary>
         /// Obtiene las reseñas públicas de un agente.
         /// </summary>
-        Task<List<AgentReviewViewModel>> GetReviewsByAgentAsync(string agentId);
+        Task<List<AgentReviewResponse>> GetReviewsByAgentAsync(string agentId);
 
         /// <summary>
         /// Obtiene el resumen de calificaciones de un agente.
         /// </summary>
-        Task<AgentReviewSummaryViewModel> GetAgentReviewSummaryAsync(string agentId);
+        Task<AgentReviewSummaryResponse> GetAgentReviewSummaryAsync(string agentId);
 
         /// <summary>
         /// Obtiene todas las reseñas del sistema (para administración).
         /// </summary>
-        Task<List<AgentReviewViewModel>> GetAllAsync();
+        Task<List<AgentReviewResponse>> GetAllAsync();
     }
 }

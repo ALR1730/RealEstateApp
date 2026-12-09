@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using RealEstateApp.Core.Application.ViewModels.Improvement;
+using RealEstateApp.Core.Application.DTOs.Improvement;
 
 namespace RealEstateApp.Core.Application.Interfaces.Services
 {
@@ -9,10 +9,10 @@ namespace RealEstateApp.Core.Application.Interfaces.Services
     /// </summary>
     public interface IImprovementService
     {
-        Task<List<ImprovementViewModel>> GetAllViewModel();
-        Task<SaveImprovementViewModel?> GetByIdSaveViewModel(int id);
-        Task<SaveImprovementViewModel> Add(SaveImprovementViewModel vm);
-        Task Update(SaveImprovementViewModel vm, int id);
+        Task<List<ImprovementResponse>> GetAllViewModel();
+        Task<SaveImprovementRequest?> GetByIdSaveViewModel(int id);
+        Task<SaveImprovementRequest> Add(SaveImprovementRequest vm);
+        Task Update(SaveImprovementRequest vm, int id);
         Task Delete(int id);
     }
 }

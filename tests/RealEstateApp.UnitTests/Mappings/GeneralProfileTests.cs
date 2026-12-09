@@ -1,6 +1,6 @@
 using AutoMapper;
 using FluentAssertions;
-using RealEstateApp.Core.Application.ViewModels.LeadPipeline;
+using RealEstateApp.Core.Application.DTOs.LeadPipeline;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.UnitTests.Common;
 using Xunit;

@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.Valuation;
+using RealEstateApp.Core.Application.DTOs.Valuation;
 using RealEstateApp.Core.Domain.Entities;
 
 namespace RealEstateApp.Presentation.WebApi.Controllers.v1

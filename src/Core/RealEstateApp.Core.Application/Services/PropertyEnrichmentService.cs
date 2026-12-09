@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using RealEstateApp.Core.Application.DTOs.Account;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.Property;
+using RealEstateApp.Core.Application.DTOs.Property;
 using RealEstateApp.Core.Domain.Constants;
 
 namespace RealEstateApp.Core.Application.Services
@@ -35,7 +35,7 @@ namespace RealEstateApp.Core.Application.Services
             _logger = logger ?? NullLogger<PropertyEnrichmentService>.Instance;
         }
 
-        public async Task EnrichPropertiesWithCurrencyAsync(List<PropertyViewModel> viewModels)
+        public async Task EnrichPropertiesWithCurrencyAsync(List<PropertyResponse> viewModels)
         {
             if (viewModels == null || viewModels.Count == 0) return;
             var exchangeRate = await _currencyService.GetExchangeRateAsync();
@@ -65,7 +65,7 @@ namespace RealEstateApp.Core.Application.Services
             }
         }
 
-        public async Task EnrichPriceDropAsync(PropertyViewModel vm)
+        public async Task EnrichPriceDropAsync(PropertyResponse vm)
         {
             if (vm == null || vm.HasPriceDrop) return;
 
@@ -85,7 +85,7 @@ namespace RealEstateApp.Core.Application.Services
             }
         }
 
-        public async Task EnrichAgentNamesAsync(List<PropertyViewModel> viewModels)
+        public async Task EnrichAgentNamesAsync(List<PropertyResponse> viewModels)
         {
             if (viewModels == null || viewModels.Count == 0) return;
 

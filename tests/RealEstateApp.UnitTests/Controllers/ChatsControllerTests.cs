@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.Chat;
+using RealEstateApp.Core.Application.DTOs.Chat;
 using RealEstateApp.Presentation.WebApi.Controllers.v1;
 using Xunit;
 
@@ -84,7 +84,7 @@ namespace RealEstateApp.UnitTests.Controllers
             SetAuthenticatedUser("cliente-123", "Client");
             _chatServiceMock
                 .Setup(s => s.GetChatThread("cliente-123", "agente-456", 1, "cliente-123"))
-                .ReturnsAsync(new List<ChatViewModel>());
+                .ReturnsAsync(new List<ChatResponse>());
 
             // Act
             var result = await _sut.GetThreadAsync(clientId: "cliente-123", agentId: "agente-456", propertyId: 1);
@@ -103,7 +103,7 @@ namespace RealEstateApp.UnitTests.Controllers
             SetAuthenticatedUser("agente-456", "Agent");
             _chatServiceMock
                 .Setup(s => s.GetChatThread("cliente-123", "agente-456", 1, "agente-456"))
-                .ReturnsAsync(new List<ChatViewModel>());
+                .ReturnsAsync(new List<ChatResponse>());
 
             // Act
             var result = await _sut.GetThreadAsync(clientId: "cliente-123", agentId: "agente-456", propertyId: 1);
@@ -122,7 +122,7 @@ namespace RealEstateApp.UnitTests.Controllers
             SetAuthenticatedUser("admin-001", "Admin");
             _chatServiceMock
                 .Setup(s => s.GetChatThread("cliente-123", "agente-456", 1, "admin-001"))
-                .ReturnsAsync(new List<ChatViewModel>());
+                .ReturnsAsync(new List<ChatResponse>());
 
             // Act
             var result = await _sut.GetThreadAsync(clientId: "cliente-123", agentId: "agente-456", propertyId: 1);

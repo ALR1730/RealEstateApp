@@ -5,7 +5,7 @@ using FluentAssertions;
 using Moq;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Services;
-using RealEstateApp.Core.Application.ViewModels.SaleType;
+using RealEstateApp.Core.Application.DTOs.SaleType;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.UnitTests.Common;
 using Xunit;
@@ -50,7 +50,7 @@ namespace RealEstateApp.UnitTests.Services
         public async Task Add_DebeGuardarYRetornarViewModel()
         {
             // Arrange
-            var vm = new SaveSaleTypeViewModel
+            var vm = new SaveSaleTypeRequest
             {
                 Name = "Alquiler Vacacional",
                 Description = "Estadías cortas"

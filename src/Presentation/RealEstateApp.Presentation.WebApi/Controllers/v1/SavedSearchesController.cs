@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.SavedSearch;
+using RealEstateApp.Core.Application.DTOs.SavedSearch;
 
 namespace RealEstateApp.Presentation.WebApi.Controllers.v1
 {
@@ -23,7 +23,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// Obtiene todas las búsquedas guardadas del cliente autenticado.
         /// </summary>
         [HttpGet]
-        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(List<SavedSearchViewModel>))]
+        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(List<SavedSearchResponse>))]
         public async Task<IActionResult> GetAsync()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -37,9 +37,9 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// Guarda un nuevo criterio de búsqueda con soporte de alertas.
         /// </summary>
         [HttpPost]
-        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(SaveSavedSearchViewModel))]
+        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(SaveSavedSearchRequest))]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<IActionResult> SaveAsync([FromBody] SaveSavedSearchViewModel model)
+        public async Task<IActionResult> SaveAsync([FromBody] SaveSavedSearchRequest model)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(userId)) return Unauthorized();

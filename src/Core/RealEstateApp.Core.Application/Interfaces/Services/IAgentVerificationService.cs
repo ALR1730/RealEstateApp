@@ -1,15 +1,15 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using RealEstateApp.Core.Application.ViewModels.Agent;
+using RealEstateApp.Core.Application.DTOs.Agent;
 
 namespace RealEstateApp.Core.Application.Interfaces.Services
 {
     public interface IAgentVerificationService
     {
-        Task<AgentVerificationViewModel?> GetByAgentIdAsync(string agentId);
-        Task<List<AgentVerificationViewModel>> GetAllAsync();
-        Task<List<AgentVerificationViewModel>> GetPendingAsync();
-        Task<bool> SubmitVerificationAsync(AgentVerificationViewModel vm);
+        Task<AgentVerificationResponse?> GetByAgentIdAsync(string agentId);
+        Task<List<AgentVerificationResponse>> GetAllAsync();
+        Task<List<AgentVerificationResponse>> GetPendingAsync();
+        Task<bool> SubmitVerificationAsync(AgentVerificationResponse vm);
         Task<bool> ReviewVerificationAsync(int id, bool approved, string? rejectionReason, string adminId);
         Task<bool> IsAgentVerifiedAsync(string agentId);
     }

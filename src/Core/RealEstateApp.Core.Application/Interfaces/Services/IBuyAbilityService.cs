@@ -1,5 +1,5 @@
 using System.Threading.Tasks;
-using RealEstateApp.Core.Application.ViewModels.BuyAbility;
+using RealEstateApp.Core.Application.DTOs.BuyAbility;
 
 namespace RealEstateApp.Core.Application.Interfaces.Services
 {

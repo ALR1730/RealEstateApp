@@ -1,5 +1,5 @@
 using RealEstateApp.Core.Application.DTOs.AiSearch;
-using RealEstateApp.Core.Application.ViewModels.Property;
+using RealEstateApp.Core.Application.DTOs.Property;
 
 namespace RealEstateApp.Core.Application.Services.AiSearch
 {
@@ -13,7 +13,7 @@ namespace RealEstateApp.Core.Application.Services.AiSearch
 
         public string NormalizedQuery { get; }
         public AiSearchCatalogSnapshot Catalog { get; }
-        public PropertyFilterViewModel Filter { get; } = new();
+        public PropertyFilterRequest Filter { get; } = new();
         public AiExtractedEntitiesDto Entities { get; } = new();
         public int MatchedSignals { get; private set; }
 

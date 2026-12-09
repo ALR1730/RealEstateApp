@@ -8,7 +8,6 @@ using RealEstateApp.Core.Application.DTOs.AiSearch;
 using RealEstateApp.Core.Application.DTOs.Property;
 using RealEstateApp.Core.Application.Interfaces.Services;
 using RealEstateApp.Core.Application.Services.AiSearch;
-using RealEstateApp.Core.Application.ViewModels.Property;
 using RealEstateApp.Core.Domain.Constants;
 
 namespace RealEstateApp.Core.Application.Services
@@ -72,7 +71,7 @@ namespace RealEstateApp.Core.Application.Services
                     OriginalQuery = query ?? string.Empty,
                     Explanation = "Consulta vacía. Mostrando todas las propiedades disponibles.",
                     ConfidenceScore = 0.0,
-                    ParsedFilter = new PropertyFilterViewModel()
+                    ParsedFilter = new PropertyFilterRequest()
                 };
             }
 

@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using AutoMapper;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.Improvement;
+using RealEstateApp.Core.Application.DTOs.Improvement;
 using RealEstateApp.Core.Domain.Entities;
 
 namespace RealEstateApp.Core.Application.Services
@@ -19,27 +19,27 @@ namespace RealEstateApp.Core.Application.Services
             _mapper = mapper;
         }
 
-        public async Task<List<ImprovementViewModel>> GetAllViewModel()
+        public async Task<List<ImprovementResponse>> GetAllViewModel()
         {
             var list = await _repository.GetAllAsync();
-            return _mapper.Map<List<ImprovementViewModel>>(list);
+            return _mapper.Map<List<ImprovementResponse>>(list);
         }
 
-        public async Task<SaveImprovementViewModel?> GetByIdSaveViewModel(int id)
+        public async Task<SaveImprovementRequest?> GetByIdSaveViewModel(int id)
         {
             var entity = await _repository.GetByIdAsync(id);
             if (entity == null) return null;
-            return _mapper.Map<SaveImprovementViewModel>(entity);
+            return _mapper.Map<SaveImprovementRequest>(entity);
         }
 
-        public async Task<SaveImprovementViewModel> Add(SaveImprovementViewModel vm)
+        public async Task<SaveImprovementRequest> Add(SaveImprovementRequest vm)
         {
             var entity = _mapper.Map<Improvement>(vm);
             entity = await _repository.AddAsync(entity);
-            return _mapper.Map<SaveImprovementViewModel>(entity);
+            return _mapper.Map<SaveImprovementRequest>(entity);
         }
 
-        public async Task Update(SaveImprovementViewModel vm, int id)
+        public async Task Update(SaveImprovementRequest vm, int id)
         {
             var entity = await _repository.GetByIdAsync(id);
             if (entity == null) return;

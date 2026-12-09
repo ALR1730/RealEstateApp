@@ -12,15 +12,14 @@ using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.EntityFrameworkCore;
 using RealEstateApp.Core.Application.DTOs.Property;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.Agent;
-using RealEstateApp.Core.Application.ViewModels.Appointment;
-using RealEstateApp.Core.Application.ViewModels.Commission;
-using RealEstateApp.Core.Application.ViewModels.Document;
-using RealEstateApp.Core.Application.ViewModels.Favorite;
-using RealEstateApp.Core.Application.ViewModels.LeadPipeline;
-using RealEstateApp.Core.Application.ViewModels.Offer;
-using RealEstateApp.Core.Application.ViewModels.Property;
-using RealEstateApp.Core.Application.ViewModels.Subscription;
+using RealEstateApp.Core.Application.DTOs.Agent;
+using RealEstateApp.Core.Application.DTOs.Appointment;
+using RealEstateApp.Core.Application.DTOs.Commission;
+using RealEstateApp.Core.Application.DTOs.Document;
+using RealEstateApp.Core.Application.DTOs.Favorite;
+using RealEstateApp.Core.Application.DTOs.LeadPipeline;
+using RealEstateApp.Core.Application.DTOs.Offer;
+using RealEstateApp.Core.Application.DTOs.Subscription;
 using RealEstateApp.Core.Domain.Common;
 using RealEstateApp.Core.Domain.Constants;
 using RealEstateApp.Core.Domain.Entities;
@@ -493,7 +492,7 @@ namespace RealEstateApp.UnitTests.Services
                     Code = "RBV001",
                     Price = 9_500_000m
                 },
-                new PropertyViewModel
+                new PropertyResponse
                 {
                     Id = 102,
                     PublicId = expectedPublicId,
@@ -501,7 +500,7 @@ namespace RealEstateApp.UnitTests.Services
                     Code = "AEM002",
                     Price = 6_200_000m
                 },
-                new PropertyDocumentViewModel
+                new PropertyDocumentResponse
                 {
                     Id = 103,
                     PublicId = expectedPublicId,
@@ -509,7 +508,7 @@ namespace RealEstateApp.UnitTests.Services
                     PropertyPublicId = expectedPropertyPublicId,
                     OriginalFileName = "deslinde.pdf"
                 },
-                new OfferViewModel
+                new OfferDto
                 {
                     Id = 104,
                     PublicId = expectedPublicId,
@@ -517,14 +516,14 @@ namespace RealEstateApp.UnitTests.Services
                     PropertyPublicId = expectedPropertyPublicId,
                     MontoOfertado = 6_000_000m
                 },
-                new AppointmentViewModel
+                new AppointmentResponse
                 {
                     Id = 105,
                     PublicId = expectedPublicId,
                     PropertyId = 102,
                     PropertyPublicId = expectedPropertyPublicId
                 },
-                new CommissionViewModel
+                new CommissionResponse
                 {
                     Id = 106,
                     PublicId = expectedPublicId,
@@ -534,7 +533,7 @@ namespace RealEstateApp.UnitTests.Services
                     OfferPublicId = expectedOfferPublicId,
                     Amount = 300_000m
                 },
-                new AgentVerificationViewModel
+                new AgentVerificationResponse
                 {
                     Id = 107,
                     PublicId = expectedPublicId,
@@ -549,14 +548,14 @@ namespace RealEstateApp.UnitTests.Services
                     PropertyPublicId = expectedPropertyPublicId,
                     LeadName = "Pedro Martínez"
                 },
-                new SubscriptionPlanViewModel
+                new SubscriptionPlanResponse
                 {
                     Id = 109,
                     PublicId = expectedPublicId,
                     Name = "Plan Élite",
                     MonthlyPrice = 99.99m
                 },
-                new FavoriteViewModel
+                new FavoriteResponse
                 {
                     Id = 110,
                     PublicId = expectedPublicId,

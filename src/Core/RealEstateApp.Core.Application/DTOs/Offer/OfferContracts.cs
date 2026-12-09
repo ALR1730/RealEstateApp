@@ -5,7 +5,7 @@ namespace RealEstateApp.Core.Application.DTOs.Offer
 {
     /// <summary>
     /// Contrato de entrada (Comando) para registrar una oferta en el caso de uso.
-    /// Reemplaza el uso de SaveOfferViewModel para nuevas implementaciones en Core.
+    /// Reemplaza el uso de SaveOfferRequest para nuevas implementaciones en Core.
     /// </summary>
     public class CreateOfferRequest
     {

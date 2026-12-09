@@ -9,7 +9,7 @@ using RealEstateApp.Core.Application.DTOs.Common;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Interfaces.Services;
 using RealEstateApp.Core.Application.Services;
-using RealEstateApp.Core.Application.ViewModels.Agent;
+using RealEstateApp.Core.Application.DTOs.Agent;
 using RealEstateApp.Core.Domain.Constants;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.Core.Domain.Exceptions;
@@ -45,7 +45,7 @@ namespace RealEstateApp.UnitTests.Services
         public async Task SubmitVerificationAsync_DebeCrearNuevaSolicitud_CuandoNoExistePrevia()
         {
             // Arrange
-            var vm = new AgentVerificationViewModel
+            var vm = new AgentVerificationResponse
             {
                 AgentId = "agent-1",
                 Cedula = "402-0000000-1"
@@ -82,7 +82,7 @@ namespace RealEstateApp.UnitTests.Services
                 RejectionReason = "Foto borrosa"
             };
 
-            var vm = new AgentVerificationViewModel
+            var vm = new AgentVerificationResponse
             {
                 AgentId = "agent-1",
                 Cedula = "402-1234567-8"
@@ -243,7 +243,7 @@ namespace RealEstateApp.UnitTests.Services
                 "image/jpeg",
                 exeHeader.Length);
 
-            var vm = new AgentVerificationViewModel
+            var vm = new AgentVerificationResponse
             {
                 AgentId = "agent-1",
                 Cedula = "402-0000000-1",

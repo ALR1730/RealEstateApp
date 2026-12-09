@@ -8,7 +8,6 @@ using Moq;
 using RealEstateApp.Core.Application.DTOs.Common;
 using RealEstateApp.Core.Application.DTOs.Property;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.Property;
 using RealEstateApp.Core.Domain.Constants;
 using RealEstateApp.Presentation.WebApi.Controllers.v1;
 using RealEstateApp.UnitTests.Common;
@@ -38,20 +37,20 @@ namespace RealEstateApp.UnitTests.Controllers
                 HttpContext = new DefaultHttpContext()
             };
 
-            var sampleItems = new List<PropertyViewModel>
+            var sampleItems = new List<PropertyResponse>
             {
                 new() { Id = 1, Code = "APT001", Name = "Apto 1", Status = PropertyStatus.Available }
             };
 
             _propertyServiceMock
-                .Setup(s => s.GetWithFiltersPagedAsync(It.IsAny<PropertyFilterViewModel>(), false))
-                .ReturnsAsync((PropertyFilterViewModel f, bool _) =>
+                .Setup(s => s.GetWithFiltersPagedAsync(It.IsAny<PropertyFilterRequest>(), false))
+                .ReturnsAsync((PropertyFilterRequest f, bool _) =>
                 {
-                    var (page, pageSize) = PagedResult<PropertyViewModel>.Normalize(f.Page ?? f.PageNumber, f.PageSize);
-                    return PagedResult<PropertyViewModel>.Create(sampleItems, page, pageSize, 120);
+                    var (page, pageSize) = PagedResult<PropertyResponse>.Normalize(f.Page ?? f.PageNumber, f.PageSize);
+                    return PagedResult<PropertyResponse>.Create(sampleItems, page, pageSize, 120);
                 });
 
-            var filter = new PropertyFilterViewModel { Page = 1, PageSize = 200 };
+            var filter = new PropertyFilterRequest { Page = 1, PageSize = 200 };
 
             // Act
             var actionResult = await _controller.GetAsync(filter);
@@ -71,9 +70,9 @@ namespace RealEstateApp.UnitTests.Controllers
         public async Task GetAsync_DebePasarIncludeSoldFalseParaPublico_YIncludeSoldTrueParaAdmin()
         {
             // Arrange
-            var emptyPage = PagedResult<PropertyViewModel>.Create(new List<PropertyViewModel>(), 1, 20, 0);
+            var emptyPage = PagedResult<PropertyResponse>.Create(new List<PropertyResponse>(), 1, 20, 0);
             _propertyServiceMock
-                .Setup(s => s.GetWithFiltersPagedAsync(It.IsAny<PropertyFilterViewModel>(), It.IsAny<bool>()))
+                .Setup(s => s.GetWithFiltersPagedAsync(It.IsAny<PropertyFilterRequest>(), It.IsAny<bool>()))
                 .ReturnsAsync(emptyPage);
 
             // Act 1: Usuario anónimo/público
@@ -81,7 +80,7 @@ namespace RealEstateApp.UnitTests.Controllers
             {
                 HttpContext = new DefaultHttpContext()
             };
-            await _controller.GetAsync(new PropertyFilterViewModel());
+            await _controller.GetAsync(new PropertyFilterRequest());
 
             // Act 2: Usuario Admin
             var adminIdentity = new ClaimsIdentity(
@@ -101,14 +100,14 @@ namespace RealEstateApp.UnitTests.Controllers
                     User = new ClaimsPrincipal(adminIdentity)
                 }
             };
-            await _controller.GetAsync(new PropertyFilterViewModel());
+            await _controller.GetAsync(new PropertyFilterRequest());
 
             // Assert
             _propertyServiceMock.Verify(
-                s => s.GetWithFiltersPagedAsync(It.IsAny<PropertyFilterViewModel>(), false),
+                s => s.GetWithFiltersPagedAsync(It.IsAny<PropertyFilterRequest>(), false),
                 Times.Once);
             _propertyServiceMock.Verify(
-                s => s.GetWithFiltersPagedAsync(It.IsAny<PropertyFilterViewModel>(), true),
+                s => s.GetWithFiltersPagedAsync(It.IsAny<PropertyFilterRequest>(), true),
                 Times.Once);
         }
     }

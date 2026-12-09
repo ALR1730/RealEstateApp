@@ -5,7 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.Document;
+using RealEstateApp.Core.Application.DTOs.Document;
 using RealEstateApp.Core.Domain.Constants;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.Core.Domain.Exceptions;
@@ -40,7 +40,7 @@ namespace RealEstateApp.Core.Application.Services
             _fileValidationService = fileValidationService ?? new FileValidationService();
         }
 
-        public async Task<PropertyDocumentViewModel> UploadAsync(
+        public async Task<PropertyDocumentResponse> UploadAsync(
             int propertyId,
             string documentType,
             string uploadedBy,
@@ -99,7 +99,7 @@ namespace RealEstateApp.Core.Application.Services
             return await ResolvePresignedUrlAsync(document.FileUrl);
         }
 
-        public async Task<List<PropertyDocumentViewModel>> GetByPropertyIdAsync(int propertyId, string currentUserId, bool isAdmin)
+        public async Task<List<PropertyDocumentResponse>> GetByPropertyIdAsync(int propertyId, string currentUserId, bool isAdmin)
         {
             var property = await _propertyRepository.GetByIdAsync(propertyId);
             if (property == null)
@@ -112,7 +112,7 @@ namespace RealEstateApp.Core.Application.Services
             return await MapListWithBatchLookupAsync(documents);
         }
 
-        public async Task<List<PropertyDocumentViewModel>> GetAllAsync()
+        public async Task<List<PropertyDocumentResponse>> GetAllAsync()
         {
             var documents = await _documentRepository.GetAllAsync();
             return await MapListWithBatchLookupAsync(documents);
@@ -151,7 +151,7 @@ namespace RealEstateApp.Core.Application.Services
         /// <summary>
         /// Batch lookup: 1 sola query para todos los uploaders — elimina el N+1 en listados.
         /// </summary>
-        private async Task<List<PropertyDocumentViewModel>> MapListWithBatchLookupAsync(
+        private async Task<List<PropertyDocumentResponse>> MapListWithBatchLookupAsync(
             List<PropertyDocument> documents)
         {
             var uploaderIds = documents
@@ -161,7 +161,7 @@ namespace RealEstateApp.Core.Application.Services
 
             var userDict = await _accountService.GetUsersByIdsAsync(uploaderIds);
 
-            var result = new List<PropertyDocumentViewModel>(documents.Count);
+            var result = new List<PropertyDocumentResponse>(documents.Count);
             foreach (var doc in documents)
             {
                 var vm = MapToViewModel(doc, userDict);
@@ -183,11 +183,11 @@ namespace RealEstateApp.Core.Application.Services
             return string.IsNullOrWhiteSpace(resolved) ? storedKeyOrUrl : resolved;
         }
 
-        private static PropertyDocumentViewModel MapToViewModel(
+        private static PropertyDocumentResponse MapToViewModel(
             PropertyDocument d,
             Dictionary<string, RealEstateApp.Core.Application.DTOs.Account.AccountUserDto> userDict)
         {
-            var vm = new PropertyDocumentViewModel
+            var vm = new PropertyDocumentResponse
             {
                 Id = d.Id,
                 PublicId = d.PublicId,

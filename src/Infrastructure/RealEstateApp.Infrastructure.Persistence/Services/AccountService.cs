@@ -17,7 +17,6 @@ using RealEstateApp.Core.Application.DTOs.Account;
 using RealEstateApp.Core.Application.DTOs.Dashboard;
 using RealEstateApp.Core.Application.Interfaces.Services;
 using RealEstateApp.Core.Application.Settings;
-using RealEstateApp.Core.Application.ViewModels.Account;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.Core.Domain.Enums;
 using RealEstateApp.Core.Domain.Exceptions;
@@ -341,7 +340,7 @@ namespace RealEstateApp.Infrastructure.Persistence.Services
             return Task.CompletedTask;
         }
 
-        public async Task<EditProfileViewModel?> GetProfileAsync(string userId)
+        public async Task<EditProfileRequest?> GetProfileAsync(string userId)
         {
             var user = await _userManager.FindByIdAsync(userId);
             if (user == null) return null;
@@ -354,7 +353,7 @@ namespace RealEstateApp.Infrastructure.Persistence.Services
             var roles = await _userManager.GetRolesAsync(user);
             var role = roles.FirstOrDefault() ?? string.Empty;
 
-            return new EditProfileViewModel
+            return new EditProfileRequest
             {
                 Id = user.Id,
                 FirstName = firstNameClaim,
@@ -367,7 +366,7 @@ namespace RealEstateApp.Infrastructure.Persistence.Services
             };
         }
 
-        public async Task<EditProfileViewModel> UpdateProfileAsync(EditProfileViewModel model)
+        public async Task<EditProfileRequest> UpdateProfileAsync(EditProfileRequest model)
         {
             var user = await _userManager.FindByIdAsync(model.Id);
             if (user == null)
@@ -747,7 +746,7 @@ namespace RealEstateApp.Infrastructure.Persistence.Services
             }
         }
 
-        public async Task<ChangePasswordViewModel> ChangePasswordAsync(ChangePasswordViewModel model)
+        public async Task<ChangePasswordRequest> ChangePasswordAsync(ChangePasswordRequest model)
         {
             if (string.IsNullOrWhiteSpace(model.Id))
             {

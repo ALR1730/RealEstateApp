@@ -9,7 +9,7 @@ using RealEstateApp.Core.Application.DTOs.Dashboard;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Interfaces.Services;
 using RealEstateApp.Core.Application.Services;
-using RealEstateApp.Core.Application.ViewModels.Property;
+using RealEstateApp.Core.Application.DTOs.Property;
 using RealEstateApp.Core.Domain.Constants;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.UnitTests.Common;
@@ -77,7 +77,7 @@ namespace RealEstateApp.UnitTests.Services
         public async Task Add_ShouldRecordInitialPriceHistory_WhenPropertyIsCreated()
         {
             // Arrange
-            var vm = new SavePropertyViewModel
+            var vm = new SavePropertyRequest
             {
                 Name = "Villa Moderna",
                 Price = 250000m,
@@ -134,7 +134,7 @@ namespace RealEstateApp.UnitTests.Services
                 AgentId = "agent-001"
             };
 
-            var updateVm = new SavePropertyViewModel
+            var updateVm = new SavePropertyRequest
             {
                 Id = propertyId,
                 Name = "Apartamento Vista Mar Renovado",
@@ -180,7 +180,7 @@ namespace RealEstateApp.UnitTests.Services
                 AgentId = "agent-002"
             };
 
-            var updateVm = new SavePropertyViewModel
+            var updateVm = new SavePropertyRequest
             {
                 Id = propertyId,
                 Name = "Penthouse Luxury Remodelado",
@@ -223,7 +223,7 @@ namespace RealEstateApp.UnitTests.Services
                 AgentId = "agent-003"
             };
 
-            var updateVm = new SavePropertyViewModel
+            var updateVm = new SavePropertyRequest
             {
                 Id = propertyId,
                 Name = "Casa Familiar con Nuevo Jardín", // Solo cambia nombre
@@ -256,7 +256,7 @@ namespace RealEstateApp.UnitTests.Services
             const decimal tasaCambio = 60.0m; // configurada en el mock del constructor
             const decimal precioEsperadoDOP = precioUSD * tasaCambio; // = 15,000,000 DOP
 
-            var vm = new SavePropertyViewModel
+            var vm = new SavePropertyRequest
             {
                 Name = "Villa en USD",
                 Price = precioUSD,
@@ -310,7 +310,7 @@ namespace RealEstateApp.UnitTests.Services
             };
 
             // Nuevo precio: mismo USD, la tasa del mock siempre devuelve 60
-            var updateVm = new SavePropertyViewModel
+            var updateVm = new SavePropertyRequest
             {
                 Id = propertyId,
                 Name = "Casa de Lujo",
@@ -410,7 +410,7 @@ namespace RealEstateApp.UnitTests.Services
         public async Task Add_ShouldGenerateCorrectPrefixForApartment()
         {
             // Arrange
-            var vm = new SavePropertyViewModel
+            var vm = new SavePropertyRequest
             {
                 Name = "Apartamento Torre 1",
                 Price = 80000m,
@@ -612,7 +612,7 @@ namespace RealEstateApp.UnitTests.Services
                 IsFeatured = false
             };
 
-            var updateVm = new SavePropertyViewModel
+            var updateVm = new SavePropertyRequest
             {
                 Id = propertyId,
                 Name = "Apartamento Estándar",

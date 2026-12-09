@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.Appointment;
+using RealEstateApp.Core.Application.DTOs.Appointment;
 using RealEstateApp.Core.Domain.Entities;
 
 namespace RealEstateApp.Presentation.WebApi.Controllers.v1
@@ -29,7 +29,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// Obtiene las citas del usuario autenticado (Cliente o Agente).
         /// </summary>
         [HttpGet("my-appointments")]
-        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(List<AppointmentViewModel>))]
+        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(List<AppointmentResponse>))]
         public async Task<IActionResult> GetMyAppointmentsAsync()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -52,10 +52,10 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// </summary>
         [Authorize(Roles = "Client")]
         [HttpPost]
-        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(AppointmentViewModel))]
+        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(AppointmentResponse))]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> RequestAppointmentAsync([FromBody] SaveAppointmentViewModel model)
+        public async Task<IActionResult> RequestAppointmentAsync([FromBody] SaveAppointmentRequest model)
         {
             var clientId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(clientId)) return Unauthorized();

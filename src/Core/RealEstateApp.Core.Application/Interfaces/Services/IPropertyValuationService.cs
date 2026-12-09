@@ -1,5 +1,5 @@
 using System.Threading.Tasks;
-using RealEstateApp.Core.Application.ViewModels.Valuation;
+using RealEstateApp.Core.Application.DTOs.Valuation;
 
 namespace RealEstateApp.Core.Application.Interfaces.Services
 {

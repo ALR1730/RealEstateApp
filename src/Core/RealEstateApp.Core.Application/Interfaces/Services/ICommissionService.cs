@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using RealEstateApp.Core.Application.ViewModels.Commission;
+using RealEstateApp.Core.Application.DTOs.Commission;
 
 namespace RealEstateApp.Core.Application.Interfaces.Services
 {
@@ -15,17 +15,17 @@ namespace RealEstateApp.Core.Application.Interfaces.Services
         /// <summary>
         /// Comisiones del agente autenticado.
         /// </summary>
-        Task<List<CommissionViewModel>> GetByAgentAsync(string agentId, bool fetchDetails = true);
+        Task<List<CommissionResponse>> GetByAgentAsync(string agentId, bool fetchDetails = true);
 
         /// <summary>
         /// Resumen de comisiones del agente (total, pendiente, pagada).
         /// </summary>
-        Task<CommissionSummaryViewModel> GetAgentSummaryAsync(string agentId);
+        Task<CommissionSummaryResponse> GetAgentSummaryAsync(string agentId);
 
         /// <summary>
         /// Todas las comisiones del sistema (para el administrador).
         /// </summary>
-        Task<List<CommissionViewModel>> GetAllAsync();
+        Task<List<CommissionResponse>> GetAllAsync();
 
         /// <summary>
         /// Marca una comisión como pagada (acción del administrador).

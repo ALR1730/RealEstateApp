@@ -18,7 +18,7 @@ using Microsoft.Extensions.Logging;
 using Moq;
 using RealEstateApp.Core.Application.DTOs.Payment;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.Subscription;
+using RealEstateApp.Core.Application.DTOs.Subscription;
 using RealEstateApp.Presentation.WebApi.Controllers.v1;
 using Xunit;
 
@@ -210,7 +210,7 @@ namespace RealEstateApp.UnitTests.Controllers
             const string userId = "agent-paid-1";
             const string key = "upgrade-paid-001";
             var requestHash = new string('c', 64);
-            var plan = new SubscriptionPlanViewModel
+            var plan = new SubscriptionPlanResponse
             {
                 Id = 2,
                 Name = "Pro",
@@ -218,7 +218,7 @@ namespace RealEstateApp.UnitTests.Controllers
                 MaxActiveProperties = 25,
                 IsActive = true
             };
-            var activeSub = new AgentSubscriptionViewModel
+            var activeSub = new AgentSubscriptionResponse
             {
                 Id = 10,
                 AgentId = userId,
@@ -284,7 +284,7 @@ namespace RealEstateApp.UnitTests.Controllers
             const string userId = "agent-free-1";
             const string key = "upgrade-free-001";
             var requestHash = new string('d', 64);
-            var freePlan = new SubscriptionPlanViewModel
+            var freePlan = new SubscriptionPlanResponse
             {
                 Id = 1,
                 Name = "Básico",
@@ -301,7 +301,7 @@ namespace RealEstateApp.UnitTests.Controllers
             _subscriptionServiceMock.Setup(s => s.SubscribeAgentAsync(userId, 1)).ReturnsAsync(true);
             _subscriptionServiceMock
                 .Setup(s => s.GetCurrentSubscriptionByAgentIdAsync(userId))
-                .ReturnsAsync(new AgentSubscriptionViewModel { Id = 1, AgentId = userId, SubscriptionPlanId = 1, PlanName = "Básico" });
+                .ReturnsAsync(new AgentSubscriptionResponse { Id = 1, AgentId = userId, SubscriptionPlanId = 1, PlanName = "Básico" });
 
             var controller = CreateSubscriptionsController(userId: userId, idempotencyKey: key);
             var request = new SubscriptionsController.UpgradeSubscriptionRequest { PlanId = 1 };
@@ -331,7 +331,7 @@ namespace RealEstateApp.UnitTests.Controllers
             _idempotencyServiceMock
                 .Setup(s => s.TryGetAsync(key, userId, It.IsAny<string>(), requestHash))
                 .ReturnsAsync(new IdempotencyLookupResult { Found = false });
-            _subscriptionServiceMock.Setup(s => s.GetPlanByIdAsync(2)).ReturnsAsync(new SubscriptionPlanViewModel
+            _subscriptionServiceMock.Setup(s => s.GetPlanByIdAsync(2)).ReturnsAsync(new SubscriptionPlanResponse
             {
                 Id = 2,
                 Name = "Pro",

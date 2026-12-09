@@ -10,7 +10,6 @@ using Microsoft.AspNetCore.Mvc;
 using RealEstateApp.Core.Application.DTOs.Common;
 using RealEstateApp.Core.Application.DTOs.Property;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.Property;
 using RealEstateApp.Core.Domain.Constants;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.Presentation.WebApi.Models.Requests;
@@ -39,11 +38,11 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// </summary>
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(PagedResult<PropertyDto>))]
-        public async Task<IActionResult> GetAsync([FromQuery] PropertyFilterViewModel? filter)
+        public async Task<IActionResult> GetAsync([FromQuery] PropertyFilterRequest? filter)
         {
             var isAgentOrAdmin = User?.Identity != null && User.Identity.IsAuthenticated && (User.IsInRole("Agent") || User.IsInRole("Admin") || User.IsInRole("Developer"));
             var pagedResult = await _propertyService.GetWithFiltersPagedAsync(
-                filter ?? new PropertyFilterViewModel(),
+                filter ?? new PropertyFilterRequest(),
                 includeSold: isAgentOrAdmin);
 
             var propertyDtos = _mapper.Map<List<PropertyDto>>(pagedResult.Items);
@@ -124,7 +123,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         [Authorize(Roles = "Agent")]
         [HttpPost]
         [Consumes("multipart/form-data")]
-        [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(SavePropertyViewModel))]
+        [ProducesResponseType(StatusCodes.Status201Created, Type = typeof(SavePropertyRequest))]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> CreateAsync([FromForm] SavePropertyFormRequest request)
         {

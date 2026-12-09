@@ -6,7 +6,7 @@ using RealEstateApp.Core.Application.DTOs.Account;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Interfaces.Services;
 using RealEstateApp.Core.Application.Services;
-using RealEstateApp.Core.Application.ViewModels.Property;
+using RealEstateApp.Core.Application.DTOs.Property;
 using RealEstateApp.Core.Domain.Constants;
 using RealEstateApp.Core.Domain.Entities;
 using Xunit;
@@ -42,9 +42,9 @@ namespace RealEstateApp.UnitTests.Services
         public async Task EnrichPropertiesWithCurrencyAsync_DebeCalcularPreciosEnDOPYUSD()
         {
             // Arrange
-            var viewModels = new List<PropertyViewModel>
+            var viewModels = new List<PropertyResponse>
             {
-                new PropertyViewModel { Id = 1, Price = 100000m, Currency = CurrencyConstants.USD }
+                new PropertyResponse { Id = 1, Price = 100000m, Currency = CurrencyConstants.USD }
             };
 
             _priceHistoryRepoMock.Setup(r => r.GetLatestByPropertyIdAsync(1))
@@ -63,7 +63,7 @@ namespace RealEstateApp.UnitTests.Services
         public async Task EnrichPriceDropAsync_DebeDetectarRebaja_CuandoUltimoPrecioEsMenor()
         {
             // Arrange
-            var vm = new PropertyViewModel { Id = 5, Price = 90000m };
+            var vm = new PropertyResponse { Id = 5, Price = 90000m };
             var history = new PropertyPriceHistory
             {
                 PropertyId = 5,
@@ -88,9 +88,9 @@ namespace RealEstateApp.UnitTests.Services
         public async Task EnrichAgentNamesAsync_DebePoblarNombreCompletoDelAgente()
         {
             // Arrange
-            var viewModels = new List<PropertyViewModel>
+            var viewModels = new List<PropertyResponse>
             {
-                new PropertyViewModel { Id = 1, AgentId = "agent-42" }
+                new PropertyResponse { Id = 1, AgentId = "agent-42" }
             };
 
             var userDict = new Dictionary<string, AccountUserDto>

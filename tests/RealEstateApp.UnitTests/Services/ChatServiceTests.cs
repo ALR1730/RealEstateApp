@@ -6,7 +6,7 @@ using FluentAssertions;
 using Moq;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Services;
-using RealEstateApp.Core.Application.ViewModels.Chat;
+using RealEstateApp.Core.Application.DTOs.Chat;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.UnitTests.Common;
 using Xunit;
@@ -40,7 +40,7 @@ namespace RealEstateApp.UnitTests.Services
             _propertyRepoMock.Setup(r => r.GetByIdAsync(10))
                 .ReturnsAsync(property);
 
-            var vm = new SaveChatViewModel
+            var vm = new SaveChatRequest
             {
                 PropertyId = 10,
                 RecipientId = "agent-10",

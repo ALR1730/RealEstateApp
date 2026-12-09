@@ -5,13 +5,13 @@ using FluentAssertions;
 using Moq;
 using RealEstateApp.Core.Application.Interfaces.Services;
 using RealEstateApp.Core.Application.Services;
-using RealEstateApp.Core.Application.ViewModels.Property;
+using RealEstateApp.Core.Application.DTOs.Property;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.UnitTests.Common;
 using Xunit;
-using ImprovementVM = RealEstateApp.Core.Application.ViewModels.Improvement.ImprovementViewModel;
-using PropertyTypeVM = RealEstateApp.Core.Application.ViewModels.PropertyType.PropertyTypeViewModel;
-using SaleTypeVM = RealEstateApp.Core.Application.ViewModels.SaleType.SaleTypeViewModel;
+using ImprovementVM = RealEstateApp.Core.Application.DTOs.Improvement.ImprovementResponse;
+using PropertyTypeVM = RealEstateApp.Core.Application.DTOs.PropertyType.PropertyTypeResponse;
+using SaleTypeVM = RealEstateApp.Core.Application.DTOs.SaleType.SaleTypeResponse;
 
 namespace RealEstateApp.UnitTests.Services
 {
@@ -156,7 +156,7 @@ namespace RealEstateApp.UnitTests.Services
         {
             // Arrange
             var query = "Villa en Punta Cana con piscina";
-            var mockProperties = new List<PropertyViewModel>
+            var mockProperties = new List<PropertyResponse>
             {
                 new()
                 {
@@ -171,7 +171,7 @@ namespace RealEstateApp.UnitTests.Services
                 }
             };
 
-            _propertyServiceMock.Setup(p => p.GetAllWithFilters(It.IsAny<PropertyFilterViewModel>()))
+            _propertyServiceMock.Setup(p => p.GetAllWithFilters(It.IsAny<PropertyFilterRequest>()))
                 .ReturnsAsync(mockProperties);
 
             // Act

@@ -6,7 +6,7 @@ using FluentAssertions;
 using Moq;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Services;
-using RealEstateApp.Core.Application.ViewModels.LeadPipeline;
+using RealEstateApp.Core.Application.DTOs.LeadPipeline;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.Core.Domain.Exceptions;
 using RealEstateApp.UnitTests.Common;

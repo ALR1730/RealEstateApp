@@ -7,7 +7,7 @@ using FluentAssertions;
 using Moq;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Services;
-using RealEstateApp.Core.Application.ViewModels.Chat;
+using RealEstateApp.Core.Application.DTOs.Chat;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.Core.Domain.Exceptions;
 using RealEstateApp.Presentation.WebApi.Hubs;
@@ -70,7 +70,7 @@ namespace RealEstateApp.UnitTests.Hubs
             var property = new Property { Id = 10, AgentId = "agent-owner" };
             _propertyRepoMock.Setup(r => r.GetByIdAsync(10)).ReturnsAsync(property);
 
-            var vm = new SaveChatViewModel
+            var vm = new SaveChatRequest
             {
                 PropertyId = 10,
                 RecipientId = "agent-owner",
@@ -92,7 +92,7 @@ namespace RealEstateApp.UnitTests.Hubs
             var property = new Property { Id = 10, AgentId = "agent-owner" };
             _propertyRepoMock.Setup(r => r.GetByIdAsync(10)).ReturnsAsync(property);
 
-            var vm = new SaveChatViewModel
+            var vm = new SaveChatRequest
             {
                 PropertyId = 10,
                 RecipientId = "agent-owner",
@@ -114,7 +114,7 @@ namespace RealEstateApp.UnitTests.Hubs
             var property = new Property { Id = 10, AgentId = "agent-owner" };
             _propertyRepoMock.Setup(r => r.GetByIdAsync(10)).ReturnsAsync(property);
 
-            var vm = new SaveChatViewModel
+            var vm = new SaveChatRequest
             {
                 PropertyId = 10,
                 RecipientId = "attacker-recipient",
@@ -135,7 +135,7 @@ namespace RealEstateApp.UnitTests.Hubs
             // Arrange
             _propertyRepoMock.Setup(r => r.GetByIdAsync(999)).ReturnsAsync((Property?)null);
 
-            var vm = new SaveChatViewModel
+            var vm = new SaveChatRequest
             {
                 PropertyId = 999,
                 RecipientId = "agent-owner",
@@ -158,7 +158,7 @@ namespace RealEstateApp.UnitTests.Hubs
             _propertyRepoMock.Setup(r => r.GetByIdAsync(10)).ReturnsAsync(property);
 
             var maxAllowedMessage = new string('x', 2000);
-            var vm = new SaveChatViewModel
+            var vm = new SaveChatRequest
             {
                 PropertyId = 10,
                 RecipientId = "agent-owner",
@@ -185,7 +185,7 @@ namespace RealEstateApp.UnitTests.Hubs
             var property = new Property { Id = 10, AgentId = "agent-owner" };
             _propertyRepoMock.Setup(r => r.GetByIdAsync(10)).ReturnsAsync(property);
 
-            var vm = new SaveChatViewModel
+            var vm = new SaveChatRequest
             {
                 PropertyId = 10,
                 RecipientId = "client-1",
