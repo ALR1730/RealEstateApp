@@ -88,6 +88,8 @@ jobs:
             -e UseInMemoryDatabase=true \
             -e SeedInitialData=false \
             -e EnableSwaggerInProduction=false \
+            -e Storage__AllowLocalFallbackInProduction=true \
+            -e Payments__AllowDemoModeInProduction=true \
             -e RENDER=true \
             -e RENDER_EXTERNAL_HOSTNAME=realestateapp-api.onrender.com \
             -e "JWTSettings__Key=ci-smoke-test-jwt-signing-key-32-chars-min!" \
@@ -137,6 +139,10 @@ jobs:
               assert "@t" in obj or "Timestamp" in obj, f"Line {idx} missing timestamp: {line}"
           print(f"Verified {len(lines)} valid Serilog JSON lines.")
           PY
+
+      - name: Dump Smoke Container Logs on Failure
+        if: failure()
+        run: docker logs api-smoke || true
 
       - name: Cleanup Smoke Container
         if: always()
