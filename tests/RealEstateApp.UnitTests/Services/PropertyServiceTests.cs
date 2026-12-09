@@ -62,11 +62,11 @@ namespace RealEstateApp.UnitTests.Services
                 _propertyTypeRepositoryMock.Object,
                 _propertyImprovementRepositoryMock.Object,
                 _priceHistoryRepositoryMock.Object,
-                _fileStorageServiceMock.Object,
-                _currencyServiceMock.Object,
                 _savedSearchServiceMock.Object,
                 _subscriptionServiceMock.Object,
-                _accountServiceMock.Object,
+                new PropertyImageService(_propertyImageRepositoryMock.Object, _fileStorageServiceMock.Object),
+                new PropertyEnrichmentService(_currencyServiceMock.Object, _accountServiceMock.Object, _priceHistoryRepositoryMock.Object),
+                _currencyServiceMock.Object,
                 _mapper
             );
         }

@@ -426,11 +426,11 @@ namespace RealEstateApp.UnitTests.Services
                 propertyTypeRepositoryMock.Object,
                 propertyImprovementRepositoryMock.Object,
                 priceHistoryRepositoryMock.Object,
-                fileStorageServiceMock.Object,
-                currencyServiceMock.Object,
                 savedSearchServiceMock.Object,
                 subscriptionServiceMock.Object,
-                accountServiceMock.Object,
+                new PropertyImageService(propertyImageRepositoryMock.Object, fileStorageServiceMock.Object),
+                new PropertyEnrichmentService(currencyServiceMock.Object, accountServiceMock.Object, priceHistoryRepositoryMock.Object),
+                currencyServiceMock.Object,
                 mapper);
         }
 

@@ -128,6 +128,12 @@ jobs:
           echo "Unauthenticated refresh status: $refresh_status"
           test "$refresh_status" = "401"
 
+          curl --fail -sS \
+            -H "Host: realestateapp-api.onrender.com" \
+            -H "X-Forwarded-Proto: https" \
+            "http://127.0.0.1:8080/api/v1/properties?page=1&pageSize=2" | tee /tmp/properties-smoke.json
+          grep -q '"items"' /tmp/properties-smoke.json
+
           docker logs api-smoke > /tmp/api-smoke.log
           python3 - <<'PY'
           import json

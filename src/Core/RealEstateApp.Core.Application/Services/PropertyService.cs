@@ -69,38 +69,6 @@ namespace RealEstateApp.Core.Application.Services
             _logger = logger ?? NullLogger<PropertyService>.Instance;
         }
 
-        /// <summary>
-        /// Constructor sobrecargado para retrocompatibilidad total con pruebas unitarias existentes.
-        /// </summary>
-        public PropertyService(
-            IPropertyRepository propertyRepository,
-            IPropertyImageRepository propertyImageRepository,
-            IPropertyTypeRepository propertyTypeRepository,
-            IPropertyImprovementRepository propertyImprovementRepository,
-            IPropertyPriceHistoryRepository priceHistoryRepository,
-            IFileStorageService fileStorageService,
-            ICurrencyService currencyService,
-            ISavedSearchService savedSearchService,
-            ISubscriptionService subscriptionService,
-            IAccountService accountService,
-            IMapper mapper,
-            ILogger<PropertyService>? logger = null)
-            : this(
-                propertyRepository,
-                propertyImageRepository,
-                propertyTypeRepository,
-                propertyImprovementRepository,
-                priceHistoryRepository,
-                savedSearchService,
-                subscriptionService,
-                new PropertyImageService(propertyImageRepository, fileStorageService),
-                new PropertyEnrichmentService(currencyService, accountService, priceHistoryRepository),
-                currencyService,
-                mapper,
-                logger)
-        {
-        }
-
         public async Task<List<PropertyViewModel>> GetAllViewModel()
         {
             var properties = await _propertyRepository.GetAllAsync();
