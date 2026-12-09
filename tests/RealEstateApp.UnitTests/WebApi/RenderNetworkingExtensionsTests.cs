@@ -187,6 +187,27 @@ public class RenderNetworkingExtensionsTests
         options.AllowedHosts.Should().Contain("127.0.0.1");
     }
 
+    [Fact]
+    public void AddRenderHostFiltering_NoDebeFallar_CuandoAllowedHostsPrevioEsUnArregloSoloLectura()
+    {
+        // Arrange
+        var configuration = BuildConfiguration(("AllowedHosts", "api.realestateapp.com"));
+        var services = new ServiceCollection();
+        services.AddOptions();
+        services.Configure<HostFilteringOptions>(opts => opts.AllowedHosts = ["api.realestateapp.com"]);
+        services.AddRenderHostFiltering(configuration, "realestateapp-api-g8h1.onrender.com");
+
+        using var provider = services.BuildServiceProvider();
+
+        // Act
+        var options = provider.GetRequiredService<IOptions<HostFilteringOptions>>().Value;
+
+        // Assert
+        options.AllowedHosts.Should().Contain("realestateapp-api-g8h1.onrender.com");
+        options.AllowedHosts.Should().Contain("localhost");
+        options.AllowedHosts.Should().Contain("127.0.0.1");
+    }
+
     [Theory]
     [InlineData("true", null, null)]
     [InlineData(null, "realestateapp-api-g8h1.onrender.com", null)]

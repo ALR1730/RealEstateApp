@@ -141,11 +141,7 @@ namespace RealEstateApp.Presentation.WebApi.Extensions
                     ?? Environment.GetEnvironmentVariable("RENDER_EXTERNAL_HOSTNAME");
 
                 var resolvedHosts = ResolveAllowedHosts(configuration["AllowedHosts"], effectiveRenderHost);
-                options.AllowedHosts.Clear();
-                foreach (var host in resolvedHosts)
-                {
-                    options.AllowedHosts.Add(host);
-                }
+                options.AllowedHosts = resolvedHosts.ToList();
             });
 
             return services;
