@@ -55,7 +55,7 @@ namespace RealEstateApp.UnitTests.Controllers
             upgradeMethod.Should().NotBeNull();
 
             var httpPost = upgradeMethod!.GetCustomAttribute<HttpPostAttribute>();
-            var authorize = upgradeMethod.GetCustomAttribute<AuthorizeAttribute>();
+            var authorize = upgradeMethod!.GetCustomAttribute<AuthorizeAttribute>();
 
             // Act - Verificar constructor retrocompatible de un parámetro
             var legacyController = new SubscriptionsController(_subscriptionServiceMock.Object);

@@ -74,7 +74,7 @@ namespace RealEstateApp.UnitTests.Controllers
                 return Array.Empty<SetCookieHeaderValue>();
             }
 
-            return SetCookieHeaderValue.ParseList(values.ToArray());
+            return SetCookieHeaderValue.ParseList(values.OfType<string>().ToArray());
         }
 
         [Fact]

@@ -50,6 +50,7 @@ export interface User {
   phone?: string;
   phoneNumber?: string;
   photoUrl?: string;
+  profilePictureUrl?: string;
   propertiesCount?: number;
 }
 
