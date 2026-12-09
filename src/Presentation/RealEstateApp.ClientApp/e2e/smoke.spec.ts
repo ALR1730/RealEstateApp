@@ -1,84 +1,44 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures/testFixtures';
+import { installDefaultPublicApiMocks } from './fixtures/apiMocks';
 
-test.describe('RealEstateApp SPA — Smoke E2E', () => {
+test.describe('Suite 1 — Smoke E2E @smoke', () => {
   test.beforeEach(async ({ page }) => {
     if (!process.env.PLAYWRIGHT_BASE_URL) {
-      await page.route('**/api/v1/**', async (route) => {
-        const url = route.request().url();
-        if (url.includes('/currency/rates')) {
-          return route.fulfill({
-            status: 200,
-            contentType: 'application/json',
-            body: JSON.stringify({ base: 'USD', target: 'DOP', exchangeRate: 58.5 }),
-          });
-        }
-        if (url.includes('/properties')) {
-          return route.fulfill({
-            status: 200,
-            contentType: 'application/json',
-            body: JSON.stringify({
-              items: [],
-              page: 1,
-              pageSize: 6,
-              totalCount: 0,
-              totalPages: 0,
-              hasPreviousPage: false,
-              hasNextPage: false,
-            }),
-          });
-        }
-        return route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify([]),
-        });
-      });
+      await installDefaultPublicApiMocks(page);
     }
   });
 
-  test('carga la página de inicio sin errores no capturados', async ({ page }) => {
-    const pageErrors: string[] = [];
-    page.on('pageerror', (err) => pageErrors.push(err.message));
-
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-
-    await expect(
-      page.getByRole('heading', { name: /República Dominicana/i })
-    ).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByRole('button', { name: /Búsqueda Rápida/i })).toBeVisible();
-    expect(pageErrors).toEqual([]);
+  test('TC-SMK-001: carga la página de inicio sin errores no capturados y hero visible', async ({
+    homePage,
+  }) => {
+    await homePage.goto();
+    await homePage.assertHeroVisible();
   });
 
-  test('renderiza el formulario de login y permite autocompletado rápido', async ({ page }) => {
-    await page.goto('/login', { waitUntil: 'domcontentloaded' });
+  test('TC-SMK-002: renderiza /login y permite autocompletado rápido de demostración', async ({
+    loginPage,
+  }) => {
+    await loginPage.goto();
 
-    await expect(page.getByRole('heading', { name: /Iniciar Sesión/i })).toBeVisible({
-      timeout: 15_000,
-    });
+    await expect(loginPage.heading()).toBeVisible({ timeout: 15_000 });
+    await expect(loginPage.emailInput()).toBeVisible();
+    await expect(loginPage.passwordInput()).toBeVisible();
+    await expect(loginPage.submitButton()).toBeVisible();
 
-    const emailInput = page.getByPlaceholder('ejemplo@realestate.com');
-    const passwordInput = page.getByPlaceholder('••••••••');
+    await loginPage.clickDemoRole(/client@realestate\.com/i);
 
-    await expect(emailInput).toBeVisible();
-    await expect(passwordInput).toBeVisible();
-    await expect(page.getByRole('button', { name: /Entrar a la Plataforma/i })).toBeVisible();
-
-    await page.getByRole('button', { name: /client@realestate\.com/i }).click();
-    await expect(emailInput).toHaveValue('client@realestate.com');
-    await expect(passwordInput).toHaveValue('Client123!');
+    await expect(loginPage.emailInput()).toHaveValue('client@realestate.com');
+    await expect(loginPage.passwordInput()).toHaveValue('Client123!');
   });
 
-  test('renderiza el simulador hipotecario en RD$ y actualiza el inicial', async ({ page }) => {
-    await page.goto('/simulator', { waitUntil: 'domcontentloaded' });
+  test('TC-SMK-003: renderiza el simulador hipotecario en RD$ y recalcula con inicial de 30%', async ({
+    simulatorPage,
+  }) => {
+    await simulatorPage.goto();
+    await simulatorPage.assertLoaded();
 
-    await expect(
-      page.getByRole('heading', { name: /Simulador de Préstamos Hipotecarios en RD\$/i })
-    ).toBeVisible({ timeout: 15_000 });
-    await expect(
-      page.getByRole('heading', { name: /Simulador Hipotecario/i })
-    ).toBeVisible();
-
-    await page.getByRole('button', { name: '30%', exact: true }).click();
-    await expect(page.getByText(/Inicial \(30%\)/i)).toBeVisible();
+    await simulatorPage.selectDownPaymentPreset(30);
+    await simulatorPage.assertDownPaymentLabel(30);
+    await simulatorPage.assertNoNaNValues();
   });
 });
