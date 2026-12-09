@@ -160,7 +160,7 @@ describe('AuthContext (sesión en memoria, refresh silencioso y sin localStorage
 
   it('logout limpia el token en memoria y llama a authService.revokeSession', async () => {
     vi.spyOn(authService, 'refreshSession').mockResolvedValue(buildAuthResponse({ jwToken: 'active-jwt' }));
-    vi.spyOn(authService, 'getProfile').mockResolvedValue(null);
+    vi.spyOn(authService, 'getProfile').mockResolvedValue({});
     const revokeSpy = vi.spyOn(authService, 'revokeSession').mockResolvedValue(undefined);
 
     const { result } = renderHook(() => useAuth(), { wrapper });

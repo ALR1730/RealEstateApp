@@ -5,6 +5,7 @@ import { formatDate } from '../../utils/formatters';
 import { Loader } from '../../components/common/Loader';
 import { FileText, Trash2, Download, Image as ImageIcon, RefreshCw, Building2 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { logger } from '../../utils/logger';
 
 function formatSize(bytes: number): string {
   if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -46,7 +47,7 @@ export const AdminDocumentsPage: React.FC = () => {
       const data = await documentsService.getAll();
       setDocuments(data || []);
     } catch (err) {
-      console.error("Error loading documents:", err);
+      logger.error("Error loading documents:", err);
     } finally {
       setIsLoading(false);
     }
@@ -58,7 +59,7 @@ export const AdminDocumentsPage: React.FC = () => {
         const data = await documentsService.getAll();
         setDocuments(data || []);
       } catch (err) {
-        console.error("Error loading documents:", err);
+        logger.error("Error loading documents:", err);
       } finally {
         setIsLoading(false);
       }
@@ -74,7 +75,7 @@ export const AdminDocumentsPage: React.FC = () => {
       await documentsService.remove(doc.id);
       await loadAll();
     } catch (err) {
-      console.error("Error deleting document:", err);
+      logger.error("Error deleting document:", err);
       alert(t('admin.docs.errorDeleting', "Error al eliminar el documento."));
     }
   };

@@ -4,6 +4,7 @@ import { appointmentsService } from '../../api/services';
 import { getApiErrorMessage } from '../../utils/formatters';
 import { Modal } from '../common/Modal';
 import { Calendar, Clock, CheckCircle, Send } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 interface AppointmentModalProps {
   isOpen: boolean;
@@ -58,7 +59,7 @@ export const AppointmentModal: React.FC<AppointmentModalProps> = ({
         setSuccess(false);
       }, 2000);
     } catch (err: unknown) {
-      console.error("Error booking appointment:", err);
+      logger.error("Error booking appointment:", err);
       setError(getApiErrorMessage(err, "No se pudo agendar la cita. Intente de nuevo."));
     } finally {
       setIsSubmitting(false);

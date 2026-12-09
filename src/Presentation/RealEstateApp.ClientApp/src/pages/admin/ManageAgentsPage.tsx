@@ -14,6 +14,7 @@ import {
   Search
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { logger } from '../../utils/logger';
 
 interface AgentUser extends User {
   isActive?: boolean;
@@ -36,14 +37,14 @@ export const ManageAgentsPage: React.FC = () => {
       const data = await adminService.getAgents();
       setAgents(data || []);
     } catch (err: unknown) {
-      console.error("Error loading agents:", getApiErrorMessage(err));
+      logger.error("Error loading agents:", getApiErrorMessage(err));
     } finally {
       setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    Promise.resolve().then(() => loadAgents()).catch(console.error);
+    Promise.resolve().then(() => loadAgents()).catch(logger.error);
   }, []);
 
   const handleToggleStatus = async (agentId: string, currentStatus: boolean) => {
@@ -51,7 +52,7 @@ export const ManageAgentsPage: React.FC = () => {
       await adminService.toggleAgentStatus(agentId, !currentStatus);
       loadAgents();
     } catch (err) {
-      console.error("Error toggling agent status:", err);
+      logger.error("Error toggling agent status:", err);
     }
   };
 
@@ -61,7 +62,7 @@ export const ManageAgentsPage: React.FC = () => {
       await adminService.deleteAgent(agentId);
       loadAgents();
     } catch (err) {
-      console.error("Error deleting agent:", err);
+      logger.error("Error deleting agent:", err);
     }
   };
 
@@ -78,7 +79,7 @@ export const ManageAgentsPage: React.FC = () => {
       await loadAgents();
       alert(t('admin.agents.reassignSuccess', "¡Cartera de propiedades reasignada exitosamente!"));
     } catch (err: unknown) {
-      console.error("Error reassigning properties:", err);
+      logger.error("Error reassigning properties:", err);
       alert(getApiErrorMessage(err, t('admin.agents.reassignError', "Error al reasignar cartera.")));
     } finally {
       setIsReassigning(false);
@@ -166,7 +167,7 @@ export const ManageAgentsPage: React.FC = () => {
                       
                       {/* Toggle Status Button */}
                       <button
-                        onClick={() => handleToggleStatus(agent.id, agent.isActive)}
+                        onClick={() => handleToggleStatus(agent.id, agent.isActive ?? false)}
                         className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl font-bold text-xs transition-all ${
                           agent.isActive
                             ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200 dark:border-amber-800/50'

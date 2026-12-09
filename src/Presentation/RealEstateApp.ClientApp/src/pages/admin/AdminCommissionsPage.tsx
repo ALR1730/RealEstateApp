@@ -6,6 +6,7 @@ import { Badge } from '../../components/common/Badge';
 import { Loader } from '../../components/common/Loader';
 import { Wallet, CheckCircle2, RefreshCw } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { logger } from '../../utils/logger';
 
 export const AdminCommissionsPage: React.FC = () => {
   const { t, language } = useLanguage();
@@ -18,7 +19,7 @@ export const AdminCommissionsPage: React.FC = () => {
       const data = await commissionsService.getAll();
       setCommissions(data || []);
     } catch (err) {
-      console.error("Error loading commissions:", err);
+      logger.error("Error loading commissions:", err);
     } finally {
       setIsLoading(false);
     }
@@ -30,7 +31,7 @@ export const AdminCommissionsPage: React.FC = () => {
         const data = await commissionsService.getAll();
         setCommissions(data || []);
       } catch (err) {
-        console.error("Error loading commissions:", err);
+        logger.error("Error loading commissions:", err);
       } finally {
         setIsLoading(false);
       }
@@ -45,7 +46,7 @@ export const AdminCommissionsPage: React.FC = () => {
       await commissionsService.markAsPaid(id);
       await loadAll();
     } catch (err) {
-      console.error("Error marking commission as paid:", err);
+      logger.error("Error marking commission as paid:", err);
       alert(t('admin.commissions.errorUpdating', "Error al actualizar la comisión."));
     } finally {
       setIsUpdating(null);

@@ -13,6 +13,7 @@ import {
   Search 
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { logger } from '../../utils/logger';
 
 interface AdminUser extends User {
   isActive?: boolean;
@@ -30,14 +31,14 @@ export const ManageAdminsPage: React.FC = () => {
       const data = await adminService.getAdmins();
       setAdmins(data || []);
     } catch (err: unknown) {
-      console.error("Error loading admins:", getApiErrorMessage(err));
+      logger.error("Error loading admins:", getApiErrorMessage(err));
     } finally {
       setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    Promise.resolve().then(() => loadAdmins()).catch(console.error);
+    Promise.resolve().then(() => loadAdmins()).catch(logger.error);
   }, []);
 
   const handleToggleStatus = async (userId: string, currentStatus: boolean) => {
@@ -45,7 +46,7 @@ export const ManageAdminsPage: React.FC = () => {
       await adminService.toggleAdminStatus(userId, !currentStatus);
       loadAdmins();
     } catch (err: unknown) {
-      console.error("Error toggling admin status:", getApiErrorMessage(err));
+      logger.error("Error toggling admin status:", getApiErrorMessage(err));
     }
   };
 

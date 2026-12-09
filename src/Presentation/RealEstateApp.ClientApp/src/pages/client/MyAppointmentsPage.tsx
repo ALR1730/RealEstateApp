@@ -6,6 +6,7 @@ import { Badge } from '../../components/common/Badge';
 import { Loader } from '../../components/common/Loader';
 import { Calendar, Clock, XCircle, ExternalLink } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { logger } from '../../utils/logger';
 
 export const MyAppointmentsPage: React.FC = () => {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
@@ -16,14 +17,14 @@ export const MyAppointmentsPage: React.FC = () => {
       const data = await appointmentsService.getMyAppointments();
       setAppointments(data || []);
     } catch (err) {
-      console.error("Error loading appointments:", err);
+      logger.error("Error loading appointments:", err);
     } finally {
       setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    Promise.resolve().then(() => loadAppointments()).catch(console.error);
+    Promise.resolve().then(() => loadAppointments()).catch(logger.error);
   }, []);
 
   const handleCancel = async (id: string) => {
@@ -32,7 +33,7 @@ export const MyAppointmentsPage: React.FC = () => {
       await appointmentsService.cancelAppointment(id, "Cancelado por el cliente");
       loadAppointments();
     } catch (err) {
-      console.error("Error cancelling appointment:", err);
+      logger.error("Error cancelling appointment:", err);
     }
   };
 

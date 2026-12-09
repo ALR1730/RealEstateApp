@@ -6,6 +6,7 @@ import { Loader } from '../../components/common/Loader';
 import { Modal } from '../../components/common/Modal';
 import { Layers, Plus, Edit2, Trash2 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { logger } from '../../utils/logger';
 
 function getSaleTypeName(name: string, language: string): string {
   if (language !== 'en' || !name) return name;
@@ -39,14 +40,14 @@ export const ManageSaleTypesPage: React.FC = () => {
       const data = await catalogsService.getSaleTypes();
       setTypes(data || []);
     } catch (err) {
-      console.error("Error loading sale types:", err);
+      logger.error("Error loading sale types:", err);
     } finally {
       setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    Promise.resolve().then(() => loadTypes()).catch(console.error);
+    Promise.resolve().then(() => loadTypes()).catch(logger.error);
   }, []);
 
   const handleOpenCreate = () => {
@@ -79,7 +80,7 @@ export const ManageSaleTypesPage: React.FC = () => {
       setDeleteConfirmType(null);
       loadTypes();
     } catch (err: unknown) {
-      console.error("Error deleting sale type:", err);
+      logger.error("Error deleting sale type:", err);
       setDeleteError(getApiErrorMessage(err, t('admin.saleType.deleteError', "No se puede eliminar este tipo de venta porque tiene propiedades asociadas.")));
     } finally {
       setIsDeleting(false);
@@ -99,7 +100,7 @@ export const ManageSaleTypesPage: React.FC = () => {
       setModalOpen(false);
       loadTypes();
     } catch (err: unknown) {
-      console.error("Error saving sale type:", err);
+      logger.error("Error saving sale type:", err);
       setSaveError(getApiErrorMessage(err, t('admin.saleType.saveError', 'Error al guardar el tipo de venta.')));
     } finally {
       setIsSubmitting(false);

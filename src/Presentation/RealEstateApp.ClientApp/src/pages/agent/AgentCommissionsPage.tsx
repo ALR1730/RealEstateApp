@@ -6,6 +6,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { Badge } from '../../components/common/Badge';
 import { Loader } from '../../components/common/Loader';
 import { Wallet, TrendingUp, CheckCircle2, Clock, Percent } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 export const AgentCommissionsPage: React.FC = () => {
   const { t } = useLanguage();
@@ -23,7 +24,7 @@ export const AgentCommissionsPage: React.FC = () => {
         setCommissions(commissionsData || []);
         setSummary(summaryData || null);
       } catch (err) {
-        console.error("Error loading commissions:", err);
+        logger.error("Error loading commissions:", err);
       } finally {
         setIsLoading(false);
       }

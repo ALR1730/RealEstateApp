@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { getApiErrorMessage } from '../../utils/formatters';
 import { Building2, LogIn, Key, Mail, ShieldAlert, Sparkles, User, UserCheck, Code } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 export const LoginPage: React.FC = () => {
   const { login } = useAuth();
@@ -36,7 +37,7 @@ export const LoginPage: React.FC = () => {
       else if (roles.includes('Owner')) navigate('/owner');
       else navigate('/client');
     } catch (err: unknown) {
-      console.error("Login error:", err);
+      logger.error("Login error:", err);
       setError(getApiErrorMessage(err, t('login.serverError', 'Error al conectar con el servidor.')));
     } finally {
       setIsLoading(false);

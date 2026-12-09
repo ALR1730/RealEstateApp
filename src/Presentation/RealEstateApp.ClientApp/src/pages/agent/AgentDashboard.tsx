@@ -33,6 +33,7 @@ import {
   YAxis,
   CartesianGrid,
 } from 'recharts';
+import { logger } from '../../utils/logger';
 
 export const AgentDashboard: React.FC = () => {
   const { user } = useAuth();
@@ -89,7 +90,7 @@ export const AgentDashboard: React.FC = () => {
         setAppointments(appts);
         setCommissionSummary(commissions);
       } catch (err) {
-        console.error("Error loading agent dashboard:", err);
+        logger.error("Error loading agent dashboard:", err);
       } finally {
         setIsLoading(false);
       }
@@ -252,7 +253,7 @@ export const AgentDashboard: React.FC = () => {
                     <Cell fill="#f59e0b" />
                     <Cell fill="#10b981" />
                   </Pie>
-                  <Tooltip formatter={(value: number) => formatPrice(value)} />
+                  <Tooltip formatter={(value) => formatPrice(Number(value ?? 0))} />
                   <Legend wrapperStyle={{ fontSize: 12, fontWeight: 600 }} />
                 </PieChart>
               </ResponsiveContainer>
@@ -295,7 +296,7 @@ export const AgentDashboard: React.FC = () => {
                   <CartesianGrid strokeDasharray="3 3" vertical={false} />
                   <XAxis dataKey="name" tick={{ fontSize: 12, fontWeight: 700 }} />
                   <YAxis allowDecimals={false} width={32} tick={{ fontSize: 11 }} />
-                  <Tooltip formatter={(value: number) => [`${value}`, 'Citas']} />
+                  <Tooltip formatter={(value) => [`${value ?? 0}`, 'Citas']} />
                   <Legend wrapperStyle={{ fontSize: 12, fontWeight: 600 }} />
                   <Bar dataKey="Cantidad" fill="#6366f1" radius={[6, 6, 0, 0]} />
                 </BarChart>

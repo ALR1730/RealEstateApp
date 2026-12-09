@@ -6,6 +6,7 @@ import { formatDate, getApiErrorMessage } from '../../utils/formatters';
 import { Loader } from '../../components/common/Loader';
 import { useLanguage } from '../../context/LanguageContext';
 import { FileText, Upload, Trash2, ArrowLeft, File, Download, Image as ImageIcon, Building2 } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 function formatSize(bytes: number): string {
   if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -37,7 +38,7 @@ export const AgentDocumentsPage: React.FC = () => {
         setProperty(propData.find((p: Property) => p.id === pid) || null);
       }
     } catch (err: unknown) {
-      console.error("Error loading documents:", getApiErrorMessage(err));
+      logger.error("Error loading documents:", getApiErrorMessage(err));
     } finally {
       setIsLoading(false);
     }
@@ -66,7 +67,7 @@ export const AgentDocumentsPage: React.FC = () => {
       setFile(null);
       await loadAll();
     } catch (err: unknown) {
-      console.error("Error uploading document:", err);
+      logger.error("Error uploading document:", err);
       alert(getApiErrorMessage(err, "Error al subir el documento."));
     } finally {
       setIsUploading(false);
@@ -79,7 +80,7 @@ export const AgentDocumentsPage: React.FC = () => {
       await documentsService.remove(doc.id);
       await loadAll();
     } catch (err: unknown) {
-      console.error("Error deleting document:", err);
+      logger.error("Error deleting document:", err);
       alert(getApiErrorMessage(err, "Error al eliminar el documento."));
     }
   };

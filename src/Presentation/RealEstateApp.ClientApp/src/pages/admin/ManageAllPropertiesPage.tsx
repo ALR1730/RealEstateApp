@@ -7,6 +7,7 @@ import { Loader } from '../../components/common/Loader';
 import { Building2, UserCheck, Trash2, Sparkles, Search, ExternalLink } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
+import { logger } from '../../utils/logger';
 
 export const ManageAllPropertiesPage: React.FC = () => {
   const { t } = useLanguage();
@@ -28,14 +29,14 @@ export const ManageAllPropertiesPage: React.FC = () => {
       setProperties(propsData || []);
       setAgents(agentsData || []);
     } catch (err: unknown) {
-      console.error("Error loading all properties:", getApiErrorMessage(err));
+      logger.error("Error loading all properties:", getApiErrorMessage(err));
     } finally {
       setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    Promise.resolve().then(() => loadData()).catch(console.error);
+    Promise.resolve().then(() => loadData()).catch(logger.error);
   }, []);
 
   const handleToggleFeatured = async (id: string) => {
@@ -43,7 +44,7 @@ export const ManageAllPropertiesPage: React.FC = () => {
       await propertiesService.toggleFeatured(id);
       await loadData();
     } catch (err) {
-      console.error("Error toggling featured:", err);
+      logger.error("Error toggling featured:", err);
     }
   };
 
@@ -56,7 +57,7 @@ export const ManageAllPropertiesPage: React.FC = () => {
       setSelectedProperty(null);
       await loadData();
     } catch (err) {
-      console.error("Error reassigning property:", err);
+      logger.error("Error reassigning property:", err);
     } finally {
       setIsProcessing(false);
     }
@@ -68,7 +69,7 @@ export const ManageAllPropertiesPage: React.FC = () => {
       await propertiesService.delete(id);
       await loadData();
     } catch (err) {
-      console.error("Error deleting property:", err);
+      logger.error("Error deleting property:", err);
     }
   };
 

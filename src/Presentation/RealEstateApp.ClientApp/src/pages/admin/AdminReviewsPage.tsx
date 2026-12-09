@@ -6,6 +6,7 @@ import { StarRating } from '../../components/common/StarRating';
 import { Loader } from '../../components/common/Loader';
 import { Star } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { logger } from '../../utils/logger';
 
 export const AdminReviewsPage: React.FC = () => {
   const { t, language } = useLanguage();
@@ -18,7 +19,7 @@ export const AdminReviewsPage: React.FC = () => {
         const data = await reviewsService.getAll();
         setReviews(data || []);
       } catch (err) {
-        console.error("Error loading reviews:", err);
+        logger.error("Error loading reviews:", err);
       } finally {
         setIsLoading(false);
       }

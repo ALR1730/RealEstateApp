@@ -6,6 +6,7 @@ import { Modal } from '../../components/common/Modal';
 import { getApiErrorMessage } from '../../utils/formatters';
 import { Building2, Plus, Edit2, Trash2 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { logger } from '../../utils/logger';
 
 function getPropertyTypeName(name: string, language: string): string {
   if (language !== 'en' || !name) return name;
@@ -43,14 +44,14 @@ export const ManagePropertyTypesPage: React.FC = () => {
       const data = await catalogsService.getPropertyTypes();
       setTypes(data || []);
     } catch (err) {
-      console.error("Error loading property types:", err);
+      logger.error("Error loading property types:", err);
     } finally {
       setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    Promise.resolve().then(() => loadTypes()).catch(console.error);
+    Promise.resolve().then(() => loadTypes()).catch(logger.error);
   }, []);
 
   const handleOpenCreate = () => {
@@ -83,7 +84,7 @@ export const ManagePropertyTypesPage: React.FC = () => {
       setDeleteConfirmType(null);
       loadTypes();
     } catch (err: unknown) {
-      console.error("Error deleting property type:", err);
+      logger.error("Error deleting property type:", err);
       setDeleteError(getApiErrorMessage(err, t('admin.propType.deleteErrorFallback', "No se puede eliminar este tipo de propiedad porque tiene inmuebles asociados.")));
     } finally {
       setIsDeleting(false);
@@ -103,7 +104,7 @@ export const ManagePropertyTypesPage: React.FC = () => {
       setModalOpen(false);
       loadTypes();
     } catch (err: unknown) {
-      console.error("Error saving property type:", err);
+      logger.error("Error saving property type:", err);
       setSaveError(getApiErrorMessage(err, t('admin.propType.saveError', 'Error al guardar el tipo de propiedad.')));
     } finally {
       setIsSubmitting(false);

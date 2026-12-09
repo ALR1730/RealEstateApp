@@ -4,6 +4,7 @@ import { aiSearchService } from '../../api/services';
 import { AiSearchInterpretation, FilterState } from '../../types';
 import { getApiErrorMessage } from '../../utils/formatters';
 import { useLanguage } from '../../context/LanguageContext';
+import { logger } from '../../utils/logger';
 
 interface AiSearchBarProps {
   onSearchComplete?: (result: AiSearchInterpretation) => void;
@@ -77,7 +78,7 @@ export const AiSearchBar: React.FC<AiSearchBarProps> = ({
         onApplyFilters(result.parsedFilter);
       }
     } catch (err: unknown) {
-      console.error('Error al procesar búsqueda con IA:', getApiErrorMessage(err));
+      logger.error('Error al procesar búsqueda con IA:', getApiErrorMessage(err));
       setErrorMsg('No se pudo procesar la consulta. Intenta reformularla.');
     } finally {
       setIsProcessing(false);

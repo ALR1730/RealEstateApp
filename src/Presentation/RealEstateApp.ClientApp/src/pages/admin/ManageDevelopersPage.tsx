@@ -14,6 +14,7 @@ import {
   Search 
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { logger } from '../../utils/logger';
 
 interface DevUser extends User {
   isActive?: boolean;
@@ -31,14 +32,14 @@ export const ManageDevelopersPage: React.FC = () => {
       const data = await adminService.getDevelopers();
       setDevelopers(data || []);
     } catch (err: unknown) {
-      console.error("Error loading developers:", getApiErrorMessage(err));
+      logger.error("Error loading developers:", getApiErrorMessage(err));
     } finally {
       setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    Promise.resolve().then(() => loadDevelopers()).catch(console.error);
+    Promise.resolve().then(() => loadDevelopers()).catch(logger.error);
   }, []);
 
   const handleToggleStatus = async (userId: string, currentStatus: boolean) => {
@@ -46,7 +47,7 @@ export const ManageDevelopersPage: React.FC = () => {
       await adminService.toggleDeveloperStatus(userId, !currentStatus);
       loadDevelopers();
     } catch (err: unknown) {
-      console.error("Error toggling developer status:", getApiErrorMessage(err));
+      logger.error("Error toggling developer status:", getApiErrorMessage(err));
     }
   };
 

@@ -3,6 +3,7 @@ import { offersService } from '../../api/services';
 import { formatCurrencyRD, getApiErrorMessage } from '../../utils/formatters';
 import { Modal } from '../common/Modal';
 import { DollarSign, Send, ArrowLeftRight, CheckCircle } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 interface CounterOfferModalProps {
   isOpen: boolean;
@@ -46,7 +47,7 @@ export const CounterOfferModal: React.FC<CounterOfferModalProps> = ({
         setMessage('');
       }, 2000);
     } catch (err: unknown) {
-      console.error("Error sending counter offer:", err);
+      logger.error("Error sending counter offer:", err);
       setErrorMessage(getApiErrorMessage(err, "Ocurrió un error al enviar la contraoferta. Intente de nuevo."));
     } finally {
       setIsSubmitting(false);

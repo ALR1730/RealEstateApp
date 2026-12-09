@@ -4,6 +4,7 @@ import { offersService } from '../../api/services';
 import { formatCurrencyRD, getApiErrorMessage } from '../../utils/formatters';
 import { Modal } from '../common/Modal';
 import { DollarSign, Send, ShieldAlert, CheckCircle } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 interface OfferModalProps {
   isOpen: boolean;
@@ -47,7 +48,7 @@ export const OfferModal: React.FC<OfferModalProps> = ({
         setSuccessMessage(null);
       }, 2000);
     } catch (err: unknown) {
-      console.error("Error making offer:", err);
+      logger.error("Error making offer:", err);
       setErrorMessage(getApiErrorMessage(err, "Ocurrió un error al enviar la oferta. Intente de nuevo."));
     } finally {
       setIsSubmitting(false);

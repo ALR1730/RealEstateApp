@@ -6,6 +6,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { Loader } from '../../components/common/Loader';
 import { getApiErrorMessage } from '../../utils/formatters';
 import { Award, Check, Zap, Sparkles, CreditCard, Lock } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 export const AgentSubscriptionPage: React.FC = () => {
   const { t } = useLanguage();
@@ -39,7 +40,7 @@ export const AgentSubscriptionPage: React.FC = () => {
           setCurrentSub(subData);
         }
       } catch (err) {
-        console.error("Error loading subscriptions:", err);
+        logger.error("Error loading subscriptions:", err);
       } finally {
         if (isMounted) {
           setIsLoading(false);
@@ -108,7 +109,7 @@ export const AgentSubscriptionPage: React.FC = () => {
       setShowCheckoutModal(false);
       setRefreshKey((k) => k + 1);
     } catch (err: unknown) {
-      console.error("Error upgrading plan:", err);
+      logger.error("Error upgrading plan:", err);
       setCardError(getApiErrorMessage(err, "Error al procesar el pago con la pasarela."));
     } finally {
       setIsUpgrading(false);

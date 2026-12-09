@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { authService } from '../../api/services';
 import { getApiErrorMessage } from '../../utils/formatters';
 import { KeyRound, ArrowLeft, Mail, CheckCircle2 } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 export const ForgotPasswordPage: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -20,7 +21,7 @@ export const ForgotPasswordPage: React.FC = () => {
       await authService.forgotPassword(email);
       setIsSubmitted(true);
     } catch (err: unknown) {
-      console.error("Error sending reset password link:", err);
+      logger.error("Error sending reset password link:", err);
       setError(getApiErrorMessage(err, "Error al solicitar restablecimiento de contraseña."));
     } finally {
       setIsSubmitting(false);

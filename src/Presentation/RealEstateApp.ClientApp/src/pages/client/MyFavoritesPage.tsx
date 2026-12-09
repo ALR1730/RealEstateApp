@@ -5,6 +5,7 @@ import { PropertyCard } from '../../components/properties/PropertyCard';
 import { Loader } from '../../components/common/Loader';
 import { Heart } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { logger } from '../../utils/logger';
 
 export const MyFavoritesPage: React.FC = () => {
   const [favoriteProperties, setFavoriteProperties] = useState<Property[]>([]);
@@ -29,7 +30,7 @@ export const MyFavoritesPage: React.FC = () => {
           setFavoriteProperties([]);
         }
       } catch (err) {
-        console.error("Error loading favorites:", err);
+        logger.error("Error loading favorites:", err);
       } finally {
         if (isMounted) {
           setIsLoading(false);
