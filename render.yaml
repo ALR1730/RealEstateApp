@@ -19,6 +19,7 @@ services:
         fromDatabase:
           name: realestateapp-postgres
           property: connectionString
+      # El API incorpora automáticamente RENDER_EXTERNAL_HOSTNAME a AllowedHosts y habilita ForwardedHeaders para el proxy TLS de Render
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
       - key: SeedInitialData

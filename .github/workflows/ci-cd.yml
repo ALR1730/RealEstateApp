@@ -88,6 +88,10 @@ jobs:
             -e UseInMemoryDatabase=true \
             -e SeedInitialData=false \
             -e EnableSwaggerInProduction=false \
+            -e Storage__AllowLocalFallbackInProduction=true \
+            -e Payments__AllowDemoModeInProduction=true \
+            -e RENDER=true \
+            -e RENDER_EXTERNAL_HOSTNAME=realestateapp-api.onrender.com \
             -e "JWTSettings__Key=ci-smoke-test-jwt-signing-key-32-chars-min!" \
             realestateapp-api:ci
 
@@ -109,6 +113,21 @@ jobs:
           curl --fail -sS http://127.0.0.1:8080/health/ready | tee /tmp/health-ready.json
           grep -q '"Healthy"' /tmp/health-ready.json
 
+          curl -i --fail -sS \
+            -H "Host: realestateapp-api.onrender.com" \
+            -H "X-Forwarded-Proto: https" \
+            http://127.0.0.1:8080/health/ready | tee /tmp/health-ready-render.txt
+          grep -q '"Healthy"' /tmp/health-ready-render.txt
+          grep -iq '^strict-transport-security:' /tmp/health-ready-render.txt
+
+          evil_status="$(curl -s -o /dev/null -w "%{http_code}" -H "Host: evil.example.com" http://127.0.0.1:8080/health/live)"
+          echo "Hostile Host status: $evil_status"
+          test "$evil_status" = "400"
+
+          refresh_status="$(curl -s -o /dev/null -w "%{http_code}" -X POST -H "Host: realestateapp-api.onrender.com" -H "X-Forwarded-Proto: https" http://127.0.0.1:8080/api/v1/account/refresh)"
+          echo "Unauthenticated refresh status: $refresh_status"
+          test "$refresh_status" = "401"
+
           docker logs api-smoke > /tmp/api-smoke.log
           python3 - <<'PY'
           import json
@@ -120,6 +139,10 @@ jobs:
               assert "@t" in obj or "Timestamp" in obj, f"Line {idx} missing timestamp: {line}"
           print(f"Verified {len(lines)} valid Serilog JSON lines.")
           PY
+
+      - name: Dump Smoke Container Logs on Failure
+        if: failure()
+        run: docker logs api-smoke || true
 
       - name: Cleanup Smoke Container
         if: always()
