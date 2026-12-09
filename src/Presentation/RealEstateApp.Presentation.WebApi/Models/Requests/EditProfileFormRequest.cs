@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http;
-using RealEstateApp.Core.Application.ViewModels.Account;
+using RealEstateApp.Core.Application.DTOs.Account;
 using RealEstateApp.Presentation.WebApi.Extensions;
 
 namespace RealEstateApp.Presentation.WebApi.Models.Requests
@@ -40,11 +40,11 @@ namespace RealEstateApp.Presentation.WebApi.Models.Requests
         [Compare(nameof(NewPassword), ErrorMessage = "Las contraseñas no coinciden")]
         public string? ConfirmNewPassword { get; set; }
 
-        public EditProfileViewModel ToViewModel(string userId)
+        public EditProfileRequest ToViewModel(string userId)
         {
             var picture = ProfilePictureFile ?? Photo;
 
-            return new EditProfileViewModel
+            return new EditProfileRequest
             {
                 Id = userId,
                 FirstName = FirstName,

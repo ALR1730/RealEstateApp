@@ -8,8 +8,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.Property;
-using RealEstateApp.Core.Application.ViewModels.SavedSearch;
+using RealEstateApp.Core.Application.DTOs.Property;
+using RealEstateApp.Core.Application.DTOs.SavedSearch;
 using RealEstateApp.Core.Domain.Entities;
 
 namespace RealEstateApp.Core.Application.Services
@@ -42,18 +42,18 @@ namespace RealEstateApp.Core.Application.Services
             _logger = logger ?? NullLogger<SavedSearchService>.Instance;
         }
 
-        public async Task<List<SavedSearchViewModel>> GetUserSavedSearchesAsync(string userId)
+        public async Task<List<SavedSearchResponse>> GetUserSavedSearchesAsync(string userId)
         {
             var entities = await _savedSearchRepository.GetByUserIdAsync(userId);
-            var viewModels = new List<SavedSearchViewModel>();
+            var viewModels = new List<SavedSearchResponse>();
 
             foreach (var item in entities)
             {
-                var vm = _mapper.Map<SavedSearchViewModel>(item);
+                var vm = _mapper.Map<SavedSearchResponse>(item);
                 vm.SummaryCriteria = BuildCriteriaSummary(item);
 
                 // Calcular cuántas propiedades coinciden actualmente sin descargar entidades completas
-                var filter = new PropertyFilterViewModel
+                var filter = new PropertyFilterRequest
                 {
                     PropertyTypeId = item.PropertyTypeId,
                     SaleTypeId = item.SaleTypeId,
@@ -83,17 +83,17 @@ namespace RealEstateApp.Core.Application.Services
             return viewModels;
         }
 
-        public async Task<SavedSearchViewModel?> GetByIdAsync(int id)
+        public async Task<SavedSearchResponse?> GetByIdAsync(int id)
         {
             var entity = await _savedSearchRepository.GetByIdAsync(id);
             if (entity == null) return null;
 
-            var vm = _mapper.Map<SavedSearchViewModel>(entity);
+            var vm = _mapper.Map<SavedSearchResponse>(entity);
             vm.SummaryCriteria = BuildCriteriaSummary(entity);
             return vm;
         }
 
-        public async Task<SaveSavedSearchViewModel> SaveSearchAsync(SaveSavedSearchViewModel vm)
+        public async Task<SaveSavedSearchRequest> SaveSearchAsync(SaveSavedSearchRequest vm)
         {
             var entity = _mapper.Map<SavedSearch>(vm);
             if (vm.Id == 0)

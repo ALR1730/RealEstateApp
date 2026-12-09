@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using RealEstateApp.Core.Application.ViewModels.SaleType;
+using RealEstateApp.Core.Application.DTOs.SaleType;
 
 namespace RealEstateApp.Core.Application.Interfaces.Services
 {
@@ -9,10 +9,10 @@ namespace RealEstateApp.Core.Application.Interfaces.Services
     /// </summary>
     public interface ISaleTypeService
     {
-        Task<List<SaleTypeViewModel>> GetAllViewModel();
-        Task<SaveSaleTypeViewModel?> GetByIdSaveViewModel(int id);
-        Task<SaveSaleTypeViewModel> Add(SaveSaleTypeViewModel vm);
-        Task Update(SaveSaleTypeViewModel vm, int id);
+        Task<List<SaleTypeResponse>> GetAllViewModel();
+        Task<SaveSaleTypeRequest?> GetByIdSaveViewModel(int id);
+        Task<SaveSaleTypeRequest> Add(SaveSaleTypeRequest vm);
+        Task Update(SaveSaleTypeRequest vm, int id);
         Task Delete(int id);
     }
 }

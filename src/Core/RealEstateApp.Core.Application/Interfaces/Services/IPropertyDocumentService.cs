@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
-using RealEstateApp.Core.Application.ViewModels.Document;
+using RealEstateApp.Core.Application.DTOs.Document;
 
 namespace RealEstateApp.Core.Application.Interfaces.Services
 {
@@ -10,7 +10,7 @@ namespace RealEstateApp.Core.Application.Interfaces.Services
         /// <summary>
         /// Sube un documento legal asociado a una propiedad.
         /// </summary>
-        Task<PropertyDocumentViewModel> UploadAsync(
+        Task<PropertyDocumentResponse> UploadAsync(
             int propertyId,
             string documentType,
             string uploadedBy,
@@ -21,12 +21,12 @@ namespace RealEstateApp.Core.Application.Interfaces.Services
         /// <summary>
         /// Documentos de una propiedad (Agente propietario o Administrador).
         /// </summary>
-        Task<List<PropertyDocumentViewModel>> GetByPropertyIdAsync(int propertyId, string currentUserId, bool isAdmin);
+        Task<List<PropertyDocumentResponse>> GetByPropertyIdAsync(int propertyId, string currentUserId, bool isAdmin);
 
         /// <summary>
         /// Todos los documentos del sistema (Administrador).
         /// </summary>
-        Task<List<PropertyDocumentViewModel>> GetAllAsync();
+        Task<List<PropertyDocumentResponse>> GetAllAsync();
 
         /// <summary>
         /// Elimina un documento (el agente que lo subió / propietario de la propiedad, o el Admin).

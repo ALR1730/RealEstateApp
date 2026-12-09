@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RealEstateApp.Core.Application.DTOs.Improvement;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.Improvement;
 
 namespace RealEstateApp.Presentation.WebApi.Controllers.v1
 {
@@ -79,7 +78,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
-        public async Task<IActionResult> PostAsync([FromBody] SaveImprovementViewModel vm)
+        public async Task<IActionResult> PostAsync([FromBody] SaveImprovementRequest vm)
         {
             if (!ModelState.IsValid)
             {
@@ -106,7 +105,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> PutAsync(int id, [FromBody] SaveImprovementViewModel vm)
+        public async Task<IActionResult> PutAsync(int id, [FromBody] SaveImprovementRequest vm)
         {
             if (!ModelState.IsValid)
             {

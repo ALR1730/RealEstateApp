@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using RealEstateApp.Core.Application.ViewModels.PropertyType;
+using RealEstateApp.Core.Application.DTOs.PropertyType;
 
 namespace RealEstateApp.Core.Application.Interfaces.Services
 {
@@ -9,10 +9,10 @@ namespace RealEstateApp.Core.Application.Interfaces.Services
     /// </summary>
     public interface IPropertyTypeService
     {
-        Task<List<PropertyTypeViewModel>> GetAllViewModel();
-        Task<SavePropertyTypeViewModel?> GetByIdSaveViewModel(int id);
-        Task<SavePropertyTypeViewModel> Add(SavePropertyTypeViewModel vm);
-        Task Update(SavePropertyTypeViewModel vm, int id);
+        Task<List<PropertyTypeResponse>> GetAllViewModel();
+        Task<SavePropertyTypeRequest?> GetByIdSaveViewModel(int id);
+        Task<SavePropertyTypeRequest> Add(SavePropertyTypeRequest vm);
+        Task Update(SavePropertyTypeRequest vm, int id);
         Task Delete(int id);
     }
 }

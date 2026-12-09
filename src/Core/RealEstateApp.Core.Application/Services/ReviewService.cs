@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.Review;
+using RealEstateApp.Core.Application.DTOs.Review;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.Core.Domain.Exceptions;
 
@@ -26,7 +26,7 @@ namespace RealEstateApp.Core.Application.Services
             _accountService = accountService;
         }
 
-        public async Task SubmitReviewAsync(SaveAgentReviewViewModel vm, string clienteId)
+        public async Task SubmitReviewAsync(SaveAgentReviewRequest vm, string clienteId)
         {
             var hasTransaction = await _reviewRepository
                 .HasCompletedTransactionAsync(clienteId, vm.AgentId, vm.PropertyId);
@@ -64,18 +64,18 @@ namespace RealEstateApp.Core.Application.Services
             return await _reviewRepository.ExistsAsync(clienteId, agentId, propertyId);
         }
 
-        public async Task<List<AgentReviewViewModel>> GetReviewsByAgentAsync(string agentId)
+        public async Task<List<AgentReviewResponse>> GetReviewsByAgentAsync(string agentId)
         {
             var entities = await _reviewRepository.GetByAgentIdAsync(agentId);
             return await MapToViewModelsAsync(entities);
         }
 
-        public async Task<AgentReviewSummaryViewModel> GetAgentReviewSummaryAsync(string agentId)
+        public async Task<AgentReviewSummaryResponse> GetAgentReviewSummaryAsync(string agentId)
         {
             var entities = await _reviewRepository.GetByAgentIdAsync(agentId);
             var count = entities.Count;
 
-            return new AgentReviewSummaryViewModel
+            return new AgentReviewSummaryResponse
             {
                 ReviewCount = count,
                 AverageRating = count > 0 ? Math.Round(entities.Average(r => r.Rating), 1) : 0,
@@ -87,22 +87,22 @@ namespace RealEstateApp.Core.Application.Services
             };
         }
 
-        public async Task<List<AgentReviewViewModel>> GetAllAsync()
+        public async Task<List<AgentReviewResponse>> GetAllAsync()
         {
             var entities = await _reviewRepository.GetAllWithDetailsAsync();
             return await MapToViewModelsAsync(entities);
         }
 
-        private async Task<List<AgentReviewViewModel>> MapToViewModelsAsync(List<AgentReview> entities)
+        private async Task<List<AgentReviewResponse>> MapToViewModelsAsync(List<AgentReview> entities)
         {
             // Batch lookup: 1 sola query para todos los clientes, eliminando el N+1
             var clientIds = entities.Select(r => r.ClienteId).Distinct();
             var userDict = await _accountService.GetUsersByIdsAsync(clientIds);
 
-            var result = new List<AgentReviewViewModel>();
+            var result = new List<AgentReviewResponse>();
             foreach (var r in entities)
             {
-                var vm = new AgentReviewViewModel
+                var vm = new AgentReviewResponse
                 {
                     Id = r.Id,
                     AgentId = r.AgentId,

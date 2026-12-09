@@ -9,8 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using RealEstateApp.Core.Application.DTOs.Account;
 using RealEstateApp.Core.Application.DTOs.Dashboard;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.Account;
-using RealEstateApp.Core.Application.ViewModels.Agent;
+using RealEstateApp.Core.Application.DTOs.Agent;
 using RealEstateApp.Core.Domain.Constants;
 using RealEstateApp.Core.Domain.Enums;
 using RealEstateApp.Infrastructure.Persistence.Extensions;
@@ -68,7 +67,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// Obtiene el listado completo de agentes inmobiliarios.
         /// </summary>
         [HttpGet("agents")]
-        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(List<AgentViewModel>))]
+        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(List<AgentResponse>))]
         public async Task<IActionResult> GetAgentsAsync()
         {
             var agents = await _agentService.GetAllViewModelAsync();

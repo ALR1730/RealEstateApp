@@ -5,7 +5,7 @@ using FluentAssertions;
 using Moq;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Services;
-using RealEstateApp.Core.Application.ViewModels.PropertyType;
+using RealEstateApp.Core.Application.DTOs.PropertyType;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.UnitTests.Common;
 using Xunit;
@@ -50,7 +50,7 @@ namespace RealEstateApp.UnitTests.Services
         public async Task Add_DebeMapearYGuardarEntidad()
         {
             // Arrange
-            var vm = new SavePropertyTypeViewModel
+            var vm = new SavePropertyTypeRequest
             {
                 Name = "Penthouse",
                 Description = "Último piso exclusivo"

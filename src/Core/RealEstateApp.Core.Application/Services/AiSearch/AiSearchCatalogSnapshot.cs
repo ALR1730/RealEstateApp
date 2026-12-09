@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using RealEstateApp.Core.Domain.Entities;
-using ImprovementVM = RealEstateApp.Core.Application.ViewModels.Improvement.ImprovementViewModel;
-using PropertyTypeVM = RealEstateApp.Core.Application.ViewModels.PropertyType.PropertyTypeViewModel;
-using SaleTypeVM = RealEstateApp.Core.Application.ViewModels.SaleType.SaleTypeViewModel;
+using ImprovementVM = RealEstateApp.Core.Application.DTOs.Improvement.ImprovementResponse;
+using PropertyTypeVM = RealEstateApp.Core.Application.DTOs.PropertyType.PropertyTypeResponse;
+using SaleTypeVM = RealEstateApp.Core.Application.DTOs.SaleType.SaleTypeResponse;
 
 namespace RealEstateApp.Core.Application.Services.AiSearch
 {

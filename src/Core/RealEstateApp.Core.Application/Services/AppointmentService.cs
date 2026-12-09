@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using AutoMapper;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.Appointment;
+using RealEstateApp.Core.Application.DTOs.Appointment;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.Core.Domain.Enums;
 using RealEstateApp.Core.Domain.Exceptions;
@@ -34,41 +34,41 @@ namespace RealEstateApp.Core.Application.Services
             _mapper = mapper;
         }
 
-        public async Task<AppointmentViewModel?> GetByIdAsync(int id)
+        public async Task<AppointmentResponse?> GetByIdAsync(int id)
         {
             var appointment = await _appointmentRepository.GetByIdAsync(id);
             if (appointment == null) return null;
 
-            var vm = _mapper.Map<AppointmentViewModel>(appointment);
+            var vm = _mapper.Map<AppointmentResponse>(appointment);
             await PopulateUserNames(vm);
             return vm;
         }
 
-        public async Task<List<AppointmentViewModel>> GetByClienteIdAsync(string clienteId)
+        public async Task<List<AppointmentResponse>> GetByClienteIdAsync(string clienteId)
         {
             var appointments = await _appointmentRepository.GetByClienteIdAsync(clienteId);
-            var vms = _mapper.Map<List<AppointmentViewModel>>(appointments);
+            var vms = _mapper.Map<List<AppointmentResponse>>(appointments);
             await PopulateUserNamesBatchAsync(vms);
             return vms;
         }
 
-        public async Task<List<AppointmentViewModel>> GetByAgentIdAsync(string agentId)
+        public async Task<List<AppointmentResponse>> GetByAgentIdAsync(string agentId)
         {
             var appointments = await _appointmentRepository.GetByAgentIdAsync(agentId);
-            var vms = _mapper.Map<List<AppointmentViewModel>>(appointments);
+            var vms = _mapper.Map<List<AppointmentResponse>>(appointments);
             await PopulateUserNamesBatchAsync(vms);
             return vms;
         }
 
-        public async Task<List<AppointmentViewModel>> GetByPropertyIdAsync(int propertyId)
+        public async Task<List<AppointmentResponse>> GetByPropertyIdAsync(int propertyId)
         {
             var appointments = await _appointmentRepository.GetByPropertyIdAsync(propertyId);
-            var vms = _mapper.Map<List<AppointmentViewModel>>(appointments);
+            var vms = _mapper.Map<List<AppointmentResponse>>(appointments);
             await PopulateUserNamesBatchAsync(vms);
             return vms;
         }
 
-        public async Task<AppointmentViewModel> RequestAppointmentAsync(SaveAppointmentViewModel vm, string clienteId)
+        public async Task<AppointmentResponse> RequestAppointmentAsync(SaveAppointmentRequest vm, string clienteId)
         {
             var property = await _propertyRepository.GetByIdAsync(vm.PropertyId);
             if (property == null)
@@ -96,7 +96,7 @@ namespace RealEstateApp.Core.Application.Services
                 $"/Home/Details/{property.Id}"
             );
 
-            var resultVm = _mapper.Map<AppointmentViewModel>(created);
+            var resultVm = _mapper.Map<AppointmentResponse>(created);
             resultVm.PropertyPublicId = property.PublicId;
             resultVm.PropertyName = property.Name;
             resultVm.PropertyCode = property.Code;
@@ -171,7 +171,7 @@ namespace RealEstateApp.Core.Application.Services
             );
         }
 
-        private async Task PopulateUserNames(AppointmentViewModel vm)
+        private async Task PopulateUserNames(AppointmentResponse vm)
         {
             if (!string.IsNullOrEmpty(vm.ClienteId))
             {
@@ -202,7 +202,7 @@ namespace RealEstateApp.Core.Application.Services
             }
         }
 
-        private async Task PopulateUserNamesBatchAsync(List<AppointmentViewModel> vms)
+        private async Task PopulateUserNamesBatchAsync(List<AppointmentResponse> vms)
         {
             if (vms == null || !vms.Any()) return;
 

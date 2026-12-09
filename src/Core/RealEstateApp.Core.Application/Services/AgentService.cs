@@ -7,8 +7,7 @@ using RealEstateApp.Core.Application.DTOs.Agent;
 using RealEstateApp.Core.Application.Interfaces;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.Agent;
-using RealEstateApp.Core.Application.ViewModels.Property;
+using RealEstateApp.Core.Application.DTOs.Property;
 using RealEstateApp.Core.Domain.Constants;
 using RealEstateApp.Core.Domain.Enums;
 using RealEstateApp.Core.Domain.Exceptions;
@@ -56,7 +55,7 @@ namespace RealEstateApp.Core.Application.Services
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<List<AgentViewModel>> GetAllViewModelAsync()
+        public async Task<List<AgentResponse>> GetAllViewModelAsync()
         {
             var agentUsers = await _accountService.GetUsersInRoleAsync(Roles.Agent.ToString());
             var allProperties = await _propertyRepository.GetAllAsync();
@@ -66,13 +65,13 @@ namespace RealEstateApp.Core.Application.Services
                 .Select(v => v.AgentId)
                 .ToHashSet();
 
-            var agentVms = new List<AgentViewModel>();
+            var agentVms = new List<AgentResponse>();
 
             foreach (var user in agentUsers)
             {
                 var agentProperties = allProperties.Where(p => p.AgentId == user.Id).ToList();
 
-                agentVms.Add(new AgentViewModel
+                agentVms.Add(new AgentResponse
                 {
                     Id = user.Id,
                     FirstName = string.IsNullOrWhiteSpace(user.FirstName) ? user.UserName : user.FirstName,
@@ -82,14 +81,14 @@ namespace RealEstateApp.Core.Application.Services
                     IsActive = user.IsActive,
                     IsVerified = verifiedAgentIds.Contains(user.Id),
                     PropertiesCount = agentProperties.Count,
-                    Properties = _mapper.Map<List<PropertyViewModel>>(agentProperties)
+                    Properties = _mapper.Map<List<PropertyResponse>>(agentProperties)
                 });
             }
 
             return agentVms.OrderBy(a => a.FirstName).ToList();
         }
 
-        public async Task<AgentViewModel?> GetByIdViewModelAsync(string id)
+        public async Task<AgentResponse?> GetByIdViewModelAsync(string id)
         {
             var user = await _accountService.GetUserByIdAsync(id);
             if (user == null || !user.Roles.Contains(Roles.Agent.ToString())) return null;
@@ -99,7 +98,7 @@ namespace RealEstateApp.Core.Application.Services
             var verification = await _agentVerificationRepository.GetByAgentIdAsync(id);
             bool isVerified = verification != null && verification.Status == VerificationStatus.Approved;
 
-            return new AgentViewModel
+            return new AgentResponse
             {
                 Id = user.Id,
                 FirstName = string.IsNullOrWhiteSpace(user.FirstName) ? user.UserName : user.FirstName,
@@ -109,7 +108,7 @@ namespace RealEstateApp.Core.Application.Services
                 IsActive = user.IsActive,
                 IsVerified = isVerified,
                 PropertiesCount = agentProperties.Count,
-                Properties = _mapper.Map<List<PropertyViewModel>>(agentProperties)
+                Properties = _mapper.Map<List<PropertyResponse>>(agentProperties)
             };
         }
 

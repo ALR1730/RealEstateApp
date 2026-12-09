@@ -5,7 +5,7 @@ using AutoMapper;
 using RealEstateApp.Core.Application.Interfaces;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.Offer;
+using RealEstateApp.Core.Application.DTOs.Offer;
 using RealEstateApp.Core.Domain.Constants;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.Core.Domain.Enums;
@@ -41,31 +41,31 @@ namespace RealEstateApp.Core.Application.Services
             _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
         }
 
-        public async Task<List<OfferViewModel>> GetAllViewModel()
+        public async Task<List<OfferDto>> GetAllViewModel()
         {
             var offers = await _offerRepository.GetAllAsync();
-            return _mapper.Map<List<OfferViewModel>>(offers);
+            return _mapper.Map<List<OfferDto>>(offers);
         }
 
-        public async Task<List<OfferViewModel>> GetByPropertyId(int propertyId)
+        public async Task<List<OfferDto>> GetByPropertyId(int propertyId)
         {
             var offers = await _offerRepository.GetByPropertyIdAsync(propertyId);
-            return _mapper.Map<List<OfferViewModel>>(offers);
+            return _mapper.Map<List<OfferDto>>(offers);
         }
 
-        public async Task<List<OfferViewModel>> GetByPropertyIds(IEnumerable<int> propertyIds)
+        public async Task<List<OfferDto>> GetByPropertyIds(IEnumerable<int> propertyIds)
         {
             var offers = await _offerRepository.GetByPropertyIdsAsync(propertyIds);
-            return _mapper.Map<List<OfferViewModel>>(offers);
+            return _mapper.Map<List<OfferDto>>(offers);
         }
 
-        public async Task<List<OfferViewModel>> GetByClienteId(string clienteId)
+        public async Task<List<OfferDto>> GetByClienteId(string clienteId)
         {
             var offers = await _offerRepository.GetByClienteIdAsync(clienteId);
-            return _mapper.Map<List<OfferViewModel>>(offers);
+            return _mapper.Map<List<OfferDto>>(offers);
         }
 
-        public async Task<SaveOfferViewModel> Add(SaveOfferViewModel vm, string clienteId)
+        public async Task<SaveOfferRequest> Add(SaveOfferRequest vm, string clienteId)
         {
             var property = await _propertyRepository.GetByIdAsync(vm.PropertyId);
             if (property == null)

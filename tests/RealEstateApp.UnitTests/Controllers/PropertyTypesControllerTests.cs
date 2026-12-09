@@ -3,7 +3,7 @@ using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.PropertyType;
+using RealEstateApp.Core.Application.DTOs.PropertyType;
 using RealEstateApp.Presentation.WebApi.Controllers.v1;
 using RealEstateApp.UnitTests.Common;
 using Xunit;
@@ -26,15 +26,15 @@ namespace RealEstateApp.UnitTests.Controllers
         public async Task Post_ValidViewModel_ReturnsOkWithCreatedDto()
         {
             // Arrange
-            _serviceMock.Setup(s => s.Add(It.IsAny<SavePropertyTypeViewModel>()))
-                .ReturnsAsync(new SavePropertyTypeViewModel
+            _serviceMock.Setup(s => s.Add(It.IsAny<SavePropertyTypeRequest>()))
+                .ReturnsAsync(new SavePropertyTypeRequest
                 {
                     Id = 7,
                     Name = "Casa Unifamiliar",
                     Description = "Vivienda independiente"
                 });
 
-            var vm = new SavePropertyTypeViewModel
+            var vm = new SavePropertyTypeRequest
             {
                 Name = "Apto",
                 Description = "Departamento en edificio"
@@ -58,14 +58,14 @@ namespace RealEstateApp.UnitTests.Controllers
             // Arrange
             _controller.ModelState.AddModelError("Name", "El nombre es requerido");
 
-            var vm = new SavePropertyTypeViewModel { Name = "", Description = "" };
+            var vm = new SavePropertyTypeRequest { Name = "", Description = "" };
 
             // Act
             var result = await _controller.PostAsync(vm);
 
             // Assert
             result.Should().BeOfType<BadRequestObjectResult>();
-            _serviceMock.Verify(s => s.Add(It.IsAny<SavePropertyTypeViewModel>()), Times.Never);
+            _serviceMock.Verify(s => s.Add(It.IsAny<SavePropertyTypeRequest>()), Times.Never);
         }
     }
 }

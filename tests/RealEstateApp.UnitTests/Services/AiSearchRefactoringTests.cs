@@ -9,13 +9,13 @@ using RealEstateApp.Core.Application.DTOs.AiSearch;
 using RealEstateApp.Core.Application.Interfaces.Services;
 using RealEstateApp.Core.Application.Services;
 using RealEstateApp.Core.Application.Services.AiSearch;
-using RealEstateApp.Core.Application.ViewModels.Property;
+using RealEstateApp.Core.Application.DTOs.Property;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.UnitTests.Common;
 using Xunit;
-using ImprovementVM = RealEstateApp.Core.Application.ViewModels.Improvement.ImprovementViewModel;
-using PropertyTypeVM = RealEstateApp.Core.Application.ViewModels.PropertyType.PropertyTypeViewModel;
-using SaleTypeVM = RealEstateApp.Core.Application.ViewModels.SaleType.SaleTypeViewModel;
+using ImprovementVM = RealEstateApp.Core.Application.DTOs.Improvement.ImprovementResponse;
+using PropertyTypeVM = RealEstateApp.Core.Application.DTOs.PropertyType.PropertyTypeResponse;
+using SaleTypeVM = RealEstateApp.Core.Application.DTOs.SaleType.SaleTypeResponse;
 
 namespace RealEstateApp.UnitTests.Services
 {

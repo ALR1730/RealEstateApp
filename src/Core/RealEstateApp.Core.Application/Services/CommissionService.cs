@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.Commission;
+using RealEstateApp.Core.Application.DTOs.Commission;
 using RealEstateApp.Core.Domain.Constants;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.Core.Domain.Exceptions;
@@ -89,17 +89,17 @@ namespace RealEstateApp.Core.Application.Services
                 : CommissionConstants.DefaultRate;
         }
 
-        public async Task<List<CommissionViewModel>> GetByAgentAsync(string agentId, bool fetchDetails = true)
+        public async Task<List<CommissionResponse>> GetByAgentAsync(string agentId, bool fetchDetails = true)
         {
             var commissions = await _commissionRepository.GetByAgentIdAsync(agentId);
             return MapToViewModel(commissions);
         }
 
-        public async Task<CommissionSummaryViewModel> GetAgentSummaryAsync(string agentId)
+        public async Task<CommissionSummaryResponse> GetAgentSummaryAsync(string agentId)
         {
             var commissions = await _commissionRepository.GetByAgentIdAsync(agentId);
 
-            return new CommissionSummaryViewModel
+            return new CommissionSummaryResponse
             {
                 TotalCount = commissions.Count,
                 TotalAmount = commissions.Sum(c => c.Amount),
@@ -111,7 +111,7 @@ namespace RealEstateApp.Core.Application.Services
             };
         }
 
-        public async Task<List<CommissionViewModel>> GetAllAsync()
+        public async Task<List<CommissionResponse>> GetAllAsync()
         {
             var commissions = await _commissionRepository.GetAllWithDetailsAsync();
             var result = MapToViewModel(commissions);
@@ -142,9 +142,9 @@ namespace RealEstateApp.Core.Application.Services
             await _commissionRepository.UpdateAsync(commission);
         }
 
-        private List<CommissionViewModel> MapToViewModel(List<Commission> commissions)
+        private List<CommissionResponse> MapToViewModel(List<Commission> commissions)
         {
-            return commissions.Select(c => new CommissionViewModel
+            return commissions.Select(c => new CommissionResponse
             {
                 Id = c.Id,
                 PublicId = c.PublicId,

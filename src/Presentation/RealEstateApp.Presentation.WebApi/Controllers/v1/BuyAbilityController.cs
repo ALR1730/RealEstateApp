@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.BuyAbility;
+using RealEstateApp.Core.Application.DTOs.BuyAbility;
 
 namespace RealEstateApp.Presentation.WebApi.Controllers.v1
 {

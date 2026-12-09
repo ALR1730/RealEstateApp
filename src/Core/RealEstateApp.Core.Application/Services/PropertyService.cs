@@ -12,7 +12,6 @@ using RealEstateApp.Core.Application.DTOs.Property;
 using RealEstateApp.Core.Application.Helpers;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.Property;
 using RealEstateApp.Core.Domain.Constants;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.Core.Domain.Exceptions;
@@ -69,35 +68,35 @@ namespace RealEstateApp.Core.Application.Services
             _logger = logger ?? NullLogger<PropertyService>.Instance;
         }
 
-        public async Task<List<PropertyViewModel>> GetAllViewModel()
+        public async Task<List<PropertyResponse>> GetAllViewModel()
         {
             var properties = await _propertyRepository.GetAllAsync();
-            var list = _mapper.Map<List<PropertyViewModel>>(properties);
+            var list = _mapper.Map<List<PropertyResponse>>(properties);
             await _propertyEnrichmentService.EnrichPropertiesWithCurrencyAsync(list);
             return list;
         }
 
-        public async Task<PagedResult<PropertyViewModel>> GetAllPagedAsync(
-            int page = PagedResult<PropertyViewModel>.DefaultPage,
-            int pageSize = PagedResult<PropertyViewModel>.DefaultPageSize)
+        public async Task<PagedResult<PropertyResponse>> GetAllPagedAsync(
+            int page = PagedResult<PropertyResponse>.DefaultPage,
+            int pageSize = PagedResult<PropertyResponse>.DefaultPageSize)
         {
             var paged = await _propertyRepository.GetPagedAsync(page, pageSize);
-            var list = _mapper.Map<List<PropertyViewModel>>(paged.Items);
+            var list = _mapper.Map<List<PropertyResponse>>(paged.Items);
             await _propertyEnrichmentService.EnrichPropertiesWithCurrencyAsync(list);
-            return PagedResult<PropertyViewModel>.Create(list, paged.Page, paged.PageSize, paged.TotalCount);
+            return PagedResult<PropertyResponse>.Create(list, paged.Page, paged.PageSize, paged.TotalCount);
         }
 
-        public async Task<PropertyViewModel?> GetByIdViewModel(int id)
+        public async Task<PropertyResponse?> GetByIdViewModel(int id)
         {
             var property = await _propertyRepository.GetByIdAsync(id);
             if (property == null) return null;
 
-            var vm = _mapper.Map<PropertyViewModel>(property);
+            var vm = _mapper.Map<PropertyResponse>(property);
 
             var histories = await _priceHistoryRepository.GetByPropertyIdAsync(id);
             if (histories != null && histories.Count > 0)
             {
-                vm.PriceHistories = histories.Select(h => new PriceHistoryViewModel
+                vm.PriceHistories = histories.Select(h => new PriceHistoryResponse
                 {
                     Id = h.Id,
                     PropertyId = h.PropertyId,
@@ -125,16 +124,16 @@ namespace RealEstateApp.Core.Application.Services
                 }
             }
 
-            await _propertyEnrichmentService.EnrichPropertiesWithCurrencyAsync(new List<PropertyViewModel> { vm });
+            await _propertyEnrichmentService.EnrichPropertiesWithCurrencyAsync(new List<PropertyResponse> { vm });
             return vm;
         }
 
-        public async Task<SavePropertyViewModel?> GetByIdSaveViewModel(int id)
+        public async Task<SavePropertyRequest?> GetByIdSaveViewModel(int id)
         {
             var property = await _propertyRepository.GetByIdAsync(id);
             if (property == null) return null;
 
-            var vm = _mapper.Map<SavePropertyViewModel>(property);
+            var vm = _mapper.Map<SavePropertyRequest>(property);
             var images = await _propertyImageRepository.GetByPropertyIdAsync(id);
             vm.ExistingImages = images.Select(i => i.ImageUrl).ToList();
 
@@ -144,7 +143,7 @@ namespace RealEstateApp.Core.Application.Services
             return vm;
         }
 
-        public async Task<SavePropertyViewModel> Add(SavePropertyViewModel vm)
+        public async Task<SavePropertyRequest> Add(SavePropertyRequest vm)
         {
             if (!string.IsNullOrEmpty(vm.AgentId))
             {
@@ -154,7 +153,7 @@ namespace RealEstateApp.Core.Application.Services
             return await CreatePropertyInternalAsync(vm);
         }
 
-        public async Task<SavePropertyViewModel> AddForOwnerAsync(SavePropertyViewModel vm, string ownerUserId)
+        public async Task<SavePropertyRequest> AddForOwnerAsync(SavePropertyRequest vm, string ownerUserId)
         {
             if (string.IsNullOrWhiteSpace(ownerUserId))
             {
@@ -184,7 +183,7 @@ namespace RealEstateApp.Core.Application.Services
             };
         }
 
-        private async Task<SavePropertyViewModel> CreatePropertyInternalAsync(SavePropertyViewModel vm)
+        private async Task<SavePropertyRequest> CreatePropertyInternalAsync(SavePropertyRequest vm)
         {
             var property = _mapper.Map<Property>(vm);
             property.Name = vm.Name;
@@ -225,10 +224,10 @@ namespace RealEstateApp.Core.Application.Services
 
             await NotifyMatchingSavedSearchesAsync(property);
 
-            return _mapper.Map<SavePropertyViewModel>(property);
+            return _mapper.Map<SavePropertyRequest>(property);
         }
 
-        public async Task Update(SavePropertyViewModel vm, int id)
+        public async Task Update(SavePropertyRequest vm, int id)
         {
             var property = await _propertyRepository.GetByIdAsync(id);
             if (property == null)
@@ -318,47 +317,47 @@ namespace RealEstateApp.Core.Application.Services
             await _propertyImageService.DeleteImageByIdAsync(imageId);
         }
 
-        public async Task<List<PropertyViewModel>> GetAllWithFilters(PropertyFilterViewModel filters)
+        public async Task<List<PropertyResponse>> GetAllWithFilters(PropertyFilterRequest filters)
         {
             var paged = await GetWithFiltersPagedAsync(filters, includeSold: true);
             return paged.Items.ToList();
         }
 
-        public async Task<PagedResult<PropertyViewModel>> GetWithFiltersPagedAsync(
-            PropertyFilterViewModel filters,
+        public async Task<PagedResult<PropertyResponse>> GetWithFiltersPagedAsync(
+            PropertyFilterRequest filters,
             bool includeSold = true)
         {
             var paged = await _propertyRepository.GetWithFiltersPagedAsync(filters, includeSold);
-            var list = _mapper.Map<List<PropertyViewModel>>(paged.Items);
+            var list = _mapper.Map<List<PropertyResponse>>(paged.Items);
             await _propertyEnrichmentService.EnrichPropertiesWithCurrencyAsync(list);
             await _propertyEnrichmentService.EnrichAgentNamesAsync(list);
-            return PagedResult<PropertyViewModel>.Create(list, paged.Page, paged.PageSize, paged.TotalCount);
+            return PagedResult<PropertyResponse>.Create(list, paged.Page, paged.PageSize, paged.TotalCount);
         }
 
-        public async Task<List<PropertyViewModel>> GetByAgentId(string agentId)
+        public async Task<List<PropertyResponse>> GetByAgentId(string agentId)
         {
             var properties = await _propertyRepository.GetByAgentIdAsync(agentId);
-            var list = _mapper.Map<List<PropertyViewModel>>(properties);
+            var list = _mapper.Map<List<PropertyResponse>>(properties);
             await _propertyEnrichmentService.EnrichPropertiesWithCurrencyAsync(list);
             await _propertyEnrichmentService.EnrichAgentNamesAsync(list);
             return list;
         }
 
-        public async Task<PropertyViewModel?> GetByCode(string code)
+        public async Task<PropertyResponse?> GetByCode(string code)
         {
             var property = await _propertyRepository.GetByCodeAsync(code);
             if (property == null) return null;
 
-            var vm = _mapper.Map<PropertyViewModel>(property);
-            await _propertyEnrichmentService.EnrichPropertiesWithCurrencyAsync(new List<PropertyViewModel> { vm });
-            await _propertyEnrichmentService.EnrichAgentNamesAsync(new List<PropertyViewModel> { vm });
+            var vm = _mapper.Map<PropertyResponse>(property);
+            await _propertyEnrichmentService.EnrichPropertiesWithCurrencyAsync(new List<PropertyResponse> { vm });
+            await _propertyEnrichmentService.EnrichAgentNamesAsync(new List<PropertyResponse> { vm });
             return vm;
         }
 
-        public async Task<List<PriceHistoryViewModel>> GetPriceHistoryAsync(int propertyId)
+        public async Task<List<PriceHistoryResponse>> GetPriceHistoryAsync(int propertyId)
         {
             var histories = await _priceHistoryRepository.GetByPropertyIdAsync(propertyId);
-            return histories.Select(h => new PriceHistoryViewModel
+            return histories.Select(h => new PriceHistoryResponse
             {
                 Id = h.Id,
                 PropertyId = h.PropertyId,

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using RealEstateApp.Core.Application.ViewModels.Offer;
+using RealEstateApp.Core.Application.DTOs.Offer;
 
 namespace RealEstateApp.Core.Application.Interfaces.Services
 {
@@ -11,11 +11,11 @@ namespace RealEstateApp.Core.Application.Interfaces.Services
     /// </summary>
     public interface IOfferService
     {
-        Task<List<OfferViewModel>> GetAllViewModel();
-        Task<List<OfferViewModel>> GetByPropertyId(int propertyId);
-        Task<List<OfferViewModel>> GetByPropertyIds(IEnumerable<int> propertyIds);
-        Task<List<OfferViewModel>> GetByClienteId(string clienteId);
-        Task<SaveOfferViewModel> Add(SaveOfferViewModel vm, string clienteId);
+        Task<List<OfferDto>> GetAllViewModel();
+        Task<List<OfferDto>> GetByPropertyId(int propertyId);
+        Task<List<OfferDto>> GetByPropertyIds(IEnumerable<int> propertyIds);
+        Task<List<OfferDto>> GetByClienteId(string clienteId);
+        Task<SaveOfferRequest> Add(SaveOfferRequest vm, string clienteId);
 
         /// <summary>
         /// Acepta una oferta y ejecuta la regla de negocio atómica:

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using RealEstateApp.Core.Application.ViewModels.LeadPipeline;
+using RealEstateApp.Core.Application.DTOs.LeadPipeline;
 
 namespace RealEstateApp.Core.Application.Interfaces.Services
 {

@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RealEstateApp.Core.Application.DTOs.Payment;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.Subscription;
+using RealEstateApp.Core.Application.DTOs.Subscription;
 using RealEstateApp.Core.Domain.Entities;
 
 namespace RealEstateApp.Presentation.WebApi.Controllers.v1
@@ -302,7 +302,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         [Authorize(Roles = "Admin")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<IActionResult> CreatePlan([FromBody] SaveSubscriptionPlanViewModel model)
+        public async Task<IActionResult> CreatePlan([FromBody] SaveSubscriptionPlanRequest model)
         {
             if (string.IsNullOrWhiteSpace(model.Name) || model.MonthlyPrice < 0)
             {
@@ -326,7 +326,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> UpdatePlan(Guid publicId, [FromBody] SaveSubscriptionPlanViewModel model)
+        public async Task<IActionResult> UpdatePlan(Guid publicId, [FromBody] SaveSubscriptionPlanRequest model)
         {
             if (string.IsNullOrWhiteSpace(model.Name) || model.MonthlyPrice < 0)
             {

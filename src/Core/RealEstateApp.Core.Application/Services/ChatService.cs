@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using AutoMapper;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.Chat;
+using RealEstateApp.Core.Application.DTOs.Chat;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.Core.Domain.Exceptions;
 
@@ -31,11 +31,11 @@ namespace RealEstateApp.Core.Application.Services
             _mapper = mapper;
         }
 
-        public async Task<List<ChatViewModel>> GetChatThread(
+        public async Task<List<ChatResponse>> GetChatThread(
             string clienteId, string agenteId, int? propertyId, string currentUserId)
         {
             var messages = await _chatRepository.GetChatThreadAsync(clienteId, agenteId, propertyId);
-            var viewModels = _mapper.Map<List<ChatViewModel>>(messages);
+            var viewModels = _mapper.Map<List<ChatResponse>>(messages);
 
             // Marcar cuáles mensajes son del usuario actual
             foreach (var vm in viewModels)
@@ -46,7 +46,7 @@ namespace RealEstateApp.Core.Application.Services
             return viewModels;
         }
 
-        public async Task SendMessage(SaveChatViewModel vm, string senderId)
+        public async Task SendMessage(SaveChatRequest vm, string senderId)
         {
             if (string.IsNullOrWhiteSpace(senderId) || string.IsNullOrWhiteSpace(vm.RecipientId) || senderId == vm.RecipientId)
             {
@@ -131,10 +131,10 @@ namespace RealEstateApp.Core.Application.Services
             return userId == property.AgentId || recipientId == property.AgentId;
         }
 
-        public async Task<List<ChatViewModel>> GetUserChats(string userId)
+        public async Task<List<ChatResponse>> GetUserChats(string userId)
         {
             var messages = await _chatRepository.GetByUserIdAsync(userId);
-            return _mapper.Map<List<ChatViewModel>>(messages);
+            return _mapper.Map<List<ChatResponse>>(messages);
         }
     }
 }

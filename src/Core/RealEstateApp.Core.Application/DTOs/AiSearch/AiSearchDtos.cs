@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using RealEstateApp.Core.Application.DTOs.Property;
-using RealEstateApp.Core.Application.ViewModels.Property;
 
 namespace RealEstateApp.Core.Application.DTOs.AiSearch
 {
@@ -43,7 +42,7 @@ namespace RealEstateApp.Core.Application.DTOs.AiSearch
         public string Explanation { get; set; } = string.Empty;
         public double ConfidenceScore { get; set; }
         public AiExtractedEntitiesDto ExtractedEntities { get; set; } = new();
-        public PropertyFilterViewModel ParsedFilter { get; set; } = new();
+        public PropertyFilterRequest ParsedFilter { get; set; } = new();
         public int MatchedPropertiesCount { get; set; }
         public List<PropertyDto> Properties { get; set; } = new();
     }

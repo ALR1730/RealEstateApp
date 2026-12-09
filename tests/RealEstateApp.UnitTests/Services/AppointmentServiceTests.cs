@@ -7,7 +7,7 @@ using RealEstateApp.Core.Application.DTOs.Account;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Interfaces.Services;
 using RealEstateApp.Core.Application.Services;
-using RealEstateApp.Core.Application.ViewModels.Appointment;
+using RealEstateApp.Core.Application.DTOs.Appointment;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.Core.Domain.Enums;
 using RealEstateApp.Core.Domain.Exceptions;
@@ -56,7 +56,7 @@ namespace RealEstateApp.UnitTests.Services
             };
 
             var futureDate = DateTime.Now.AddDays(3);
-            var vm = new SaveAppointmentViewModel
+            var vm = new SaveAppointmentRequest
             {
                 PropertyId = propertyId,
                 AppointmentDate = futureDate,
@@ -98,7 +98,7 @@ namespace RealEstateApp.UnitTests.Services
             };
 
             var pastDate = DateTime.Now.AddDays(-2);
-            var vm = new SaveAppointmentViewModel
+            var vm = new SaveAppointmentRequest
             {
                 PropertyId = propertyId,
                 AppointmentDate = pastDate

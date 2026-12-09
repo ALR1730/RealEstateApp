@@ -10,8 +10,8 @@ using RealEstateApp.Core.Application.Interfaces;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Interfaces.Services;
 using RealEstateApp.Core.Application.Services;
-using RealEstateApp.Core.Application.ViewModels.BuyAbility;
-using RealEstateApp.Core.Application.ViewModels.Property;
+using RealEstateApp.Core.Application.DTOs.BuyAbility;
+using RealEstateApp.Core.Application.DTOs.Property;
 using RealEstateApp.Core.Domain.Constants;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.Core.Domain.Enums;
@@ -460,7 +460,7 @@ namespace RealEstateApp.UnitTests.Services
                     return p;
                 });
 
-            var vm = new SavePropertyViewModel
+            var vm = new SavePropertyRequest
             {
                 Name = "Apartamento en Bella Vista",
                 Price = 4_500_000m,
@@ -506,7 +506,7 @@ namespace RealEstateApp.UnitTests.Services
                     new Property { Id = 2, Name = "Propiedad 2", AgentId = "owner-1" }
                 });
 
-            var vm = new SavePropertyViewModel
+            var vm = new SavePropertyRequest
             {
                 Name = "Tercera Propiedad No Permitida",
                 Price = 5_000_000m,

@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using AutoMapper;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.Favorite;
+using RealEstateApp.Core.Application.DTOs.Favorite;
 using RealEstateApp.Core.Domain.Entities;
 
 namespace RealEstateApp.Core.Application.Services
@@ -23,10 +23,10 @@ namespace RealEstateApp.Core.Application.Services
             _mapper = mapper;
         }
 
-        public async Task<List<FavoriteViewModel>> GetByClienteId(string clienteId)
+        public async Task<List<FavoriteResponse>> GetByClienteId(string clienteId)
         {
             var favorites = await _favoriteRepository.GetByClienteIdAsync(clienteId);
-            return _mapper.Map<List<FavoriteViewModel>>(favorites);
+            return _mapper.Map<List<FavoriteResponse>>(favorites);
         }
 
         public async Task AddFavorite(string clienteId, int propertyId)

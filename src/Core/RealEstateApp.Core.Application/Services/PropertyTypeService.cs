@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using AutoMapper;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.PropertyType;
+using RealEstateApp.Core.Application.DTOs.PropertyType;
 using RealEstateApp.Core.Domain.Entities;
 
 namespace RealEstateApp.Core.Application.Services
@@ -19,27 +19,27 @@ namespace RealEstateApp.Core.Application.Services
             _mapper = mapper;
         }
 
-        public async Task<List<PropertyTypeViewModel>> GetAllViewModel()
+        public async Task<List<PropertyTypeResponse>> GetAllViewModel()
         {
             var list = await _repository.GetAllAsync();
-            return _mapper.Map<List<PropertyTypeViewModel>>(list);
+            return _mapper.Map<List<PropertyTypeResponse>>(list);
         }
 
-        public async Task<SavePropertyTypeViewModel?> GetByIdSaveViewModel(int id)
+        public async Task<SavePropertyTypeRequest?> GetByIdSaveViewModel(int id)
         {
             var entity = await _repository.GetByIdAsync(id);
             if (entity == null) return null;
-            return _mapper.Map<SavePropertyTypeViewModel>(entity);
+            return _mapper.Map<SavePropertyTypeRequest>(entity);
         }
 
-        public async Task<SavePropertyTypeViewModel> Add(SavePropertyTypeViewModel vm)
+        public async Task<SavePropertyTypeRequest> Add(SavePropertyTypeRequest vm)
         {
             var entity = _mapper.Map<PropertyType>(vm);
             entity = await _repository.AddAsync(entity);
-            return _mapper.Map<SavePropertyTypeViewModel>(entity);
+            return _mapper.Map<SavePropertyTypeRequest>(entity);
         }
 
-        public async Task Update(SavePropertyTypeViewModel vm, int id)
+        public async Task Update(SavePropertyTypeRequest vm, int id)
         {
             var entity = await _repository.GetByIdAsync(id);
             if (entity == null) return;

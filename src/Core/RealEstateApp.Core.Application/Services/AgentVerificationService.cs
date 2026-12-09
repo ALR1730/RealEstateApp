@@ -6,7 +6,7 @@ using RealEstateApp.Core.Application.DTOs.Account;
 using RealEstateApp.Core.Application.DTOs.Common;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.Agent;
+using RealEstateApp.Core.Application.DTOs.Agent;
 using RealEstateApp.Core.Domain.Constants;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.Core.Domain.Exceptions;
@@ -32,7 +32,7 @@ namespace RealEstateApp.Core.Application.Services
             _fileValidationService = fileValidationService ?? new FileValidationService();
         }
 
-        public async Task<AgentVerificationViewModel?> GetByAgentIdAsync(string agentId)
+        public async Task<AgentVerificationResponse?> GetByAgentIdAsync(string agentId)
         {
             var entity = await _verificationRepository.GetByAgentIdAsync(agentId);
             if (entity == null) return null;
@@ -50,19 +50,19 @@ namespace RealEstateApp.Core.Application.Services
             return vm;
         }
 
-        public async Task<List<AgentVerificationViewModel>> GetAllAsync()
+        public async Task<List<AgentVerificationResponse>> GetAllAsync()
         {
             var entities = await _verificationRepository.GetAllAsync();
             return await MapWithBatchLookupAsync(entities);
         }
 
-        public async Task<List<AgentVerificationViewModel>> GetPendingAsync()
+        public async Task<List<AgentVerificationResponse>> GetPendingAsync()
         {
             var entities = await _verificationRepository.GetPendingVerificationsAsync();
             return await MapWithBatchLookupAsync(entities);
         }
 
-        public async Task<bool> SubmitVerificationAsync(AgentVerificationViewModel vm)
+        public async Task<bool> SubmitVerificationAsync(AgentVerificationResponse vm)
         {
             var agentId = vm.AgentId ?? string.Empty;
             var existing = await _verificationRepository.GetByAgentIdAsync(agentId);
@@ -125,7 +125,7 @@ namespace RealEstateApp.Core.Application.Services
         /// Mapea una lista de entidades haciendo un único batch lookup para todos
         /// los agentes y admins implicados — de N*4 queries a exactamente 1 query.
         /// </summary>
-        private async Task<List<AgentVerificationViewModel>> MapWithBatchLookupAsync(
+        private async Task<List<AgentVerificationResponse>> MapWithBatchLookupAsync(
             List<AgentVerification> entities)
         {
             // Recopilar todos los IDs únicos en un solo conjunto
@@ -136,7 +136,7 @@ namespace RealEstateApp.Core.Application.Services
 
             var userDict = await _accountService.GetUsersByIdsAsync(allIds!);
 
-            var result = new List<AgentVerificationViewModel>();
+            var result = new List<AgentVerificationResponse>();
             foreach (var entity in entities)
             {
                 var vm = MapToViewModel(entity);
@@ -148,7 +148,7 @@ namespace RealEstateApp.Core.Application.Services
             return result;
         }
 
-        private async Task ResolveVerificationPresignedUrlsAsync(AgentVerificationViewModel vm)
+        private async Task ResolveVerificationPresignedUrlsAsync(AgentVerificationResponse vm)
         {
             if (!string.IsNullOrWhiteSpace(vm.FrontImageUrl))
             {
@@ -169,9 +169,9 @@ namespace RealEstateApp.Core.Application.Services
             }
         }
 
-        private static AgentVerificationViewModel MapToViewModel(AgentVerification entity)
+        private static AgentVerificationResponse MapToViewModel(AgentVerification entity)
         {
-            return new AgentVerificationViewModel
+            return new AgentVerificationResponse
             {
                 Id = entity.Id,
                 PublicId = entity.PublicId,
@@ -191,7 +191,7 @@ namespace RealEstateApp.Core.Application.Services
         /// Puebla los datos de usuario desde un diccionario pre-cargado (sin queries adicionales).
         /// </summary>
         private static void PopulateUserDetails(
-            AgentVerificationViewModel vm,
+            AgentVerificationResponse vm,
             string agentId,
             string? adminId,
             Dictionary<string, AccountUserDto> userDict)

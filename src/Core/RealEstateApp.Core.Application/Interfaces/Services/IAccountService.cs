@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using RealEstateApp.Core.Application.DTOs.Account;
 using RealEstateApp.Core.Application.DTOs.Dashboard;
-using RealEstateApp.Core.Application.ViewModels.Account;
 
 namespace RealEstateApp.Core.Application.Interfaces.Services
 {
@@ -20,15 +19,15 @@ namespace RealEstateApp.Core.Application.Interfaces.Services
         Task<string> ConfirmAccountAsync(string userId, string token);
         Task ChangeUserStatusAsync(string userId, bool isActive);
         Task SignOutAsync();
-        Task<EditProfileViewModel?> GetProfileAsync(string userId);
-        Task<EditProfileViewModel> UpdateProfileAsync(EditProfileViewModel model);
+        Task<EditProfileRequest?> GetProfileAsync(string userId);
+        Task<EditProfileRequest> UpdateProfileAsync(EditProfileRequest model);
         Task<List<AccountUserDto>> GetUsersInRoleAsync(string roleName);
         Task<AccountUserDto?> GetUserByIdAsync(string id);
         Task<Dictionary<string, AccountUserDto>> GetUsersByIdsAsync(IEnumerable<string> ids);
         Task DeleteUserAsync(string userId);
         Task<string> ForgotPasswordAsync(ForgotPasswordRequest request, string? origin = null);
         Task<string> ResetPasswordAsync(ResetPasswordRequest request);
-        Task<ChangePasswordViewModel> ChangePasswordAsync(ChangePasswordViewModel model);
+        Task<ChangePasswordRequest> ChangePasswordAsync(ChangePasswordRequest model);
         Task<UserDashboardMetricsDto> GetUserDashboardMetricsAsync();
     }
 }

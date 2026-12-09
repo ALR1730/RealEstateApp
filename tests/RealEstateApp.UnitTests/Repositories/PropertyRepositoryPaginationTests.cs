@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using RealEstateApp.Core.Application.DTOs.Common;
-using RealEstateApp.Core.Application.ViewModels.Property;
+using RealEstateApp.Core.Application.DTOs.Property;
 using RealEstateApp.Core.Domain.Constants;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.Core.Domain.Enums;
@@ -80,7 +80,7 @@ namespace RealEstateApp.UnitTests.Repositories
 
             await using var readCtx = CreateContext(dbName);
             var repo = new PropertyRepository(readCtx);
-            var filter = new PropertyFilterViewModel { Page = 1, PageSize = 200 };
+            var filter = new PropertyFilterRequest { Page = 1, PageSize = 200 };
 
             // Act
             var result = await repo.GetWithFiltersPagedAsync(filter);
@@ -109,7 +109,7 @@ namespace RealEstateApp.UnitTests.Repositories
             var repo = new PropertyRepository(readCtx);
 
             // Act
-            var result = await repo.GetWithFiltersPagedAsync(new PropertyFilterViewModel());
+            var result = await repo.GetWithFiltersPagedAsync(new PropertyFilterRequest());
 
             // Assert
             result.Page.Should().Be(1);
@@ -134,7 +134,7 @@ namespace RealEstateApp.UnitTests.Repositories
             var repo = new PropertyRepository(readCtx);
 
             // Act
-            var publicPage = await repo.GetWithFiltersPagedAsync(new PropertyFilterViewModel(), includeSold: false);
+            var publicPage = await repo.GetWithFiltersPagedAsync(new PropertyFilterRequest(), includeSold: false);
 
             // Assert
             publicPage.TotalCount.Should().Be(8);

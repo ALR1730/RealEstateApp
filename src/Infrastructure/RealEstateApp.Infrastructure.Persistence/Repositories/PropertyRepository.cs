@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using RealEstateApp.Core.Application.DTOs.Common;
 using RealEstateApp.Core.Application.DTOs.Dashboard;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
-using RealEstateApp.Core.Application.ViewModels.Property;
+using RealEstateApp.Core.Application.DTOs.Property;
 using RealEstateApp.Core.Domain.Constants;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.Infrastructure.Persistence.Contexts;
@@ -59,7 +59,7 @@ namespace RealEstateApp.Infrastructure.Persistence.Repositories
                 .FirstOrDefaultAsync(p => p.Id == id);
         }
 
-        public async Task<List<Property>> GetWithFiltersAsync(PropertyFilterViewModel filters)
+        public async Task<List<Property>> GetWithFiltersAsync(PropertyFilterRequest filters)
         {
             var paged = await GetWithFiltersPagedAsync(filters, includeSold: true);
             return paged.Items.ToList();
@@ -68,9 +68,9 @@ namespace RealEstateApp.Infrastructure.Persistence.Repositories
         /// <summary>
         /// Obtiene propiedades paginadas aplicando filtros combinados directamente en la base de datos.
         /// </summary>
-        public async Task<PagedResult<Property>> GetWithFiltersPagedAsync(PropertyFilterViewModel filters, bool includeSold = true)
+        public async Task<PagedResult<Property>> GetWithFiltersPagedAsync(PropertyFilterRequest filters, bool includeSold = true)
         {
-            filters ??= new PropertyFilterViewModel();
+            filters ??= new PropertyFilterRequest();
             var (page, pageSize) = PagedResult<Property>.Normalize(filters.Page ?? filters.PageNumber, filters.PageSize);
 
             IQueryable<Property> query = _dbContext.Set<Property>().AsNoTracking();
@@ -114,7 +114,7 @@ namespace RealEstateApp.Infrastructure.Persistence.Repositories
 
         private static IQueryable<Property> ApplyIdentityAndLocationFilters(
             IQueryable<Property> query,
-            PropertyFilterViewModel filters,
+            PropertyFilterRequest filters,
             bool includeSold)
         {
             if (!includeSold)
@@ -146,7 +146,7 @@ namespace RealEstateApp.Infrastructure.Persistence.Repositories
 
         private static IQueryable<Property> ApplyNumericRangeFilters(
             IQueryable<Property> query,
-            PropertyFilterViewModel filters)
+            PropertyFilterRequest filters)
         {
             if (filters.MinPrice.HasValue)
                 query = query.Where(p => p.PriceInDOP >= filters.MinPrice.Value);
@@ -177,7 +177,7 @@ namespace RealEstateApp.Infrastructure.Persistence.Repositories
 
         private async Task<IQueryable<Property>> ApplyFeatureFiltersAsync(
             IQueryable<Property> query,
-            PropertyFilterViewModel filters)
+            PropertyFilterRequest filters)
         {
             if (filters.OnlyFinanciable == true)
                 query = query.Where(p => p.IsFinanciable);
@@ -215,7 +215,7 @@ namespace RealEstateApp.Infrastructure.Persistence.Repositories
             return query;
         }
 
-        private static bool HasGeoFilter(PropertyFilterViewModel filters)
+        private static bool HasGeoFilter(PropertyFilterRequest filters)
         {
             return filters.UserLat.HasValue
                 && filters.UserLng.HasValue
@@ -225,7 +225,7 @@ namespace RealEstateApp.Infrastructure.Persistence.Repositories
 
         private static async Task<PagedResult<Property>> ExecuteGeoFilteredPagedAsync(
             IQueryable<Property> query,
-            PropertyFilterViewModel filters,
+            PropertyFilterRequest filters,
             int page,
             int pageSize)
         {

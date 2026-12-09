@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http;
-using RealEstateApp.Core.Application.ViewModels.Agent;
+using RealEstateApp.Core.Application.DTOs.Agent;
 using RealEstateApp.Presentation.WebApi.Extensions;
 
 namespace RealEstateApp.Presentation.WebApi.Models.Requests
@@ -17,12 +17,12 @@ namespace RealEstateApp.Presentation.WebApi.Models.Requests
         public IFormFile? CedulaFrontImage { get; set; }
         public IFormFile? CedulaBackImage { get; set; }
 
-        public AgentVerificationViewModel ToViewModel(string agentId)
+        public AgentVerificationResponse ToViewModel(string agentId)
         {
             var frontFile = FrontImageFile ?? CedulaFrontImage;
             var backFile = BackImageFile ?? CedulaBackImage;
 
-            return new AgentVerificationViewModel
+            return new AgentVerificationResponse
             {
                 AgentId = agentId,
                 Cedula = Cedula,

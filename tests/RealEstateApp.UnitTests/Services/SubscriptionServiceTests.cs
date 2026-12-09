@@ -5,7 +5,7 @@ using FluentAssertions;
 using Moq;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Services;
-using RealEstateApp.Core.Application.ViewModels.Subscription;
+using RealEstateApp.Core.Application.DTOs.Subscription;
 using RealEstateApp.Core.Domain.Entities;
 using Xunit;
 
@@ -30,7 +30,7 @@ namespace RealEstateApp.UnitTests.Services
                 _propertyRepositoryMock.Object);
         }
 
-        private static SaveSubscriptionPlanViewModel BuildValidModel() => new SaveSubscriptionPlanViewModel
+        private static SaveSubscriptionPlanRequest BuildValidModel() => new SaveSubscriptionPlanRequest
         {
             Name = "Plan Ejecutivo",
             Description = "Plan para firmas inmobiliarias.",

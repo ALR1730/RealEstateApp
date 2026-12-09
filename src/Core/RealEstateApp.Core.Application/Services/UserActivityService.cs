@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.UserActivity;
+using RealEstateApp.Core.Application.DTOs.UserActivity;
 using RealEstateApp.Core.Domain.Entities;
 
 namespace RealEstateApp.Core.Application.Services
@@ -51,12 +51,12 @@ namespace RealEstateApp.Core.Application.Services
             }
         }
 
-        public async Task<List<UserActivityViewModel>> GetRecentActivitiesAsync(string userId, int count = 20)
+        public async Task<List<UserActivityResponse>> GetRecentActivitiesAsync(string userId, int count = 20)
         {
-            if (string.IsNullOrEmpty(userId)) return new List<UserActivityViewModel>();
+            if (string.IsNullOrEmpty(userId)) return new List<UserActivityResponse>();
 
             var activities = await _userActivityRepository.GetByUserIdAsync(userId, count);
-            return _mapper.Map<List<UserActivityViewModel>>(activities);
+            return _mapper.Map<List<UserActivityResponse>>(activities);
         }
     }
 }

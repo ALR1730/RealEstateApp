@@ -9,7 +9,7 @@ using RealEstateApp.Core.Application.Interfaces;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Interfaces.Services;
 using RealEstateApp.Core.Application.Services;
-using RealEstateApp.Core.Application.ViewModels.Offer;
+using RealEstateApp.Core.Application.DTOs.Offer;
 using RealEstateApp.Core.Domain.Constants;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.Core.Domain.Enums;
@@ -66,7 +66,7 @@ namespace RealEstateApp.UnitTests.Services
                 Price = 100000m
             };
 
-            var saveVm = new SaveOfferViewModel
+            var saveVm = new SaveOfferRequest
             {
                 PropertyId = 1,
                 MontoOfertado = 95000m
@@ -103,7 +103,7 @@ namespace RealEstateApp.UnitTests.Services
             };
             property.MarkAsSold();
 
-            var saveVm = new SaveOfferViewModel
+            var saveVm = new SaveOfferRequest
             {
                 PropertyId = 2,
                 MontoOfertado = 90000m

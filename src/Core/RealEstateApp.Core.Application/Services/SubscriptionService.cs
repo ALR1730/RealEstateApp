@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.Subscription;
+using RealEstateApp.Core.Application.DTOs.Subscription;
 using RealEstateApp.Core.Domain.Entities;
 
 namespace RealEstateApp.Core.Application.Services
@@ -25,13 +25,13 @@ namespace RealEstateApp.Core.Application.Services
             _propertyRepository = propertyRepository;
         }
 
-        public async Task<List<SubscriptionPlanViewModel>> GetAvailablePlansAsync()
+        public async Task<List<SubscriptionPlanResponse>> GetAvailablePlansAsync()
         {
             var plans = await _planRepository.GetActivePlansAsync();
             return plans.Select(p => MapToViewModel(p)).ToList();
         }
 
-        public async Task<AgentSubscriptionViewModel?> GetCurrentSubscriptionByAgentIdAsync(string agentId)
+        public async Task<AgentSubscriptionResponse?> GetCurrentSubscriptionByAgentIdAsync(string agentId)
         {
             var sub = await _agentSubscriptionRepository.GetActiveByAgentIdAsync(agentId);
             if (sub == null)
@@ -40,7 +40,7 @@ namespace RealEstateApp.Core.Application.Services
                 var freePlan = await _planRepository.GetDefaultFreePlanAsync();
                 if (freePlan != null)
                 {
-                    return new AgentSubscriptionViewModel
+                    return new AgentSubscriptionResponse
                     {
                         AgentId = agentId,
                         SubscriptionPlanId = freePlan.Id,
@@ -62,7 +62,7 @@ namespace RealEstateApp.Core.Application.Services
 
             var plan = sub.SubscriptionPlan ?? await _planRepository.GetByIdAsync(sub.SubscriptionPlanId);
 
-            return new AgentSubscriptionViewModel
+            return new AgentSubscriptionResponse
             {
                 Id = sub.Id,
                 AgentId = sub.AgentId,
@@ -82,7 +82,7 @@ namespace RealEstateApp.Core.Application.Services
             };
         }
 
-        public async Task<AgentSubscriptionDashboardViewModel> GetAgentDashboardViewModelAsync(string agentId)
+        public async Task<AgentSubscriptionDashboardResponse> GetAgentDashboardViewModelAsync(string agentId)
         {
             var currentSub = await GetCurrentSubscriptionByAgentIdAsync(agentId);
             var plans = await GetAvailablePlansAsync();
@@ -91,7 +91,7 @@ namespace RealEstateApp.Core.Application.Services
             var activePropsCount = agentProperties.Count;
             var maxAllowed = currentSub?.MaxActiveProperties ?? 3;
 
-            return new AgentSubscriptionDashboardViewModel
+            return new AgentSubscriptionDashboardResponse
             {
                 CurrentSubscription = currentSub,
                 AvailablePlans = plans,
@@ -162,19 +162,19 @@ public async Task<(bool Allowed, string Message)> CanAgentFeaturePropertyAsync(s
 
         // ==================== Administración de planes (CRUD) ====================
 
-        public async Task<List<SubscriptionPlanViewModel>> GetAllPlansAsync()
+        public async Task<List<SubscriptionPlanResponse>> GetAllPlansAsync()
         {
             var plans = await _planRepository.GetAllAsync();
             return plans.Select(p => MapToViewModel(p)).OrderBy(p => p.MonthlyPrice).ToList();
         }
 
-        public async Task<SubscriptionPlanViewModel?> GetPlanByIdAsync(int planId)
+        public async Task<SubscriptionPlanResponse?> GetPlanByIdAsync(int planId)
         {
             var plan = await _planRepository.GetByIdAsync(planId);
             return plan == null ? null : MapToViewModel(plan);
         }
 
-        public async Task<SubscriptionPlanViewModel?> CreatePlanAsync(SaveSubscriptionPlanViewModel model)
+        public async Task<SubscriptionPlanResponse?> CreatePlanAsync(SaveSubscriptionPlanRequest model)
         {
             if (model == null || string.IsNullOrWhiteSpace(model.Name)) return null;
 
@@ -195,7 +195,7 @@ public async Task<(bool Allowed, string Message)> CanAgentFeaturePropertyAsync(s
             return MapToViewModel(plan);
         }
 
-        public async Task<SubscriptionPlanViewModel?> UpdatePlanAsync(int planId, SaveSubscriptionPlanViewModel model)
+        public async Task<SubscriptionPlanResponse?> UpdatePlanAsync(int planId, SaveSubscriptionPlanRequest model)
         {
             if (model == null || string.IsNullOrWhiteSpace(model.Name)) return null;
 
@@ -239,7 +239,7 @@ public async Task<(bool Allowed, string Message)> CanAgentFeaturePropertyAsync(s
             return true;
         }
 
-        private SubscriptionPlanViewModel MapToViewModel(SubscriptionPlan plan) => new SubscriptionPlanViewModel
+        private SubscriptionPlanResponse MapToViewModel(SubscriptionPlan plan) => new SubscriptionPlanResponse
         {
             Id = plan.Id,
             PublicId = plan.PublicId,

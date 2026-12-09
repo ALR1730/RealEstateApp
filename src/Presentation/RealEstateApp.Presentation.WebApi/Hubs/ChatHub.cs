@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.Chat;
+using RealEstateApp.Core.Application.DTOs.Chat;
 
 namespace RealEstateApp.Presentation.WebApi.Hubs
 {
@@ -53,7 +53,7 @@ namespace RealEstateApp.Presentation.WebApi.Hubs
             if (!await _chatService.CanUserAccessThreadAsync(propertyId, senderId, recipientId))
                 throw new HubException("No autorizado para enviar mensajes en este hilo de chat.");
 
-            var vm = new SaveChatViewModel
+            var vm = new SaveChatRequest
             {
                 PropertyId = propertyId,
                 RecipientId = recipientId,

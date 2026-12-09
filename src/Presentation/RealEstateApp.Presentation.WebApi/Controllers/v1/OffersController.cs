@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.Offer;
+using RealEstateApp.Core.Application.DTOs.Offer;
 using RealEstateApp.Core.Domain.Entities;
 
 namespace RealEstateApp.Presentation.WebApi.Controllers.v1
@@ -33,7 +33,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// </summary>
         [Authorize(Roles = "Client")]
         [HttpGet("my-offers")]
-        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(List<OfferViewModel>))]
+        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(List<OfferDto>))]
         public async Task<IActionResult> GetMyOffersAsync()
         {
             var clientId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -48,7 +48,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// </summary>
         [Authorize(Roles = "Agent,Owner")]
         [HttpGet("received")]
-        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(List<OfferViewModel>))]
+        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(List<OfferDto>))]
         public async Task<IActionResult> GetReceivedOffersAsync()
         {
             var agentId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -65,10 +65,10 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// </summary>
         [Authorize(Roles = "Client")]
         [HttpPost]
-        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(SaveOfferViewModel))]
+        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(SaveOfferRequest))]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> MakeOfferAsync([FromBody] SaveOfferViewModel model)
+        public async Task<IActionResult> MakeOfferAsync([FromBody] SaveOfferRequest model)
         {
             var clientId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (string.IsNullOrEmpty(clientId)) return Unauthorized();

@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RealEstateApp.Core.Application.Interfaces.Services;
-using RealEstateApp.Core.Application.ViewModels.Favorite;
+using RealEstateApp.Core.Application.DTOs.Favorite;
 using RealEstateApp.Core.Domain.Entities;
 
 namespace RealEstateApp.Presentation.WebApi.Controllers.v1
@@ -29,7 +29,7 @@ namespace RealEstateApp.Presentation.WebApi.Controllers.v1
         /// Obtiene el catálogo de favoritos del cliente autenticado.
         /// </summary>
         [HttpGet]
-        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(List<FavoriteViewModel>))]
+        [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(List<FavoriteResponse>))]
         public async Task<IActionResult> GetAsync()
         {
             var clientId = User.FindFirstValue(ClaimTypes.NameIdentifier);

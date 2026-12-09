@@ -8,7 +8,7 @@ using RealEstateApp.Core.Application.DTOs.Account;
 using RealEstateApp.Core.Application.Interfaces.Repositories;
 using RealEstateApp.Core.Application.Interfaces.Services;
 using RealEstateApp.Core.Application.Services;
-using RealEstateApp.Core.Application.ViewModels.Review;
+using RealEstateApp.Core.Application.DTOs.Review;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.Core.Domain.Exceptions;
 using Xunit;
@@ -38,7 +38,7 @@ namespace RealEstateApp.UnitTests.Services
         public async Task SubmitReviewAsync_ConTransaccionCompletada_AddsReview()
         {
             // Arrange
-            var vm = new SaveAgentReviewViewModel { AgentId = "agent-1", PropertyId = 10, Rating = 5, Comment = "Excelente" };
+            var vm = new SaveAgentReviewRequest { AgentId = "agent-1", PropertyId = 10, Rating = 5, Comment = "Excelente" };
             _reviewRepositoryMock.Setup(r => r.HasCompletedTransactionAsync("client-1", "agent-1", 10)).ReturnsAsync(true);
             _reviewRepositoryMock.Setup(r => r.ExistsAsync("client-1", "agent-1", 10)).ReturnsAsync(false);
             _reviewRepositoryMock.Setup(r => r.AddAsync(It.IsAny<AgentReview>()))
@@ -59,7 +59,7 @@ namespace RealEstateApp.UnitTests.Services
         public async Task SubmitReviewAsync_SinTransaccionCompletada_ThrowsValidationException()
         {
             // Arrange
-            var vm = new SaveAgentReviewViewModel { AgentId = "agent-1", PropertyId = 10, Rating = 4 };
+            var vm = new SaveAgentReviewRequest { AgentId = "agent-1", PropertyId = 10, Rating = 4 };
             _reviewRepositoryMock.Setup(r => r.HasCompletedTransactionAsync("client-1", "agent-1", 10)).ReturnsAsync(false);
 
             // Act
@@ -75,7 +75,7 @@ namespace RealEstateApp.UnitTests.Services
         public async Task SubmitReviewAsync_YaExisteResena_ThrowsValidationException()
         {
             // Arrange
-            var vm = new SaveAgentReviewViewModel { AgentId = "agent-1", PropertyId = 10, Rating = 4 };
+            var vm = new SaveAgentReviewRequest { AgentId = "agent-1", PropertyId = 10, Rating = 4 };
             _reviewRepositoryMock.Setup(r => r.HasCompletedTransactionAsync("client-1", "agent-1", 10)).ReturnsAsync(true);
             _reviewRepositoryMock.Setup(r => r.ExistsAsync("client-1", "agent-1", 10)).ReturnsAsync(true);
 

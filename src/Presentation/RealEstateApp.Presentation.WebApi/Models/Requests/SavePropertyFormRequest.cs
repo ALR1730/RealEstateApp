@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http;
-using RealEstateApp.Core.Application.ViewModels.Property;
+using RealEstateApp.Core.Application.DTOs.Property;
 using RealEstateApp.Presentation.WebApi.Extensions;
 
 namespace RealEstateApp.Presentation.WebApi.Models.Requests
@@ -103,7 +103,7 @@ namespace RealEstateApp.Presentation.WebApi.Models.Requests
         public List<int>? ImprovementIds { get; set; }
         public List<string>? ExistingImages { get; set; }
 
-        public SavePropertyViewModel ToViewModel() => new()
+        public SavePropertyRequest ToViewModel() => new()
         {
             Id = Id,
             PublicId = PublicId,
