@@ -7,6 +7,7 @@ import { User } from '../../types';
 import { getApiErrorMessage } from '../../utils/formatters';
 import { Shield, Code, UserPlus } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { logger } from '../../utils/logger';
 
 export const ManageUsersPage: React.FC = () => {
   const { t } = useLanguage();
@@ -39,14 +40,14 @@ export const ManageUsersPage: React.FC = () => {
       setAdmins(adm || []);
       setDevelopers(dev || []);
     } catch (err) {
-      console.error("Error loading users:", err);
+      logger.error("Error loading users:", err);
     } finally {
       setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    Promise.resolve().then(() => loadUsers()).catch(console.error);
+    Promise.resolve().then(() => loadUsers()).catch(logger.error);
   }, []);
 
   const handleToggleAdmin = async (userId: string, current: boolean) => {
@@ -54,7 +55,7 @@ export const ManageUsersPage: React.FC = () => {
       await adminService.toggleAdminStatus(userId, !current);
       loadUsers();
     } catch (err) {
-      console.error("Error toggling admin:", err);
+      logger.error("Error toggling admin:", err);
     }
   };
 
@@ -63,7 +64,7 @@ export const ManageUsersPage: React.FC = () => {
       await adminService.toggleDeveloperStatus(userId, !current);
       loadUsers();
     } catch (err) {
-      console.error("Error toggling dev:", err);
+      logger.error("Error toggling dev:", err);
     }
   };
 
@@ -87,7 +88,7 @@ export const ManageUsersPage: React.FC = () => {
       await loadUsers();
       alert(`Usuario ${createRole} ${t('admin.users.createSuccess', 'creado exitosamente.')}`);
     } catch (err: unknown) {
-      console.error("Error creating user:", err);
+      logger.error("Error creating user:", err);
       setError(getApiErrorMessage(err, t('admin.users.createError', "Error al registrar usuario.")));
     } finally {
       setIsSubmitting(false);
@@ -182,7 +183,7 @@ export const ManageUsersPage: React.FC = () => {
                     </td>
                     <td className="py-3 px-4 text-right">
                       <button
-                        onClick={() => activeTab === 'admins' ? handleToggleAdmin(u.id, u.isActive) : handleToggleDev(u.id, u.isActive)}
+                        onClick={() => activeTab === 'admins' ? handleToggleAdmin(u.id, u.isActive ?? false) : handleToggleDev(u.id, u.isActive ?? false)}
                         className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl font-bold text-xs transition-all ${
                           u.isActive
                             ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200 dark:border-amber-800/50'

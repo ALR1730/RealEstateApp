@@ -18,6 +18,7 @@ import {
   TrendingUp, 
   ShieldCheck 
 } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 export const ClientDashboard: React.FC = () => {
   const { user } = useAuth();
@@ -40,7 +41,7 @@ export const ClientDashboard: React.FC = () => {
         setOffers(offs);
         setAppointments(appts);
       } catch (err) {
-        console.error("Error loading client dashboard:", err);
+        logger.error("Error loading client dashboard:", err);
       } finally {
         setIsLoading(false);
       }

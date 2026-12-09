@@ -1,5 +1,6 @@
-import React, { Component, ErrorInfo, ReactNode } from "react";
+import { Component, ErrorInfo, ReactNode } from "react";
 import { clearAccessToken } from "../../api/tokenStore";
+import { logger } from "../../utils/logger";
 import {
   AlertTriangle,
   RefreshCw,
@@ -125,12 +126,10 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    // eslint-disable-next-line no-console
-    console.group(`[ErrorBoundary] ${classifyError(error).toUpperCase()}`);
-    console.error("Error:", error.message);
-    console.error("Componente:", errorInfo.componentStack);
-    // eslint-disable-next-line no-console
-    console.groupEnd();
+    logger.error(
+      `[ErrorBoundary] ${classifyError(error).toUpperCase()}: ${error.message}`,
+      errorInfo.componentStack,
+    );
   }
 
   private handleRetry = () => {

@@ -16,6 +16,7 @@ import {
   Clock,
   TrendingUp,
 } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 const PIPELINE_STAGES = ['Nuevo Lead', 'Contactado', 'Visita', 'Oferta', 'Cierre', 'Ganado', 'Perdido'];
 
@@ -66,14 +67,14 @@ export const LeadPipelinePage: React.FC = () => {
       setLeads(leadsData);
       setStats(statsData);
     } catch (err) {
-      console.error('Error cargando pipeline:', err);
+      logger.error('Error cargando pipeline:', err);
     } finally {
       setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    Promise.resolve().then(() => loadData()).catch(console.error);
+    Promise.resolve().then(() => loadData()).catch(logger.error);
   }, []);
 
   const openCreate = () => {
@@ -126,7 +127,7 @@ export const LeadPipelinePage: React.FC = () => {
       await leadPipelineService.remove(lead.id);
       await loadData();
     } catch (err) {
-      console.error('Error eliminando lead:', err);
+      logger.error('Error eliminando lead:', err);
     }
   };
 
@@ -138,7 +139,7 @@ export const LeadPipelinePage: React.FC = () => {
       await leadPipelineService.moveToStage(lead.id, next);
       await loadData();
     } catch (err) {
-      console.error('Error moviendo lead:', err);
+      logger.error('Error moviendo lead:', err);
     }
   };
 

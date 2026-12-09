@@ -3,6 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 import { authService } from '../../api/services';
 import { Loader } from '../../components/common/Loader';
 import { User, Camera, Save, CheckCircle, ShieldAlert, Lock, KeyRound } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 export const ClientProfilePage: React.FC = () => {
   const { user, refreshProfile } = useAuth();
@@ -43,7 +44,7 @@ export const ClientProfilePage: React.FC = () => {
           if (data.photoUrl) setPhotoPreview(data.photoUrl);
         }
       } catch (err) {
-        console.error("Error loading profile:", err);
+        logger.error("Error loading profile:", err);
       } finally {
         setIsLoading(false);
       }
@@ -75,7 +76,7 @@ export const ClientProfilePage: React.FC = () => {
       setSuccess(true);
       setTimeout(() => setSuccess(false), 3000);
     } catch (err: unknown) {
-      console.error("Error updating profile:", err);
+      logger.error("Error updating profile:", err);
       const apiError = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
       setError(apiError || "Error al actualizar perfil.");
     } finally {
@@ -104,7 +105,7 @@ export const ClientProfilePage: React.FC = () => {
       setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
       setTimeout(() => setPasswordSuccess(false), 3000);
     } catch (err: unknown) {
-      console.error("Error changing password:", err);
+      logger.error("Error changing password:", err);
       const apiError = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
       setPasswordError(apiError || 'Error al cambiar la contraseña.');
     } finally {

@@ -6,6 +6,7 @@ import { Loader } from '../../components/common/Loader';
 import { useAuth } from '../../context/AuthContext';
 import { mapConversations } from '../../utils/chat';
 import { MessageSquare } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 export const ClientChatPage: React.FC = () => {
   const { user } = useAuth();
@@ -24,7 +25,7 @@ export const ClientChatPage: React.FC = () => {
           setSelectedChat(mapped[0]);
         }
       } catch (err) {
-        console.error("Error loading client chats:", err);
+        logger.error("Error loading client chats:", err);
       } finally {
         setIsLoading(false);
       }

@@ -5,6 +5,7 @@ import { Loader } from '../../components/common/Loader';
 import { Modal } from '../../components/common/Modal';
 import { Sparkles, Plus, Edit2, Trash2 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { logger } from '../../utils/logger';
 
 export const ManageImprovementsPage: React.FC = () => {
   const { t } = useLanguage();
@@ -22,14 +23,14 @@ export const ManageImprovementsPage: React.FC = () => {
       const data = await catalogsService.getImprovements();
       setImprovements(data || []);
     } catch (err) {
-      console.error("Error loading improvements:", err);
+      logger.error("Error loading improvements:", err);
     } finally {
       setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    Promise.resolve().then(() => loadImprovements()).catch(console.error);
+    Promise.resolve().then(() => loadImprovements()).catch(logger.error);
   }, []);
 
   const handleOpenCreate = () => {
@@ -52,7 +53,7 @@ export const ManageImprovementsPage: React.FC = () => {
       await catalogsService.deleteImprovement(id);
       loadImprovements();
     } catch (err) {
-      console.error("Error deleting improvement:", err);
+      logger.error("Error deleting improvement:", err);
     }
   };
 
@@ -68,7 +69,7 @@ export const ManageImprovementsPage: React.FC = () => {
       setModalOpen(false);
       loadImprovements();
     } catch (err) {
-      console.error("Error saving improvement:", err);
+      logger.error("Error saving improvement:", err);
     } finally {
       setIsSubmitting(false);
     }

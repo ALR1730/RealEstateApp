@@ -4,6 +4,7 @@ import { AgentVerification } from '../../types';
 import { Loader } from '../../components/common/Loader';
 import { ShieldCheck, Eye, AlertCircle } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { logger } from '../../utils/logger';
 
 export const ManageVerificationsPage: React.FC = () => {
   const { t } = useLanguage();
@@ -24,7 +25,7 @@ export const ManageVerificationsPage: React.FC = () => {
         const data = await verificationsService.getAll();
         if (isMounted) setVerifications(data || []);
       } catch (err) {
-        console.error("Error loading verifications:", err);
+        logger.error("Error loading verifications:", err);
       } finally {
         if (isMounted) setIsLoading(false);
       }
@@ -43,7 +44,7 @@ export const ManageVerificationsPage: React.FC = () => {
       await verificationsService.approve(id);
       setRefreshKey((k) => k + 1);
     } catch (err) {
-      console.error("Error approving verification:", err);
+      logger.error("Error approving verification:", err);
     } finally {
       setIsProcessing(false);
     }
@@ -58,7 +59,7 @@ export const ManageVerificationsPage: React.FC = () => {
       setRejectionReason('');
       setRefreshKey((k) => k + 1);
     } catch (err) {
-      console.error("Error rejecting verification:", err);
+      logger.error("Error rejecting verification:", err);
     } finally {
       setIsProcessing(false);
     }

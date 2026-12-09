@@ -12,6 +12,7 @@ import {
   FileJson,
   Globe
 } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 export const DeveloperDashboard: React.FC = () => {
   const [counts, setCounts] = useState<{ propertyTypes: number; saleTypes: number; improvements: number } | null>(null);
@@ -27,7 +28,7 @@ export const DeveloperDashboard: React.FC = () => {
         ]);
         setCounts({ propertyTypes: pt.length, saleTypes: st.length, improvements: imp.length });
       } catch (err) {
-        console.error('Error cargando catálogos:', err);
+        logger.error('Error cargando catálogos:', err);
       } finally {
         setIsLoading(false);
       }

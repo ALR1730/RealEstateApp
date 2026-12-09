@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { authService } from '../../api/services';
 import { getApiErrorMessage } from '../../utils/formatters';
 import { Building2, UserPlus, CheckCircle, ShieldAlert } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 export const RegisterAgentPage: React.FC = () => {
   const navigate = useNavigate();
@@ -46,7 +47,7 @@ export const RegisterAgentPage: React.FC = () => {
         navigate('/pending-activation');
       }, 2500);
     } catch (err: unknown) {
-      console.error("Register agent error:", err);
+      logger.error("Register agent error:", err);
       setError(getApiErrorMessage(err, "Error al conectar con el servidor."));
     } finally {
       setIsLoading(false);

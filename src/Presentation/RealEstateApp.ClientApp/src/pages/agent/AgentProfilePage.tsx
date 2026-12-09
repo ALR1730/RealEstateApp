@@ -4,6 +4,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { authService } from '../../api/services';
 import { Loader } from '../../components/common/Loader';
 import { User, Camera, Save, CheckCircle, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 export const AgentProfilePage: React.FC = () => {
   const { t } = useLanguage();
@@ -36,7 +37,7 @@ export const AgentProfilePage: React.FC = () => {
           if (data.photoUrl) setPhotoPreview(data.photoUrl);
         }
       } catch (err) {
-        console.error("Error loading profile:", err);
+        logger.error("Error loading profile:", err);
       } finally {
         setIsLoading(false);
       }
@@ -68,7 +69,7 @@ export const AgentProfilePage: React.FC = () => {
       setSuccess(true);
       setTimeout(() => setSuccess(false), 3000);
     } catch (err: unknown) {
-      console.error("Error updating agent profile:", err);
+      logger.error("Error updating agent profile:", err);
       const apiError = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
       setError(apiError || t('common.error', "Error al actualizar perfil."));
     } finally {

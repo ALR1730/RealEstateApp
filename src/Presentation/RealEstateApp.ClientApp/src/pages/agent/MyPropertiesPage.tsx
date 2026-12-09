@@ -8,6 +8,7 @@ import { getApiErrorMessage } from '../../utils/formatters';
 import { Badge } from '../../components/common/Badge';
 import { Loader } from '../../components/common/Loader';
 import { Home, PlusCircle, Trash2, ExternalLink, Image as ImageIcon, FileText, Pencil, Star } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 export const MyPropertiesPage: React.FC = () => {
   const { formatPrice } = useCurrency();
@@ -23,7 +24,7 @@ export const MyPropertiesPage: React.FC = () => {
         const data = await propertiesService.getMyProperties();
         if (isMounted) setProperties(data || []);
       } catch (err) {
-        console.error("Error loading agent properties:", err);
+        logger.error("Error loading agent properties:", err);
       } finally {
         if (isMounted) setIsLoading(false);
       }

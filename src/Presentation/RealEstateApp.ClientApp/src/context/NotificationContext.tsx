@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import * as signalR from '@microsoft/signalr';
 import { useAuth } from './AuthContext';
+import { logger } from '../utils/logger';
 
 interface NotificationItem {
   id: string;
@@ -21,6 +22,13 @@ interface NotificationContextType {
 
 const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
 
+function generateNotificationId(): string {
+  if (typeof globalThis.crypto?.randomUUID === 'function') {
+    return globalThis.crypto.randomUUID();
+  }
+  return `notif-${Date.now()}-${performance.now()}`;
+}
+
 export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { token, isAuthenticated } = useAuth();
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
@@ -35,7 +43,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
   const handleReceiveNotification = useCallback((data: { title?: string; message?: string; type?: 'info' | 'success' | 'warning' | 'error'; timestamp?: string }) => {
     const newItem: NotificationItem = {
-      id: Math.random().toString(),
+      id: generateNotificationId(),
       title: data.title || 'Notificación',
       message: data.message || '',
       type: data.type || 'info',
@@ -46,7 +54,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
   const handleNewChatMessage = useCallback((data: { messageContent?: string; sentAtFormatted?: string }) => {
     const newItem: NotificationItem = {
-      id: Math.random().toString(),
+      id: generateNotificationId(),
       title: 'Nuevo Mensaje en Chat',
       message: data.messageContent || 'Has recibido un nuevo mensaje.',
       type: 'info',
@@ -59,6 +67,8 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     if (!isAuthenticated || !token) {
       return;
     }
+
+    let cancelled = false;
 
     const baseUrl = import.meta.env.VITE_API_URL
       ? import.meta.env.VITE_API_URL.replace('/api/v1', '').replace(/\/+$/, '')
@@ -86,15 +96,24 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       notificationConn.start(),
       chatConn.start(),
     ]).then(() => {
+      if (cancelled) {
+        void notificationConn.stop();
+        void chatConn.stop();
+        return;
+      }
       setNotificationHubConnection(notificationConn);
       setChatHubConnection(chatConn);
-    }).catch((err: Error) => {
-      console.warn("SignalR connection warning:", err.message);
+    }).catch((err: unknown) => {
+      if (!cancelled) {
+        const message = err instanceof Error ? err.message : String(err);
+        logger.warn('SignalR connection warning:', message);
+      }
     });
 
     return () => {
-      notificationConn.stop();
-      chatConn.stop();
+      cancelled = true;
+      void notificationConn.stop();
+      void chatConn.stop();
       setNotificationHubConnection(null);
       setChatHubConnection(null);
     };

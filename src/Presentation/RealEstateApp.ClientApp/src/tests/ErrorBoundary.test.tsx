@@ -1,4 +1,3 @@
-﻿import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { ErrorBoundary } from "../components/common/ErrorBoundary";
@@ -10,12 +9,16 @@ const Bomb = ({ message, name }: { message: string; name?: string }) => {
   throw err;
 };
 
+const suppressJsdomError = (e: ErrorEvent) => e.preventDefault();
+
 beforeEach(() => {
+  window.addEventListener("error", suppressJsdomError);
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.spyOn(console, "group").mockImplementation(() => {});
   vi.spyOn(console, "groupEnd").mockImplementation(() => {});
 });
 afterEach(() => {
+  window.removeEventListener("error", suppressJsdomError);
   vi.restoreAllMocks();
   localStorage.clear();
 });
@@ -256,10 +259,10 @@ describe("ErrorBoundary Component", () => {
 
   // â”€â”€ componentDidCatch logging â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   describe("componentDidCatch logging", () => {
-    it("llama a console.group con la categoria en mayuscula", () => {
-      const groupSpy = vi.spyOn(console, "group").mockImplementation(() => {});
+    it("registra la categoria en mayuscula via logger.error", () => {
+      const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
       render(<ErrorBoundary><Bomb message="network error" /></ErrorBoundary>);
-      expect(groupSpy).toHaveBeenCalledWith(expect.stringContaining("NETWORK"));
+      expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining("NETWORK"), expect.anything());
     });
   });
 

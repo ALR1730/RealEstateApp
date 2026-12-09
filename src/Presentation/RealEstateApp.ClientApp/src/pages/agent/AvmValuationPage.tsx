@@ -15,6 +15,7 @@ import {
   Filter,
   Building2,
 } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 export const AvmValuationPage: React.FC = () => {
   const { t, language } = useLanguage();
@@ -32,12 +33,12 @@ export const AvmValuationPage: React.FC = () => {
         const props = await propertiesService.getMyProperties();
         setProperties(props);
       } catch (err) {
-        console.error('Error cargando propiedades:', err);
+        logger.error('Error cargando propiedades:', err);
       } finally {
         setIsLoadingProps(false);
       }
     };
-    Promise.resolve().then(() => load()).catch(console.error);
+    Promise.resolve().then(() => load()).catch(logger.error);
   }, []);
 
   const handlePropertyChange = async (id: string) => {

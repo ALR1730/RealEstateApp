@@ -12,6 +12,7 @@ import { Loader } from '../../components/common/Loader';
 import { AppointmentCard } from '../../components/appointments/AppointmentCard';
 import { getApiErrorMessage } from '../../utils/formatters';
 import { Calendar, CalendarDays, ListChecks, X } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 interface CalendarEvent {
   id: string;
@@ -81,14 +82,14 @@ export const AgentAppointmentsPage: React.FC = () => {
       const data = await appointmentsService.getMyAppointments();
       setAppointments(data || []);
     } catch (err) {
-      console.error("Error loading agent appointments:", err);
+      logger.error("Error loading agent appointments:", err);
     } finally {
       setIsLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    Promise.resolve().then(() => loadAppointments()).catch(console.error);
+    Promise.resolve().then(() => loadAppointments()).catch(logger.error);
   }, [loadAppointments]);
 
   const handleConfirm = async (id: string) => {
@@ -97,7 +98,7 @@ export const AgentAppointmentsPage: React.FC = () => {
       setSelected(null);
       loadAppointments();
     } catch (err: unknown) {
-      console.error("Error confirming appointment:", getApiErrorMessage(err));
+      logger.error("Error confirming appointment:", getApiErrorMessage(err));
     }
   };
 
@@ -108,7 +109,7 @@ export const AgentAppointmentsPage: React.FC = () => {
       setSelected(null);
       loadAppointments();
     } catch (err: unknown) {
-      console.error("Error cancelling appointment:", getApiErrorMessage(err));
+      logger.error("Error cancelling appointment:", getApiErrorMessage(err));
     }
   };
 
@@ -118,7 +119,7 @@ export const AgentAppointmentsPage: React.FC = () => {
       setSelected(null);
       loadAppointments();
     } catch (err: unknown) {
-      console.error("Error completing appointment:", getApiErrorMessage(err));
+      logger.error("Error completing appointment:", getApiErrorMessage(err));
     }
   };
 

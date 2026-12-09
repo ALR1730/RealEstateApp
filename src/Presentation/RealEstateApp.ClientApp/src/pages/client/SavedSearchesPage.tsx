@@ -5,6 +5,7 @@ import { formatCurrencyRD } from '../../utils/formatters';
 import { Loader } from '../../components/common/Loader';
 import { BookmarkCheck, Bell, BellOff, Trash2, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { logger } from '../../utils/logger';
 
 function buildCatalogUrl(s: SavedSearch): string {
   const params = new URLSearchParams();
@@ -33,14 +34,14 @@ export const SavedSearchesPage: React.FC = () => {
       const data = await savedSearchesService.getAll();
       setSearches(data || []);
     } catch (err) {
-      console.error("Error loading saved searches:", err);
+      logger.error("Error loading saved searches:", err);
     } finally {
       setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    Promise.resolve().then(() => loadSearches()).catch(console.error);
+    Promise.resolve().then(() => loadSearches()).catch(logger.error);
   }, []);
 
   const handleToggleAlerts = async (id: number) => {
@@ -48,7 +49,7 @@ export const SavedSearchesPage: React.FC = () => {
       await savedSearchesService.toggleAlerts(id);
       loadSearches();
     } catch (err) {
-      console.error("Error toggling alerts:", err);
+      logger.error("Error toggling alerts:", err);
     }
   };
 
@@ -58,7 +59,7 @@ export const SavedSearchesPage: React.FC = () => {
       await savedSearchesService.delete(id);
       loadSearches();
     } catch (err) {
-      console.error("Error deleting search:", err);
+      logger.error("Error deleting search:", err);
     }
   };
 

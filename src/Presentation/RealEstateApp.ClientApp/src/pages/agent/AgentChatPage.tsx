@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { mapConversations } from '../../utils/chat';
 import { MessageSquare } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 export const AgentChatPage: React.FC = () => {
   const { t } = useLanguage();
@@ -26,7 +27,7 @@ export const AgentChatPage: React.FC = () => {
           setSelectedChat(mapped[0]);
         }
       } catch (err) {
-        console.error("Error loading agent chats:", err);
+        logger.error("Error loading agent chats:", err);
       } finally {
         setIsLoading(false);
       }

@@ -4,6 +4,7 @@ import { AgentVerification } from '../../types';
 import { useLanguage } from '../../context/LanguageContext';
 import { Loader } from '../../components/common/Loader';
 import { ShieldCheck, ShieldAlert, Clock, CheckCircle2, Upload } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 export const AgentVerificationPage: React.FC = () => {
   const { t } = useLanguage();
@@ -31,7 +32,7 @@ export const AgentVerificationPage: React.FC = () => {
           }
         }
       } catch (err) {
-        console.error("Error loading verification status:", err);
+        logger.error("Error loading verification status:", err);
       } finally {
         if (isMounted) {
           setIsLoading(false);
@@ -84,7 +85,7 @@ export const AgentVerificationPage: React.FC = () => {
       setSuccessMsg(t('agent.verif.submitSuccess', "¡Documentos KYC enviados exitosamente! El equipo administrativo revisará tu solicitud."));
       setRefreshKey((k) => k + 1);
     } catch (err: unknown) {
-      console.error("Error submitting verification:", err);
+      logger.error("Error submitting verification:", err);
       const apiError = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
       setError(apiError || t('common.error', "Error al enviar la verificación."));
     } finally {

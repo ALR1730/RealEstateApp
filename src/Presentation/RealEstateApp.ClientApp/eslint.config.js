@@ -28,12 +28,19 @@ export default tseslint.config(
     },
     rules: {
       ...reactPlugin.configs.recommended.rules,
+      ...reactPlugin.configs['jsx-runtime'].rules,
       ...reactHooksPlugin.configs.recommended.rules,
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
       'react/prop-types': 'off',
       '@typescript-eslint/no-explicit-any': 'warn',
       '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
-      'no-console': ['warn', { allow: ['warn', 'error'] }],
+      'no-console': 'error',
+    },
+  },
+  {
+    files: ['src/utils/logger.ts', 'src/tests/**/*.{ts,tsx}'],
+    rules: {
+      'no-console': 'off',
     },
   },
   {

@@ -9,6 +9,7 @@ import {
   AlertCircle 
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { logger } from '../../utils/logger';
 
 export const CreateAdminPage: React.FC = () => {
   const { t } = useLanguage();
@@ -55,7 +56,7 @@ export const CreateAdminPage: React.FC = () => {
         navigate('/admin/admins');
       }, 1500);
     } catch (err: unknown) {
-      console.error("Error creating admin:", err);
+      logger.error("Error creating admin:", err);
       setError(getApiErrorMessage(err, t('admin.common.error', "Error al crear el administrador.")));
     } finally {
       setIsSubmitting(false);

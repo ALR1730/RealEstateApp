@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useNotifications } from '../../context/NotificationContext';
 import { getApiErrorMessage } from '../../utils/formatters';
 import { Send, MessageSquare, Loader2 } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 interface ChatBoxProps {
   propertyId?: number | string;
@@ -37,7 +38,7 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
       const data = await chatsService.getThread(clientId, agentId, propertyId);
       setMessages(data || []);
     } catch (err: unknown) {
-      console.error("Error loading chat messages:", getApiErrorMessage(err));
+      logger.error("Error loading chat messages:", getApiErrorMessage(err));
     } finally {
       setIsLoading(false);
     }
@@ -57,7 +58,7 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
 
   useEffect(() => {
     if (chatHubConnection && typeof propertyId === 'number') {
-      chatHubConnection.invoke('JoinThread', propertyId, recipientId).catch(console.error);
+      chatHubConnection.invoke('JoinThread', propertyId, recipientId).catch(logger.error);
 
       const handleReceive = (payload: { propertyId?: number; senderId?: string; recipientId?: string; messageContent?: string; sentAt?: string; sentAtFormatted?: string }) => {
         if (payload.propertyId === propertyId) {
@@ -78,7 +79,7 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
 
       return () => {
         chatHubConnection.off('ReceiveMessage', handleReceive);
-        chatHubConnection.invoke('LeaveThread', propertyId, recipientId).catch(console.error);
+        chatHubConnection.invoke('LeaveThread', propertyId, recipientId).catch(logger.error);
       };
     }
   }, [chatHubConnection, propertyId, recipientId]);
@@ -107,13 +108,13 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
         loadMessages();
       }
     } catch (err) {
-      console.error("Error sending message:", err);
+      logger.error("Error sending message:", err);
       // Fallback REST
       try {
         await chatsService.sendMessage({ propertyId, recipientId, messageContent: content });
         loadMessages();
       } catch (e2) {
-        console.error("Fallback REST failed:", e2);
+        logger.error("Fallback REST failed:", e2);
       }
     } finally {
       setIsSending(false);

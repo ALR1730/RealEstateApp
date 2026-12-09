@@ -8,6 +8,7 @@ import { Loader } from '../../components/common/Loader';
 import { StarRating } from '../../components/common/StarRating';
 import { Tag, ExternalLink, ShieldCheck, Check, X, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { logger } from '../../utils/logger';
 
 export const MyOffersPage: React.FC = () => {
   const { formatPrice } = useCurrency();
@@ -30,7 +31,7 @@ export const MyOffersPage: React.FC = () => {
         const data = await offersService.getMyOffers();
         if (isMounted) setOffers(data || []);
       } catch (err: unknown) {
-        console.error("Error loading client offers:", getApiErrorMessage(err));
+        logger.error("Error loading client offers:", getApiErrorMessage(err));
       } finally {
         if (isMounted) setIsLoading(false);
       }

@@ -8,6 +8,7 @@ import { Badge } from '../../components/common/Badge';
 import { Loader } from '../../components/common/Loader';
 import { Tag, Check, X, ShieldAlert, AlertTriangle, ArrowLeftRight } from 'lucide-react';
 import { CounterOfferModal } from '../../components/offers/CounterOfferModal';
+import { logger } from '../../utils/logger';
 
 export const ReceivedOffersPage: React.FC = () => {
   const { formatPrice } = useCurrency();
@@ -26,7 +27,7 @@ export const ReceivedOffersPage: React.FC = () => {
         const data = await offersService.getReceivedOffers();
         if (isMounted) setOffers(data || []);
       } catch (err: unknown) {
-        console.error("Error loading agent offers:", getApiErrorMessage(err));
+        logger.error("Error loading agent offers:", getApiErrorMessage(err));
       } finally {
         if (isMounted) setIsLoading(false);
       }
@@ -47,7 +48,7 @@ export const ReceivedOffersPage: React.FC = () => {
       setRefreshKey((k) => k + 1);
       alert(t('agent.offers.acceptSuccess', "¡Oferta aceptada exitosamente! La propiedad ha sido marcada como VENDIDA y las demás ofertas competidoras fueron rechazadas automáticamente."));
     } catch (err: unknown) {
-      console.error("Error accepting offer:", err);
+      logger.error("Error accepting offer:", err);
       alert(getApiErrorMessage(err, "Error al aceptar oferta."));
     } finally {
       setIsProcessing(false);
@@ -60,7 +61,7 @@ export const ReceivedOffersPage: React.FC = () => {
       await offersService.rejectOffer(offerId);
       setRefreshKey((k) => k + 1);
     } catch (err: unknown) {
-      console.error("Error rejecting offer:", err);
+      logger.error("Error rejecting offer:", err);
       alert(getApiErrorMessage(err, "Error al rechazar la oferta."));
     }
   };

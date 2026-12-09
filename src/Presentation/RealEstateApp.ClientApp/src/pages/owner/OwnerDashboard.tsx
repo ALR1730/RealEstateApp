@@ -6,6 +6,7 @@ import { useCurrency } from '../../context/CurrencyContext';
 import { Badge } from '../../components/common/Badge';
 import { Loader } from '../../components/common/Loader';
 import { Home, PlusCircle, Trash2, ExternalLink, AlertCircle, Pencil, BedDouble, Bath, Ruler, MapPin } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 type StatusFilter = 'All' | 'Available' | 'Reserved' | 'Sold';
 
@@ -24,14 +25,14 @@ export const OwnerDashboard: React.FC = () => {
       setCanCreate(data.canCreate);
       setMaxAllowed(data.maxAllowed || 2);
     } catch (err) {
-      console.error("Error loading owner dashboard:", err);
+      logger.error("Error loading owner dashboard:", err);
     } finally {
       setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    Promise.resolve().then(() => loadData()).catch(console.error);
+    Promise.resolve().then(() => loadData()).catch(logger.error);
   }, []);
 
   const handleDelete = async (id: string) => {
@@ -40,7 +41,7 @@ export const OwnerDashboard: React.FC = () => {
       await ownersService.deleteProperty(id);
       loadData();
     } catch (err) {
-      console.error("Error deleting property:", err);
+      logger.error("Error deleting property:", err);
     }
   };
 

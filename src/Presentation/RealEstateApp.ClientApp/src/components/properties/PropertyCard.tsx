@@ -17,6 +17,7 @@ import {
   Image as ImageIcon,
   ArrowRight
 } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 interface PropertyCardProps {
   property: Property;
@@ -61,7 +62,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
         onFavoriteToggle?.(property.id, true);
       }
     } catch (err) {
-      console.error("Error toggling favorite:", err);
+      logger.error("Error toggling favorite:", err);
     } finally {
       setIsTogglingFav(false);
     }

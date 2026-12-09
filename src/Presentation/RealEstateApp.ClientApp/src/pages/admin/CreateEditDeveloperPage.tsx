@@ -11,6 +11,7 @@ import {
   AlertCircle 
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
+import { logger } from '../../utils/logger';
 
 export const CreateEditDeveloperPage: React.FC = () => {
   const { t } = useLanguage();
@@ -50,7 +51,7 @@ export const CreateEditDeveloperPage: React.FC = () => {
             });
           }
         } catch (err: unknown) {
-          console.error("Error loading developer:", getApiErrorMessage(err));
+          logger.error("Error loading developer:", getApiErrorMessage(err));
         } finally {
           setIsLoading(false);
         }
@@ -94,7 +95,7 @@ export const CreateEditDeveloperPage: React.FC = () => {
         navigate('/admin/developers');
       }, 1500);
     } catch (err: unknown) {
-      console.error("Error saving developer:", err);
+      logger.error("Error saving developer:", err);
       setError(getApiErrorMessage(err, t('admin.common.error', "Error al guardar el desarrollador.")));
     } finally {
       setIsSubmitting(false);

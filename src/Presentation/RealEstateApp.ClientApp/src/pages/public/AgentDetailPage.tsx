@@ -6,6 +6,7 @@ import { PropertyCard } from '../../components/properties/PropertyCard';
 import { Loader } from '../../components/common/Loader';
 import { StarRating } from '../../components/common/StarRating';
 import { Phone, Mail, MessageSquare, ShieldCheck, ArrowLeft, Building2, Star, Quote } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 interface AgentDetailData {
   id: string;
@@ -49,7 +50,7 @@ export const AgentDetailPage: React.FC = () => {
         setReviews(agentReviews || []);
         setReviewSummary(summary || null);
       } catch (err) {
-        console.error("Error loading agent details:", err);
+        logger.error("Error loading agent details:", err);
       } finally {
         setIsLoading(false);
       }

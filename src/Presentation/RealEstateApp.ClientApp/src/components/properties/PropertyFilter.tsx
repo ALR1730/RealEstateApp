@@ -3,6 +3,7 @@ import { PropertyType, SaleType, Improvement, Province, FilterState, User } from
 import { catalogsService, provincesService, agentsService } from '../../api/services';
 import { useLanguage } from '../../context/LanguageContext';
 import { Search, Filter, RotateCcw, Building2, Tag, DollarSign, Bed, Bath, MapPin, Maximize2, ShieldCheck, Banknote, Eye, Wrench, Navigation } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 interface PropertyFilterProps {
   filters: FilterState;
@@ -76,7 +77,7 @@ export const PropertyFilter: React.FC<PropertyFilterProps> = ({
         });
       },
       () => {
-        console.warn('No se pudo obtener la ubicación');
+        logger.warn('No se pudo obtener la ubicación');
       }
     );
   };

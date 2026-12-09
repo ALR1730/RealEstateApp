@@ -5,6 +5,7 @@ import { PropertyMap } from '../../components/properties/PropertyMap';
 import { PropertyMapCard } from '../../components/properties/PropertyMapCard';
 import { Loader } from '../../components/common/Loader';
 import { Map } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 export const MapPage: React.FC = () => {
   const [properties, setProperties] = useState<Property[]>([]);
@@ -17,7 +18,7 @@ export const MapPage: React.FC = () => {
         const data = await propertiesService.getAll({ page: 1, pageSize: 50 });
         setProperties(data);
       } catch (err) {
-        console.error('Error loading properties for map:', err);
+        logger.error('Error loading properties for map:', err);
       } finally {
         setIsLoading(false);
       }

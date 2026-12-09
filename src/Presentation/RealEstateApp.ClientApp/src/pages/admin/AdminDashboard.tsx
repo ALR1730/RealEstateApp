@@ -29,6 +29,7 @@ import {
 } from 'recharts';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
+import { logger } from '../../utils/logger';
 
 export const AdminDashboard: React.FC = () => {
   const { t } = useLanguage();
@@ -42,7 +43,7 @@ export const AdminDashboard: React.FC = () => {
         const data = await adminService.getDashboardKPIs();
         setKpis(data);
       } catch (err) {
-        console.error("Error loading admin KPIs:", err);
+        logger.error("Error loading admin KPIs:", err);
       } finally {
         setIsLoading(false);
       }
@@ -163,7 +164,7 @@ export const AdminDashboard: React.FC = () => {
                   <Cell fill="#475569" />
                 </Pie>
                 <Tooltip
-                  formatter={(value: number) => [`${value}`, t('admin.properties', 'Propiedades')]}
+                  formatter={(value) => [`${value ?? 0}`, t('admin.properties', 'Propiedades')]}
                 />
                 <Legend wrapperStyle={{ fontSize: 12, fontWeight: 600 }} />
               </PieChart>
@@ -191,7 +192,7 @@ export const AdminDashboard: React.FC = () => {
                   height={40}
                 />
                 <YAxis allowDecimals={false} width={32} tick={{ fontSize: 11 }} />
-                <Tooltip formatter={(value: number) => [`${value}`, t('admin.properties', 'Propiedades')]} />
+                <Tooltip formatter={(value) => [`${value ?? 0}`, t('admin.properties', 'Propiedades')]} />
                 <Bar dataKey="count" name={t('admin.properties', 'Propiedades')} fill="#0ea5e9" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>

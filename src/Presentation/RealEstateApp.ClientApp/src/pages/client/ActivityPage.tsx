@@ -12,6 +12,7 @@ import {
   Settings,
   Home,
 } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 interface ActivityItem {
   id?: number;
@@ -68,7 +69,7 @@ export const ActivityPage: React.FC = () => {
         const data = await authService.getActivity();
         setActivities(Array.isArray(data) ? data : []);
       } catch (err) {
-        console.error('Error loading activity:', err);
+        logger.error('Error loading activity:', err);
       } finally {
         setIsLoading(false);
       }

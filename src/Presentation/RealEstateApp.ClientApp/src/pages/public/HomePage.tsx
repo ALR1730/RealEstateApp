@@ -17,6 +17,7 @@ import {
   Users, 
   Flame
 } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 export const HomePage: React.FC = () => {
   const navigate = useNavigate();
@@ -73,7 +74,7 @@ export const HomePage: React.FC = () => {
         setSaleTypes(salesData);
         setAgents(agentsData.slice(0, 4));
       } catch (err) {
-        console.error("Error loading homepage data:", err);
+        logger.error("Error loading homepage data:", err);
       } finally {
         setIsLoading(false);
       }

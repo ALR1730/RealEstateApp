@@ -4,6 +4,7 @@ import { agentsService } from '../../api/services';
 import { Loader } from '../../components/common/Loader';
 import { User as UserType } from '../../types';
 import { Phone, Home, Search, ShieldCheck } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 export const AgentsPage: React.FC = () => {
   const [agents, setAgents] = useState<UserType[]>([]);
@@ -17,7 +18,7 @@ export const AgentsPage: React.FC = () => {
         const data = await agentsService.getPublicAgents();
         setAgents(data || []);
       } catch (err) {
-        console.error("Error loading agents:", err);
+        logger.error("Error loading agents:", err);
       } finally {
         setIsLoading(false);
       }

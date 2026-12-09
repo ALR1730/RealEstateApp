@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { authService } from '../../api/services';
 import { Building2, UserPlus, CheckCircle, ShieldAlert } from 'lucide-react';
+import { logger } from '../../utils/logger';
 
 export const RegisterClientPage: React.FC = () => {
   const navigate = useNavigate();
@@ -45,7 +46,7 @@ export const RegisterClientPage: React.FC = () => {
         navigate('/login');
       }, 2500);
     } catch (err: unknown) {
-      console.error("Register error:", err);
+      logger.error("Register error:", err);
       const apiError = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
       setError(apiError || "Error al conectar con el servidor.");
     } finally {
