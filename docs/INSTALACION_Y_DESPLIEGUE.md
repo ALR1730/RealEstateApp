@@ -90,7 +90,8 @@ La arquitectura productiva activa utiliza:
 | `ASPNETCORE_ENVIRONMENT` | `Production` |
 | `DATABASE_URL` | Connection string `postgresql://...` provisto por Neon |
 | `FRONTEND_URL` | `https://realestateapp-client.onrender.com` *(esquema `https://` obligatorio para CORS)* |
-| `AllowedHosts` | `realestateapp-api-g8h1.onrender.com` (o dominio asignado) |
+| `AllowedHosts` | Opcional: el API agrega automáticamente `RENDER_EXTERNAL_HOSTNAME` (validado sin wildcards) y preserva `localhost`/`127.0.0.1`. Si usas dominio propio, añádelo separado por `;` |
+| *(Proxy TLS Render)* | El API habilita `ForwardedHeaders` (`X-Forwarded-Proto` y `X-Forwarded-For`) al detectar `RENDER=true` o `RENDER_EXTERNAL_HOSTNAME`, garantizando `HSTS` y cookies `HttpOnly; Secure; SameSite=None` |
 | `JWTSettings__Key` | Secreto aleatorio de **mínimo 32 caracteres** (el API falla al arrancar si falta) |
 | `JWTSettings__Issuer` | `RealEstateAppWebApi` |
 | `JWTSettings__Audience` | `RealEstateAppClient` |

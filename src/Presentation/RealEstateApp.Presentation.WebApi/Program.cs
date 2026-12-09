@@ -18,6 +18,7 @@ using RealEstateApp.Infrastructure.Persistence.Contexts;
 using RealEstateApp.Infrastructure.Persistence.Migrations;
 using RealEstateApp.Infrastructure.Persistence.Seeds;
 using RealEstateApp.Infrastructure.Shared;
+using RealEstateApp.Presentation.WebApi.Extensions;
 using RealEstateApp.Presentation.WebApi.Health;
 using RealEstateApp.Presentation.WebApi.Hubs;
 using RealEstateApp.Presentation.WebApi.Middleware;
@@ -238,6 +239,8 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddMemoryCache();
+builder.Services.AddRenderHostFiltering(builder.Configuration);
+builder.Services.AddReverseProxyForwardedHeaders(builder.Configuration);
 builder.Services.AddHealthChecks()
     .AddCheck("self", () => HealthCheckResult.Healthy("WebApi operativa"), tags: new[] { "live" })
     .AddDbContextCheck<ApplicationDbContext>("database", tags: new[] { "ready" });
@@ -301,6 +304,9 @@ try
             Log.Error(ex, "Error al ejecutar los seeds o inicializar base de datos");
         }
     }
+
+    // Procesar cabeceras X-Forwarded-* del proxy TLS de Render antes de HSTS, HTTPS redirection y cookies Auth
+    app.UseForwardedHeaders();
 
     // Enable Swagger UI en desarrollo o si se habilita explícitamente en producción
     var enableSwagger = app.Environment.IsDevelopment() || 
